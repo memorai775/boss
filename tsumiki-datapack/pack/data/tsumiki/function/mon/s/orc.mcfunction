@@ -1,0 +1,2 @@
+summon minecraft:vindicator ~ ~ ~ {Tags:["tk.mon","tk.seen"],PersistenceRequired:0b,CustomNameVisible:1b,CustomName:{text:"オークの戦士",color:"dark_green",bold:true},equipment:{mainhand:{id:"minecraft:iron_axe",count:1}},drop_chances:{mainhand:0.0f},attributes:[{id:"minecraft:max_health",base:36d},{id:"minecraft:scale",base:1.25d}],Health:36f}
+particle minecraft:portal ~ ~1 ~ 0.4 0.8 0.4 0.6 40 force @a[distance=..48]

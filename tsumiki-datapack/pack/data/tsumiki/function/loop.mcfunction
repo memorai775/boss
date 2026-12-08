@@ -35,3 +35,8 @@ execute as @e[tag=tk.mon] at @s run function tsumiki:mon/aura
 execute as @e[type=minecraft:piglin_brute,tag=tk.ogre] at @s run function tsumiki:mon/ogre_tick
 execute as @e[type=minecraft:wither_skeleton,tag=tk.zerg] at @s run function tsumiki:mon/zerg_tick
 function tsumiki:mon/dbar
+execute as @e[tag=tk.b.ice] at @s run function tsumiki:boss2/ice/tick
+execute as @e[tag=tk.b.pharaoh] at @s run function tsumiki:boss2/pharaoh/tick
+execute as @e[tag=tk.b.wind] at @s run function tsumiki:boss2/wind/tick
+execute as @e[tag=tk.pet] at @s run function tsumiki:pet/tick
+execute as @e[tag=tk.mount] at @s run function tsumiki:ride/tick

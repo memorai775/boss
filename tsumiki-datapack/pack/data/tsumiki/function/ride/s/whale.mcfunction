@@ -1,0 +1,1 @@
+summon minecraft:happy_ghast ~ ~ ~ {equipment:{body:{id:"minecraft:light_blue_harness",count:1}},drop_chances:{body:0.0f},attributes:[{id:"minecraft:flying_speed",base:0.09d}],Tags:["tk.mount","tk.newm","tk.m.whale"],PersistenceRequired:1b,CustomNameVisible:1b,CustomName:{text:"そらくじら",color:"aqua",bold:true}}

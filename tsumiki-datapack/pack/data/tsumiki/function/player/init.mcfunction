@@ -17,3 +17,7 @@ scoreboard players set @s tk.town 0
 scoreboard players set @s tk.dig 0
 scoreboard players set @s tk.ogre 0
 scoreboard players set @s tk.zerg 0
+scoreboard players set @s tk.ice 0
+scoreboard players set @s tk.phar 0
+scoreboard players set @s tk.wind 0
+execute unless score @s tk.pid matches 1.. run function tsumiki:ride/newpid

@@ -6,3 +6,6 @@ execute if score @s tk.q matches 9 run tellraw @s [{"text":"　"},{"text":"[地�
 execute if score @s tk.q matches 10 run tellraw @s [{"text":"　"},{"text":"[地図を もう一度 もらう]","color":"gold","click_event":{"action":"run_command","command":"/trigger tk.shop set 12"}}]
 execute if score @s tk.q matches 11 run tellraw @s [{"text":"　"},{"text":"[地図を もう一度 もらう]","color":"gold","click_event":{"action":"run_command","command":"/trigger tk.shop set 13"}}]
 execute if score @s tk.q matches 12 run tellraw @s [{"text":"　"},{"text":"[地図を もう一度 もらう]","color":"gold","click_event":{"action":"run_command","command":"/trigger tk.shop set 14"}}]
+execute if score @s tk.q matches 13 run tellraw @s [{"text":"　"},{"text":"[地図を もう一度 もらう]","color":"gold","click_event":{"action":"run_command","command":"/trigger tk.shop set 15"}}]
+execute if score @s tk.q matches 14 run tellraw @s [{"text":"　"},{"text":"[地図を もう一度 もらう]","color":"gold","click_event":{"action":"run_command","command":"/trigger tk.shop set 16"}}]
+execute if score @s tk.q matches 15 run tellraw @s [{"text":"　"},{"text":"[地図を もう一度 もらう]","color":"gold","click_event":{"action":"run_command","command":"/trigger tk.shop set 17"}}]

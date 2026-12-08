@@ -102,3 +102,8 @@ scoreboard objectives add tk.shop trigger
 bossbar add tsumiki:dboss {"text":"ボス","color":"red"}
 bossbar set tsumiki:dboss color red
 bossbar set tsumiki:dboss style notched_10
+scoreboard objectives add tk.ice dummy
+scoreboard objectives add tk.phar dummy
+scoreboard objectives add tk.wind dummy
+scoreboard objectives add tk.pid dummy
+scoreboard players set #8 tk.const 8

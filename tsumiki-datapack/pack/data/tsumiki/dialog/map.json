@@ -56,6 +56,45 @@
     },
     {
       "label": {
+        "text": "こおりの城への地図（エメラルド 8）",
+        "color": "aqua"
+      },
+      "tooltip": {
+        "text": "雪国の 城。こおりの女王 セリシア"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger tk.shop set 7"
+      }
+    },
+    {
+      "label": {
+        "text": "大ピラミッドへの地図（エメラルド 8）",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "砂漠の 王墓。ファラオ アンク"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger tk.shop set 8"
+      }
+    },
+    {
+      "label": {
+        "text": "てんくうの塔への地図（エメラルド 12）",
+        "color": "white"
+      },
+      "tooltip": {
+        "text": "9階だての 塔。かぜの王 テンペスト"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger tk.shop set 9"
+      }
+    },
+    {
+      "label": {
         "text": "べつの 交易の町への地図（エメラルド 2）",
         "color": "green"
       },

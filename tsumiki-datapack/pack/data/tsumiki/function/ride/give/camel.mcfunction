@@ -1,0 +1,2 @@
+give @s minecraft:carrot_on_a_stick[item_model="minecraft:sandstone",custom_name={text:"よびぶえ：キャラバンらくだ",color:"yellow",bold:true,italic:false},lore=[{text:"2人で 乗れる。ダッシュで 大きく とびだす",color:"gray",italic:false},{text:"手に持って 右クリックで よぶ",color:"dark_gray",italic:false}],custom_data={tk_ride:1b,rid:"camel"},enchantment_glint_override=true,unbreakable={}]
+tellraw @s [{"text":"》 よびぶえ：","color":"gold"},{"text":"キャラバンらくだ","color":"yellow","bold":true},{"text":" を 手に入れた！ 手に持って 右クリックで よべる。","color":"white"}]

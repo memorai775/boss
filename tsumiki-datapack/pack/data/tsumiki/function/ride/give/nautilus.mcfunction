@@ -1,0 +1,2 @@
+give @s minecraft:carrot_on_a_stick[item_model="minecraft:nautilus_shell",custom_name={text:"よびぶえ：うみのノーチラス",color:"dark_aqua",bold:true,italic:false},lore=[{text:"海の 中を すいすい 泳ぐ",color:"gray",italic:false},{text:"手に持って 右クリックで よぶ",color:"dark_gray",italic:false}],custom_data={tk_ride:1b,rid:"nautilus"},enchantment_glint_override=true,unbreakable={}]
+tellraw @s [{"text":"》 よびぶえ：","color":"gold"},{"text":"うみのノーチラス","color":"dark_aqua","bold":true},{"text":" を 手に入れた！ 手に持って 右クリックで よべる。","color":"white"}]

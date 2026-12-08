@@ -1,0 +1,2 @@
+summon minecraft:skeleton_horse ~ ~ ~ {Tame:1b,Health:36f,equipment:{saddle:{id:"minecraft:saddle",count:1}},drop_chances:{saddle:0.0f},attributes:[{id:"minecraft:max_health",base:36d},{id:"minecraft:movement_speed",base:0.4d},{id:"minecraft:jump_strength",base:1.0d}],Tags:["tk.mount","tk.newm","tk.m.bonehorse"],PersistenceRequired:1b,CustomNameVisible:1b,CustomName:{text:"ほねのうま",color:"white",bold:true}}
+data modify entity @e[tag=tk.newm,limit=1] Owner set from entity @s UUID

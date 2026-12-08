@@ -1,0 +1,2 @@
+give @s minecraft:carrot_on_a_stick[item_model="minecraft:saddle",custom_name={text:"よびぶえ：はやてのうま",color:"gold",bold:true,italic:false},lore=[{text:"風のように はしる 名馬。ジャンプも 高い",color:"gray",italic:false},{text:"手に持って 右クリックで よぶ",color:"dark_gray",italic:false}],custom_data={tk_ride:1b,rid:"horse"},enchantment_glint_override=true,unbreakable={}]
+tellraw @s [{"text":"》 よびぶえ：","color":"gold"},{"text":"はやてのうま","color":"gold","bold":true},{"text":" を 手に入れた！ 手に持って 右クリックで よべる。","color":"white"}]

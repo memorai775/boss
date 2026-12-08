@@ -124,8 +124,8 @@ Q = [
                 'execute if score #d tk.tmp matches 0 run return 0',
                 'execute store result score #l tk.tmp run function tsumiki:room/light',
                 'execute if score #l tk.tmp matches 1.. run function tsumiki:quest/ready'],
-         done=['見事な 家じゃ！ これで 夜も ひと安心じゃな。', 'ベッドも 置くと よい。ひとつ 持っていきなさい。'],
-         reward=['give @s minecraft:white_bed 1']),
+         done=['見事な 家じゃ！ これで 夜も ひと安心じゃな。', 'ベッドも 置くと よい。ひとつ 持っていきなさい。', 'それと、村の 名馬を よぶ 笛じゃ。遠出に つかうと よい。'],
+         reward=['give @s minecraft:white_bed 1', 'function tsumiki:ride/give/horse']),
     dict(name='ベッドで眠ろう', exp=30,
          desc=['つかれを とるには 寝床じゃな。', '家に ベッドを 置いて、夜に 眠ってみるのじゃ。'],
          start=['scoreboard players operation @s tk.base = @s tk.sleep'],
@@ -197,6 +197,26 @@ Q = [
          done=['……王の 魂は しずまったか。おぬしは まことの 勇者じゃ。', 'この 古代の 王冠を うけとってくれ。'],
          reward=['give @s minecraft:netherite_ingot 1',
                  'give @s minecraft:golden_helmet[custom_name={text:"古代王の冠",color:"aqua",italic:false},enchantments={"minecraft:protection":4,"minecraft:unbreaking":3},unbreakable={}] 1']),
+    dict(name='こおりの女王セリシアをたおそう', exp=350,
+         desc=['北の 雪国に「こおりの城」が ある。女王セリシアが 永遠の 冬を まねいておる。',
+               'ふぶきの あとには つららが ふる。白い 輪から はなれるのじゃ。'],
+         start=['function tsumiki:map/give/icecastle'],
+         check=['execute if score @s tk.ice matches 1.. run function tsumiki:quest/ready'],
+         done=['雪どけの 知らせが とどいたぞ！ さすがじゃ。'],
+         reward=['give @s minecraft:diamond 4']),
+    dict(name='ファラオ アンクをしずめよう', exp=400,
+         desc=['砂漠の「大ピラミッド」には、ファラオの 亡霊が ねむっておる。', 'すなあらしと のろいに 気をつけよ。ミイラの 手下も おるぞ。'],
+         start=['function tsumiki:map/give/pyramid'],
+         check=['execute if score @s tk.phar matches 1.. run function tsumiki:quest/ready'],
+         done=['王の 魂は しずまったようじゃ。砂漠にも 平和が もどろう。'],
+         reward=['give @s minecraft:gold_block 6']),
+    dict(name='てんくうの塔の かぜの王をたおそう', exp=450,
+         desc=['雲を つきぬける「てんくうの塔」の 屋上に、かぜの王 テンペストが おる。',
+               '9階まで はしごで のぼるのじゃ。たつまきに まきあげられたら 落ちないようにな。'],
+         start=['function tsumiki:map/give/tower'],
+         check=['execute if score @s tk.wind matches 1.. run function tsumiki:quest/ready'],
+         done=['空まで 制したか！ もう おぬしに 行けぬ 場所は ないのう。'],
+         reward=['give @s minecraft:netherite_ingot 1']),
     dict(name='村人を3人まねこう', exp=150,
          desc=['村を にぎやかに したいのう。', 'わしの まわり（32ブロック以内）に 村人を 3人 住まわせてくれんか。',
                '（ゾンビ村人を 治したり、村から 連れてきたり しよう）'],
@@ -505,6 +525,7 @@ fn('uninstall', [
 
 exec(open(os.path.join(ROOT, 'gen_rpg.py'), encoding='utf-8').read())
 exec(open(os.path.join(ROOT, 'gen_world.py'), encoding='utf-8').read())
+exec(open(os.path.join(ROOT, 'gen_more.py'), encoding='utf-8').read())
 
 # ---------------------------------------------------------------- 書き出し
 if os.path.exists(OUT):

@@ -33,6 +33,15 @@ JOBS = {
     4: dict(name='かりゅうど', color='green', mp=35, icon='minecraft:bow',
             text='すばやく 遠くを ねらう。わざ：つらぬきの矢・かぜのステップ・やのあめ',
             attrs=[('movement_speed', 'job_speed', 0.02), ('attack_speed', 'job_aspd', 0.5)]),
+    5: dict(name='まものつかい', color='dark_green', mp=40, icon='minecraft:lead',
+            text='けものを よび 仲間に して たたかう。わざ：おおかみよび・ゴーレムよび・けものの大行進',
+            attrs=[('max_health', 'job_hp', 2)]),
+    6: dict(name='とうぞく', color='gray', mp=35, icon='minecraft:golden_sword',
+            text='かげから すばやく おそう。わざ：かげぬい・すがたけし・ぬすむ',
+            attrs=[('movement_speed', 'job_speed', 0.03), ('attack_speed', 'job_aspd', 0.8)]),
+    7: dict(name='りゅうきし', color='dark_red', mp=40, icon='minecraft:dragon_head',
+            text='竜の 力を やどした 騎士。わざ：りゅうのいぶき・ドラゴンダイブ・ほのおのたつまき',
+            attrs=[('max_health', 'job_hp', 4), ('attack_damage', 'job_atk', 1), ('armor', 'job_armor', 2)]),
 }
 SP = [  # id, 役職, 習得Lv, 名前, MP, 待ち(tick), 見た目, 色
     ('fire', 2, 1, 'ほのおの矢', 5, 10, 'minecraft:blaze_rod', 'red'),
@@ -47,6 +56,15 @@ SP = [  # id, 役職, 習得Lv, 名前, MP, 待ち(tick), 見た目, 色
     ('pierce', 4, 1, 'つらぬきの矢', 5, 8, 'minecraft:spectral_arrow', 'green'),
     ('wind', 4, 5, 'かぜのステップ', 8, 40, 'minecraft:feather', 'white'),
     ('rain', 4, 12, 'やのあめ', 22, 50, 'minecraft:arrow', 'yellow'),
+    ('wolves', 5, 1, 'おおかみよび', 8, 60, 'minecraft:bone', 'green'),
+    ('golem', 5, 5, 'ゴーレムよび', 16, 200, 'minecraft:iron_block', 'white'),
+    ('stampede', 5, 12, 'けものの大行進', 26, 160, 'minecraft:leather', 'gold'),
+    ('shadow', 6, 1, 'かげぬい', 5, 20, 'minecraft:ender_pearl', 'dark_purple'),
+    ('vanish', 6, 5, 'すがたけし', 12, 200, 'minecraft:phantom_membrane', 'gray'),
+    ('steal', 6, 12, 'ぬすむ', 14, 60, 'minecraft:gold_nugget', 'gold'),
+    ('dbreath', 7, 1, 'りゅうのいぶき', 6, 16, 'minecraft:magma_cream', 'red'),
+    ('dive', 7, 5, 'ドラゴンダイブ', 12, 40, 'minecraft:elytra', 'dark_red'),
+    ('tornado', 7, 12, 'ほのおのたつまき', 26, 120, 'minecraft:blaze_powder', 'gold'),
 ]
 
 
@@ -86,7 +104,7 @@ fn('job/apply', [f'attribute @s minecraft:{ATTR_OF[i]} modifier remove tsumiki:{
     'scoreboard players operation #t tk.tmp = @s tk.lv', 'scoreboard players operation #t tk.tmp *= #2 tk.const',
     'execute if score @s tk.job matches 1.. run scoreboard players operation @s tk.mpmax += #t tk.tmp'])
 fn('job/select', [
-    'execute unless score @s tk.jobsel matches 1..4 run return run scoreboard players set @s tk.jobsel 0',
+    f'execute unless score @s tk.jobsel matches 1..{len(JOBS)} run return run scoreboard players set @s tk.jobsel 0',
     'execute if score @s tk.job = @s tk.jobsel run return run scoreboard players set @s tk.jobsel 0',
     'scoreboard players operation @s tk.job = @s tk.jobsel', 'scoreboard players set @s tk.jobsel 0',
     'clear @s *[custom_data~{tk_spell:1b}]',

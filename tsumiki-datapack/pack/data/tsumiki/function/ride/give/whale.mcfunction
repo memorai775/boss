@@ -1,0 +1,2 @@
+give @s minecraft:carrot_on_a_stick[item_model="minecraft:ghast_tear",custom_name={text:"よびぶえ：そらくじら",color:"aqua",bold:true,italic:false},lore=[{text:"空を とぶ 大きな くじら。4人まで 乗れる",color:"gray",italic:false},{text:"手に持って 右クリックで よぶ",color:"dark_gray",italic:false}],custom_data={tk_ride:1b,rid:"whale"},enchantment_glint_override=true,unbreakable={}]
+tellraw @s [{"text":"》 よびぶえ：","color":"gold"},{"text":"そらくじら","color":"aqua","bold":true},{"text":" を 手に入れた！ 手に持って 右クリックで よべる。","color":"white"}]

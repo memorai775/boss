@@ -13,3 +13,6 @@ execute if score @s tk.q matches 10 run return run function tsumiki:quest/done/1
 execute if score @s tk.q matches 11 run return run function tsumiki:quest/done/11
 execute if score @s tk.q matches 12 run return run function tsumiki:quest/done/12
 execute if score @s tk.q matches 13 run return run function tsumiki:quest/done/13
+execute if score @s tk.q matches 14 run return run function tsumiki:quest/done/14
+execute if score @s tk.q matches 15 run return run function tsumiki:quest/done/15
+execute if score @s tk.q matches 16 run return run function tsumiki:quest/done/16

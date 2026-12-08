@@ -12,4 +12,7 @@ execute if score @s tk.q matches 10 run return run function tsumiki:quest/name/1
 execute if score @s tk.q matches 11 run return run function tsumiki:quest/name/11
 execute if score @s tk.q matches 12 run return run function tsumiki:quest/name/12
 execute if score @s tk.q matches 13 run return run function tsumiki:quest/name/13
+execute if score @s tk.q matches 14 run return run function tsumiki:quest/name/14
+execute if score @s tk.q matches 15 run return run function tsumiki:quest/name/15
+execute if score @s tk.q matches 16 run return run function tsumiki:quest/name/16
 tellraw @s [{"text":" クエスト　","color":"gray"},{"text":"すべて達成！","color":"gold"}]

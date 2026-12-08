@@ -1,0 +1,2 @@
+give @s minecraft:carrot_on_a_stick[item_model="minecraft:bone_block",custom_name={text:"よびぶえ：ほねのうま",color:"white",bold:true,italic:false},lore=[{text:"いちばん 速い。水の中も へっちゃら",color:"gray",italic:false},{text:"手に持って 右クリックで よぶ",color:"dark_gray",italic:false}],custom_data={tk_ride:1b,rid:"bonehorse"},enchantment_glint_override=true,unbreakable={}]
+tellraw @s [{"text":"》 よびぶえ：","color":"gold"},{"text":"ほねのうま","color":"white","bold":true},{"text":" を 手に入れた！ 手に持って 右クリックで よべる。","color":"white"}]

@@ -1,0 +1,2 @@
+summon minecraft:horse ~ ~ ~ {Tame:1b,Variant:2,Health:40f,equipment:{saddle:{id:"minecraft:saddle",count:1},body:{id:"minecraft:golden_horse_armor",count:1}},drop_chances:{saddle:0.0f,body:0.0f},attributes:[{id:"minecraft:max_health",base:40d},{id:"minecraft:movement_speed",base:0.36d},{id:"minecraft:jump_strength",base:1.1d}],Tags:["tk.mount","tk.newm","tk.m.horse"],PersistenceRequired:1b,CustomNameVisible:1b,CustomName:{text:"はやてのうま",color:"gold",bold:true}}
+data modify entity @e[tag=tk.newm,limit=1] Owner set from entity @s UUID

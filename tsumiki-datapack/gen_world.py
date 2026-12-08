@@ -256,6 +256,9 @@ for i, (x, z, wool) in enumerate([(30, 14, 'red_wool'), (34, 14, 'yellow_wool'),
     town.fill(x, 3, z, x + 2, 3, z + 2, wool)
     town.set(x + 1, 1, z + 1, ['barrel', 'composter', 'hay_block', 'melon'][i])
 town.spot(36, 1, 20, 'npc_girl')
+town.spot(37, 1, 23, 'npc_rancher')  # 牧場主（乗り物の よびぶえ）
+town.set(38, 1, 23, 'hay_block'); town.set(38, 1, 24, 'hay_block'); town.set(38, 2, 23, 'hay_block')
+town.box(35, 1, 22, 39, 1, 26, lambda *_: 'oak_fence'); town.set(37, 1, 22, 'oak_fence_gate[facing=north]')
 structure('town', town, FLAT, 40, 14, 47205571, -1, no_monsters=True)
 
 # ================================================================= 2. まものの巣（地下ダンジョン）

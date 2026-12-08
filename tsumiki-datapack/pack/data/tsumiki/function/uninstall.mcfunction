@@ -3,6 +3,10 @@ kill @e[tag=tk.golem]
 bossbar remove tsumiki:golem
 bossbar remove tsumiki:dboss
 kill @e[tag=tk.townnpc]
+kill @e[tag=tk.pet]
+kill @e[tag=tk.mount]
+kill @e[tag=tk.tornado]
+kill @e[tag=tk.icicle]
 kill @e[tag=tk.mon]
 kill @e[tag=tk.dboss]
 kill @e[tag=tk.bolt]
@@ -20,6 +24,10 @@ schedule clear tsumiki:loop
 execute as @a run attribute @s minecraft:max_health modifier remove tsumiki:level_hp
 execute as @a run attribute @s minecraft:attack_damage modifier remove tsumiki:level_atk
 tag @a remove tk.init
+scoreboard objectives remove tk.ice
+scoreboard objectives remove tk.phar
+scoreboard objectives remove tk.wind
+scoreboard objectives remove tk.pid
 scoreboard objectives remove tk.town
 scoreboard objectives remove tk.dig
 scoreboard objectives remove tk.ogre

@@ -1,0 +1,2 @@
+summon minecraft:camel ~ ~ ~ {Tame:1b,Health:40f,equipment:{saddle:{id:"minecraft:saddle",count:1}},drop_chances:{saddle:0.0f},attributes:[{id:"minecraft:max_health",base:40d},{id:"minecraft:movement_speed",base:0.16d}],Tags:["tk.mount","tk.newm","tk.m.camel"],PersistenceRequired:1b,CustomNameVisible:1b,CustomName:{text:"キャラバンらくだ",color:"yellow",bold:true}}
+data modify entity @e[tag=tk.newm,limit=1] Owner set from entity @s UUID

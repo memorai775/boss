@@ -96,6 +96,69 @@
         ],
         "width": 300
       }
+    },
+    {
+      "type": "minecraft:item",
+      "item": {
+        "id": "minecraft:lead"
+      },
+      "show_decorations": false,
+      "description": {
+        "contents": [
+          {
+            "text": "まものつかい　",
+            "color": "dark_green",
+            "bold": true
+          },
+          {
+            "text": "けものを よび 仲間に して たたかう。わざ：おおかみよび・ゴーレムよび・けものの大行進",
+            "color": "white"
+          }
+        ],
+        "width": 300
+      }
+    },
+    {
+      "type": "minecraft:item",
+      "item": {
+        "id": "minecraft:golden_sword"
+      },
+      "show_decorations": false,
+      "description": {
+        "contents": [
+          {
+            "text": "とうぞく　",
+            "color": "gray",
+            "bold": true
+          },
+          {
+            "text": "かげから すばやく おそう。わざ：かげぬい・すがたけし・ぬすむ",
+            "color": "white"
+          }
+        ],
+        "width": 300
+      }
+    },
+    {
+      "type": "minecraft:item",
+      "item": {
+        "id": "minecraft:dragon_head"
+      },
+      "show_decorations": false,
+      "description": {
+        "contents": [
+          {
+            "text": "りゅうきし　",
+            "color": "dark_red",
+            "bold": true
+          },
+          {
+            "text": "竜の 力を やどした 騎士。わざ：りゅうのいぶき・ドラゴンダイブ・ほのおのたつまき",
+            "color": "white"
+          }
+        ],
+        "width": 300
+      }
     }
   ],
   "actions": [
@@ -153,6 +216,48 @@
       "action": {
         "type": "minecraft:run_command",
         "command": "/trigger tk.jobsel set 4"
+      }
+    },
+    {
+      "label": {
+        "text": "まものつかい",
+        "color": "dark_green",
+        "bold": true
+      },
+      "tooltip": {
+        "text": "けものを よび 仲間に して たたかう。わざ：おおかみよび・ゴーレムよび・けものの大行進"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger tk.jobsel set 5"
+      }
+    },
+    {
+      "label": {
+        "text": "とうぞく",
+        "color": "gray",
+        "bold": true
+      },
+      "tooltip": {
+        "text": "かげから すばやく おそう。わざ：かげぬい・すがたけし・ぬすむ"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger tk.jobsel set 6"
+      }
+    },
+    {
+      "label": {
+        "text": "りゅうきし",
+        "color": "dark_red",
+        "bold": true
+      },
+      "tooltip": {
+        "text": "竜の 力を やどした 騎士。わざ：りゅうのいぶき・ドラゴンダイブ・ほのおのたつまき"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger tk.jobsel set 7"
       }
     }
   ],

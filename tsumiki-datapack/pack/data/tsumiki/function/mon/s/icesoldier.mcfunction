@@ -1,0 +1,2 @@
+summon minecraft:stray ~ ~ ~ {Tags:["tk.mon","tk.seen"],PersistenceRequired:0b,CustomNameVisible:1b,CustomName:{text:"こおりの兵",color:"aqua",bold:true},equipment:{mainhand:{id:"minecraft:iron_sword",count:1},head:{id:"minecraft:diamond_helmet",count:1}},drop_chances:{mainhand:0.0f,head:0.0f},attributes:[{id:"minecraft:max_health",base:30d}],Health:30f}
+particle minecraft:portal ~ ~1 ~ 0.4 0.8 0.4 0.6 40 force @a[distance=..48]
