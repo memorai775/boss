@@ -1,0 +1,77 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "text": "地図屋",
+    "color": "aqua",
+    "bold": true
+  },
+  "body": [
+    {
+      "type": "minecraft:plain_message",
+      "width": 320,
+      "contents": {
+        "text": "コンパ「どこへでも 案内するよ。地図を 手に持てば、しるしの 場所が わかるのさ。」"
+      }
+    }
+  ],
+  "actions": [
+    {
+      "label": {
+        "text": "宝の地図（エメラルド 3）",
+        "color": "gold"
+      },
+      "tooltip": {
+        "text": "赤い バツじるしを 掘ってみよう"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger tk.shop set 2"
+      }
+    },
+    {
+      "label": {
+        "text": "まものの巣への地図（エメラルド 5）",
+        "color": "red"
+      },
+      "tooltip": {
+        "text": "地下ダンジョン。奥に 巣の主 オーガ"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger tk.shop set 3"
+      }
+    },
+    {
+      "label": {
+        "text": "古代都市への地図（エメラルド 10）",
+        "color": "light_purple"
+      },
+      "tooltip": {
+        "text": "ねむれる 古代王の 都"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger tk.shop set 4"
+      }
+    },
+    {
+      "label": {
+        "text": "べつの 交易の町への地図（エメラルド 2）",
+        "color": "green"
+      },
+      "tooltip": {
+        "text": "ほかの 町を さがす"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger tk.shop set 5"
+      }
+    }
+  ],
+  "columns": 1,
+  "exit_action": {
+    "label": {
+      "text": "やめる"
+    }
+  }
+}

@@ -93,7 +93,7 @@ KILL_EXP = {
     'enderman': 15, 'witch': 14, 'pillager': 10, 'vindicator': 18, 'evoker': 40, 'ravager': 40, 'vex': 6,
     'phantom': 8, 'blaze': 15, 'ghast': 20, 'wither_skeleton': 18, 'piglin_brute': 20, 'hoglin': 12,
     'zoglin': 12, 'guardian': 12, 'elder_guardian': 120, 'shulker': 15, 'breeze': 25, 'creaking': 20,
-    'warden': 200, 'wither': 400, 'ender_dragon': 800, 'parched': 8, 'camel_husk': 10}
+    'warden': 200, 'piglin': 8, 'wither': 400, 'ender_dragon': 800, 'parched': 8, 'camel_husk': 10}
 CONSTS = sorted(set(KILL_EXP.values()) | {2, 4, 6})
 
 # ---------------------------------------------------------------- クエスト
@@ -166,6 +166,37 @@ Q = [
          check=[],
          done=['空が……晴れていく。おぬしは 伝説の 勇者じゃ！', 'この 竜のつばさを 持っていけ。'],
          reward=['give @s minecraft:elytra[custom_name={text:"竜のつばさ",color:"red",italic:false}] 1', 'give @s minecraft:firework_rocket 32']),
+    dict(name='交易の町をたずねよう', exp=100,
+         desc=['旅の商人から 聞いたのじゃが、この先に「交易の町 ベルン」が あるそうじゃ。',
+               '武器屋・防具屋・道具屋に 宿屋まで ある にぎやかな 町じゃよ。地図を あげよう。',
+               '（地図を 手に持つと しるしの 場所が わかる）'],
+         start=['function tsumiki:map/give/town'],
+         check=['execute if score @s tk.town matches 1.. run function tsumiki:quest/ready'],
+         done=['町は どうじゃった？ エメラルドが あれば 強い 武器も 買えるぞ。', 'おこづかいじゃ。'],
+         reward=['give @s minecraft:emerald 10']),
+    dict(name='宝の地図の宝を掘りあてよう', exp=120,
+         desc=['むかし この あたりを あらした 海賊が、宝を うめたという 言い伝えが あってのう。',
+               'この 古い 地図の 赤い バツじるしの 下を 掘ってみるのじゃ。（町の 地図屋でも 買えるぞ）'],
+         start=['function tsumiki:map/give/treasure'],
+         check=['execute if score @s tk.dig matches 1.. run function tsumiki:quest/ready'],
+         done=['ほっほう、ほんとうに 宝が あったとは！', 'わしからも 金のりんごを あげよう。'],
+         reward=['give @s minecraft:golden_apple 2']),
+    dict(name='まものの巣の主オーガをたおそう', exp=300,
+         desc=['地下に「まものの巣」と よばれる ダンジョンが ある。魔物が わいてくる 元凶じゃ。',
+               'いちばん 奥の 主の間に 巨大な オーガが おる。オノを ふりかぶったら はなれるのじゃぞ。',
+               '宝箱には ミミックが まざっておるから 気をつけてな。'],
+         start=['function tsumiki:map/give/dungeon'],
+         check=['execute if score @s tk.ogre matches 1.. run function tsumiki:quest/ready'],
+         done=['巣の主を たおしたか！ これで 魔物も へるじゃろう。', 'ダイヤモンドを 持っていけ。'],
+         reward=['give @s minecraft:diamond 3']),
+    dict(name='古代王ゼルグをしずめよう', exp=600,
+         desc=['遠い 地に「古代都市 ルミナス」の 遺跡が ある。', 'そこには 死してなお 都を まもる 古代王ゼルグが ねむっておる。',
+               '王冠が 光ったら いかずちが ふる。青い 輪から すぐ はなれるのじゃ！'],
+         start=['function tsumiki:map/give/ancient'],
+         check=['execute if score @s tk.zerg matches 1.. run function tsumiki:quest/ready'],
+         done=['……王の 魂は しずまったか。おぬしは まことの 勇者じゃ。', 'この 古代の 王冠を うけとってくれ。'],
+         reward=['give @s minecraft:netherite_ingot 1',
+                 'give @s minecraft:golden_helmet[custom_name={text:"古代王の冠",color:"aqua",italic:false},enchantments={"minecraft:protection":4,"minecraft:unbreaking":3},unbreakable={}] 1']),
     dict(name='村人を3人まねこう', exp=150,
          desc=['村を にぎやかに したいのう。', 'わしの まわり（32ブロック以内）に 村人を 3人 住まわせてくれんか。',
                '（ゾンビ村人を 治したり、村から 連れてきたり しよう）'],
@@ -437,7 +468,7 @@ fn('boss/warn', [
 fn('boss/slam', [
     'scoreboard players set @s tk.t 0',
     'particle minecraft:explosion_emitter ~ ~ ~ 0 0 0 0 1 force',
-    'particle minecraft:block{block_state:{Name:"minecraft:stone"}} ~ ~0.2 ~ 2.6 0.1 2.6 0 120 force',
+    'particle minecraft:block{block_state:{id:"minecraft:stone"}} ~ ~0.2 ~ 2.6 0.1 2.6 0 120 force',
     'playsound minecraft:entity.generic.explode hostile @a[distance=..48] ~ ~ ~ 1 0.6',
     'execute as @a[distance=..5.5,gamemode=!spectator,gamemode=!creative] at @s unless block ~ ~-0.3 ~ #minecraft:air run damage @s 10 minecraft:mob_attack by @e[type=minecraft:zombie,tag=tk.golem,limit=1,sort=nearest]',
     'execute if entity @s[tag=!tk.angry] store result score #h tk.tmp run data get entity @s Health',
@@ -462,7 +493,7 @@ fn('boss/killed', [
     'execute as @a at @s run playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 1 1'])
 
 # ---------------------------------------------------------------- 管理
-fn('reset_me', ['tag @s remove tk.init', info('あなたの つみきの勇者の データを はじめから にしました。', 'yellow')])
+fn('reset_me', ['tag @s remove tk.init', 'advancement revoke @s only tsumiki:visit_town', info('あなたの つみきの勇者の データを はじめから にしました。', 'yellow')])
 fn('uninstall', [
     'kill @e[tag=tk.elder]', 'kill @e[tag=tk.golem]', 'bossbar remove tsumiki:golem',
     'schedule clear tsumiki:loop',
@@ -473,6 +504,7 @@ fn('uninstall', [
     'tellraw @s {"text":"つみきの勇者を 片づけました。datapack disable で 無効にしてください。","color":"yellow"}'])
 
 exec(open(os.path.join(ROOT, 'gen_rpg.py'), encoding='utf-8').read())
+exec(open(os.path.join(ROOT, 'gen_world.py'), encoding='utf-8').read())
 
 # ---------------------------------------------------------------- 書き出し
 if os.path.exists(OUT):
@@ -482,6 +514,12 @@ for path, body in files.items():
     os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p, 'w', encoding='utf-8') as f:
         f.write(body)
+for path, body in bins.items():  # 構造物（.nbt）
+    p = os.path.join(OUT, path)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, 'wb') as f:
+        f.write(body)
+files.update(bins)
 zp = os.path.join(ROOT, 'tsumiki-quest.zip')
 with zipfile.ZipFile(zp, 'w', zipfile.ZIP_DEFLATED) as z:
     for path in sorted(files):

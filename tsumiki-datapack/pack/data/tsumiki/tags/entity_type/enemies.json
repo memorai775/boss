@@ -137,6 +137,10 @@
       "required": false
     },
     {
+      "id": "minecraft:piglin",
+      "required": false
+    },
+    {
       "id": "minecraft:parched",
       "required": false
     },

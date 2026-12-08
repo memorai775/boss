@@ -100,6 +100,9 @@ execute as @a[scores={tk.k.creaking=1..}] run scoreboard players set @s tk.k.cre
 execute as @a[scores={tk.k.warden=1..}] run scoreboard players operation @s tk.k.warden *= #200 tk.const
 execute as @a[scores={tk.k.warden=1..}] run scoreboard players operation @s tk.gain += @s tk.k.warden
 execute as @a[scores={tk.k.warden=1..}] run scoreboard players set @s tk.k.warden 0
+execute as @a[scores={tk.k.piglin=1..}] run scoreboard players operation @s tk.k.piglin *= #8 tk.const
+execute as @a[scores={tk.k.piglin=1..}] run scoreboard players operation @s tk.gain += @s tk.k.piglin
+execute as @a[scores={tk.k.piglin=1..}] run scoreboard players set @s tk.k.piglin 0
 execute as @a[scores={tk.k.wither=1..}] run scoreboard players operation @s tk.k.wither *= #400 tk.const
 execute as @a[scores={tk.k.wither=1..}] run scoreboard players operation @s tk.gain += @s tk.k.wither
 execute as @a[scores={tk.k.wither=1..}] run scoreboard players set @s tk.k.wither 0

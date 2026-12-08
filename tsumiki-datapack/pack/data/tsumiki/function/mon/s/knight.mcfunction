@@ -1,0 +1,2 @@
+summon minecraft:skeleton ~ ~ ~ {Tags:["tk.mon","tk.seen"],PersistenceRequired:0b,CustomNameVisible:1b,CustomName:{text:"ほねの騎士",color:"white",bold:true},equipment:{mainhand:{id:"minecraft:iron_sword",count:1},offhand:{id:"minecraft:shield",count:1},head:{id:"minecraft:iron_helmet",count:1},chest:{id:"minecraft:iron_chestplate",count:1}},drop_chances:{mainhand:0.0f,offhand:0.0f,head:0.0f,chest:0.0f},attributes:[{id:"minecraft:max_health",base:32d},{id:"minecraft:scale",base:1.15d}],Health:32f}
+particle minecraft:portal ~ ~1 ~ 0.4 0.8 0.4 0.6 40 force @a[distance=..48]

@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "text": "宿屋",
+    "color": "aqua",
+    "bold": true
+  },
+  "body": [
+    {
+      "type": "minecraft:plain_message",
+      "width": 320,
+      "contents": {
+        "text": "マーサ「旅の おかた、ようこそ！ ひと晩 エメラルド 2つ だよ。HPも MPも すっかり 元気に なるよ。ここで 目ざめるように なるからね。」"
+      }
+    }
+  ],
+  "actions": [
+    {
+      "label": {
+        "text": "とまる（エメラルド 2）",
+        "color": "green"
+      },
+      "tooltip": {
+        "text": "HP・MP 全回復。この宿が 復活地点になる"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger tk.shop set 1"
+      }
+    }
+  ],
+  "columns": 1,
+  "exit_action": {
+    "label": {
+      "text": "やめる"
+    }
+  }
+}

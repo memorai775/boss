@@ -1,0 +1,2 @@
+summon minecraft:stray ~ ~ ~ {Tags:["tk.mon","tk.seen"],PersistenceRequired:0b,CustomNameVisible:1b,CustomName:{text:"古代の弓兵",color:"aqua",bold:true},equipment:{head:{id:"minecraft:golden_helmet",count:1},mainhand:{id:"minecraft:bow",count:1}},drop_chances:{head:0.0f,mainhand:0.0f},attributes:[{id:"minecraft:max_health",base:28d}],Health:28f}
+particle minecraft:portal ~ ~1 ~ 0.4 0.8 0.4 0.6 40 force @a[distance=..48]

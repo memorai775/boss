@@ -1,4 +1,4 @@
-tellraw @s [{"text":"【村長ポルカ】","color":"gold"},{"text":"村を にぎやかに したいのう。","color":"white"}]
-tellraw @s [{"text":"【村長ポルカ】","color":"gold"},{"text":"わしの まわり（32ブロック以内）に 村人を 3人 住まわせてくれんか。","color":"white"}]
-tellraw @s [{"text":"【村長ポルカ】","color":"gold"},{"text":"（ゾンビ村人を 治したり、村から 連れてきたり しよう）","color":"white"}]
-tellraw @s [{"text":"▶ クエスト：","color":"yellow"},{"text":"村人を3人まねこう","color":"yellow","bold":true}]
+tellraw @s [{"text":"【村長ポルカ】","color":"gold"},{"text":"旅の商人から 聞いたのじゃが、この先に「交易の町 ベルン」が あるそうじゃ。","color":"white"}]
+tellraw @s [{"text":"【村長ポルカ】","color":"gold"},{"text":"武器屋・防具屋・道具屋に 宿屋まで ある にぎやかな 町じゃよ。地図を あげよう。","color":"white"}]
+tellraw @s [{"text":"【村長ポルカ】","color":"gold"},{"text":"（地図を 手に持つと しるしの 場所が わかる）","color":"white"}]
+tellraw @s [{"text":"▶ クエスト：","color":"yellow"},{"text":"交易の町をたずねよう","color":"yellow","bold":true}]

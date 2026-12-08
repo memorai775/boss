@@ -1,0 +1,18 @@
+{
+  "criteria": {
+    "d": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "minecraft:honey_bottle",
+          "predicates": {
+            "minecraft:custom_data": "{tk_mp:1b}"
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "tsumiki:magic/drink"
+  }
+}

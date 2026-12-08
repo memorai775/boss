@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "v": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "tsumiki:ancient"
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "tsumiki:place/ancient"
+  }
+}

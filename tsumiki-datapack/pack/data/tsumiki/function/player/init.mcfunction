@@ -13,3 +13,7 @@ tellraw @s [{"text":"[つみきの勇者] ","color":"gold"},{"text":"近くの �
 scoreboard players set @s tk.job 0
 scoreboard players set @s tk.mp 0
 scoreboard players set @s tk.cd 0
+scoreboard players set @s tk.town 0
+scoreboard players set @s tk.dig 0
+scoreboard players set @s tk.ogre 0
+scoreboard players set @s tk.zerg 0

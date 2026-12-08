@@ -1,0 +1,2 @@
+summon minecraft:piglin ~ ~ ~ {Tags:["tk.mon","tk.seen"],PersistenceRequired:0b,CustomNameVisible:1b,CustomName:{text:"ゴブリン",color:"green",bold:true},equipment:{mainhand:{id:"minecraft:stone_sword",count:1}},drop_chances:{mainhand:0.0f},attributes:[{id:"minecraft:max_health",base:22d},{id:"minecraft:scale",base:0.78d},{id:"minecraft:movement_speed",base:0.38d}],Health:22f,IsImmuneToZombification:1b,CannotHunt:1b}
+particle minecraft:portal ~ ~1 ~ 0.4 0.8 0.4 0.6 40 force @a[distance=..48]

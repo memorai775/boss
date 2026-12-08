@@ -28,3 +28,10 @@ execute as @e[type=minecraft:phantom,tag=tk.dragon] at @s run function tsumiki:d
 function tsumiki:dragon/bar
 scoreboard players add #wy tk.t 1
 execute if score #wy tk.t matches 120.. run function tsumiki:mob/wyvern_check
+scoreboard players enable @a tk.shop
+execute as @a[scores={tk.shop=1..}] at @s run function tsumiki:shop/use
+execute as @e[type=minecraft:marker,tag=tk.spot] at @s if entity @a[distance=..48] run function tsumiki:spot/go
+execute as @e[tag=tk.mon] at @s run function tsumiki:mon/aura
+execute as @e[type=minecraft:piglin_brute,tag=tk.ogre] at @s run function tsumiki:mon/ogre_tick
+execute as @e[type=minecraft:wither_skeleton,tag=tk.zerg] at @s run function tsumiki:mon/zerg_tick
+function tsumiki:mon/dbar

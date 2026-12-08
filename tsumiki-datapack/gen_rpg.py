@@ -259,7 +259,7 @@ fn('magic/s/quake', ['function tsumiki:magic/power {base:13}', 'scoreboard playe
                      'execute at @s anchored feet rotated ~ 0 positioned ^ ^ ^1.5 run function tsumiki:magic/fx/quake',
                      f'tag {ENEMY}] remove tk.hit'])
 fn('magic/fx/quake', ['scoreboard players add #st tk.tmp 1',
-                      'particle minecraft:block{block_state:{Name:"minecraft:dirt"}} ~ ~0.2 ~ 0.6 0.2 0.6 0 40 force',
+                      'particle minecraft:block{block_state:{id:"minecraft:dirt"}} ~ ~0.2 ~ 0.6 0.2 0.6 0 40 force',
                       'particle minecraft:explosion ~ ~0.3 ~ 0.2 0 0.2 0 1 force', 'particle minecraft:lava ~ ~0.2 ~ 0.4 0 0.4 0 2 force',
                       f'execute as {ENEMY},distance=..2.2,tag=!tk.hit] run function tsumiki:magic/fx/quake_hit',
                       'execute if score #st tk.tmp matches ..11 positioned ^ ^ ^1 run function tsumiki:magic/fx/quake'])
@@ -454,7 +454,7 @@ loop_extra = [
     'execute if score #wy tk.t matches 120.. run function tsumiki:mob/wyvern_check']
 fn('mob/wyvern_check', [
     'scoreboard players set #wy tk.t 0',
-    'execute store result score #time tk.tmp run time query daytime',
+    'execute store result score #time tk.tmp run time query minecraft:day',
     'execute unless score #time tk.tmp matches 13000..23000 run return 0',
     'execute as @a[gamemode=!spectator] at @s if predicate tsumiki:sky run function tsumiki:mob/wyvern_try'])
 loop_key = f'data/{NS}/function/loop.mcfunction'

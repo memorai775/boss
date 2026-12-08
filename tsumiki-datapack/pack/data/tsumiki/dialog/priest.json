@@ -1,0 +1,64 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "text": "教会",
+    "color": "aqua",
+    "bold": true
+  },
+  "body": [
+    {
+      "type": "minecraft:plain_message",
+      "width": 320,
+      "contents": {
+        "text": "ロウ「迷える 子よ、なにを のぞみますか？」"
+      }
+    }
+  ],
+  "actions": [
+    {
+      "label": {
+        "text": "どく・のろいを はらう（無料）",
+        "color": "green"
+      },
+      "tooltip": {
+        "text": "わるい 効果を ぜんぶ 消す"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger tk.shop set 6"
+      }
+    },
+    {
+      "label": {
+        "text": "役職を かえる",
+        "color": "aqua"
+      },
+      "tooltip": {
+        "text": "役職えらびの 画面を ひらく"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger tk.menu"
+      }
+    },
+    {
+      "label": {
+        "text": "つよさを みる",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "レベル・けいけんち・クエスト"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger tk.status"
+      }
+    }
+  ],
+  "columns": 1,
+  "exit_action": {
+    "label": {
+      "text": "やめる"
+    }
+  }
+}

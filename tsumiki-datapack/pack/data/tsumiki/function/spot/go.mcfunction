@@ -1,0 +1,14 @@
+execute if entity @s[tag=tk.sp.wave_dungeon] run return run function tsumiki:spot/do/wave_dungeon
+execute if entity @s[tag=tk.sp.wave_ancient] run return run function tsumiki:spot/do/wave_ancient
+execute if entity @s[tag=tk.sp.mimic] run return run function tsumiki:spot/do/mimic
+execute if entity @s[tag=tk.sp.boss_ogre] run return run function tsumiki:spot/do/boss_ogre
+execute if entity @s[tag=tk.sp.boss_zerg] run return run function tsumiki:spot/do/boss_zerg
+execute if entity @s[tag=tk.sp.npc_weapon] run return run function tsumiki:spot/do/npc_weapon
+execute if entity @s[tag=tk.sp.npc_armor] run return run function tsumiki:spot/do/npc_armor
+execute if entity @s[tag=tk.sp.npc_item] run return run function tsumiki:spot/do/npc_item
+execute if entity @s[tag=tk.sp.npc_inn] run return run function tsumiki:spot/do/npc_inn
+execute if entity @s[tag=tk.sp.npc_map] run return run function tsumiki:spot/do/npc_map
+execute if entity @s[tag=tk.sp.npc_priest] run return run function tsumiki:spot/do/npc_priest
+execute if entity @s[tag=tk.sp.npc_girl] run return run function tsumiki:spot/do/npc_girl
+execute if entity @s[tag=tk.sp.npc_bard] run return run function tsumiki:spot/do/npc_bard
+execute if entity @s[tag=tk.sp.npc_sage] run return run function tsumiki:spot/do/npc_sage

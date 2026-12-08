@@ -50,6 +50,7 @@ scoreboard objectives add tk.k.shulker minecraft.killed:minecraft.shulker
 scoreboard objectives add tk.k.breeze minecraft.killed:minecraft.breeze
 scoreboard objectives add tk.k.creaking minecraft.killed:minecraft.creaking
 scoreboard objectives add tk.k.warden minecraft.killed:minecraft.warden
+scoreboard objectives add tk.k.piglin minecraft.killed:minecraft.piglin
 scoreboard objectives add tk.k.wither minecraft.killed:minecraft.wither
 scoreboard objectives add tk.k.ender_dragon minecraft.killed:minecraft.ender_dragon
 scoreboard objectives add tk.k.parched minecraft.killed:minecraft.parched
@@ -93,3 +94,11 @@ bossbar add tsumiki:dragon {"text":"空の覇者 ヴァルガ","color":"dark_red
 bossbar set tsumiki:dragon color red
 bossbar set tsumiki:dragon style notched_12
 bossbar set tsumiki:dragon max 360
+scoreboard objectives add tk.town dummy
+scoreboard objectives add tk.dig dummy
+scoreboard objectives add tk.ogre dummy
+scoreboard objectives add tk.zerg dummy
+scoreboard objectives add tk.shop trigger
+bossbar add tsumiki:dboss {"text":"ボス","color":"red"}
+bossbar set tsumiki:dboss color red
+bossbar set tsumiki:dboss style notched_10

@@ -1,6 +1,11 @@
 kill @e[tag=tk.elder]
 kill @e[tag=tk.golem]
 bossbar remove tsumiki:golem
+bossbar remove tsumiki:dboss
+kill @e[tag=tk.townnpc]
+kill @e[tag=tk.mon]
+kill @e[tag=tk.dboss]
+kill @e[tag=tk.bolt]
 bossbar remove tsumiki:dragon
 kill @e[tag=tk.wyvern]
 kill @e[tag=tk.dragon]
@@ -15,6 +20,11 @@ schedule clear tsumiki:loop
 execute as @a run attribute @s minecraft:max_health modifier remove tsumiki:level_hp
 execute as @a run attribute @s minecraft:attack_damage modifier remove tsumiki:level_atk
 tag @a remove tk.init
+scoreboard objectives remove tk.town
+scoreboard objectives remove tk.dig
+scoreboard objectives remove tk.ogre
+scoreboard objectives remove tk.zerg
+scoreboard objectives remove tk.shop
 scoreboard objectives remove tk.job
 scoreboard objectives remove tk.jobsel
 scoreboard objectives remove tk.menu
@@ -75,6 +85,7 @@ scoreboard objectives remove tk.k.shulker
 scoreboard objectives remove tk.k.breeze
 scoreboard objectives remove tk.k.creaking
 scoreboard objectives remove tk.k.warden
+scoreboard objectives remove tk.k.piglin
 scoreboard objectives remove tk.k.wither
 scoreboard objectives remove tk.k.ender_dragon
 scoreboard objectives remove tk.k.parched
