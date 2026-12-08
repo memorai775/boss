@@ -1324,8 +1324,124 @@ for f in os.listdir(os.path.join(ROOT, 'scripts')):
 # ================================================================= 画面の 文字の 位置（お知らせを 左がわに 小さく）
 # スクリプトの お知らせは「タイトル」の 文字を つかって 出している。その 表示を 画面の まんなかの 大きな 文字から、
 # 左の まんなかより 少し 下に 小さな 文字で 出すように かえる（サブタイトルは 使わないので 消す）
-put('tsumiki_RP/ui/hud_screen.json', {
+# ================================================================= 魔力ゲージ（金の 飾り枠と 紫の 中身）
+# スクリプトは タイトルの 文字の 先頭 12文字に「tk・量(00〜20)・レベル・魔力・最大魔力」を 入れて 送る。
+# 下の 画面設定が それを 読んで ゲージを 描き、残りの 文字を お知らせとして 出す
+GAUGE_W, GAUGE_H, BAR_X, BAR_Y, BAR_W, BAR_H = 140, 22, 14, 7, 112, 8
+
+
+def px_png(rows, scale=2):
+    out = []
+    for row in rows:
+        r2 = [c for c in row for _ in range(scale)]
+        out += [r2] * scale
+    return png(len(rows[0]) * scale, len(rows) * scale, out)
+
+
+def gauge_frame():
+    W, H = GAUGE_W, GAUGE_H
+    g = [[None] * W for _ in range(H)]
+
+    def s(x, y, c):
+        if 0 <= x < W and 0 <= y < H:
+            g[y][x] = c
+    GOLD, LIGHT, DARK, EDGE = rgbt('#e8b830'), rgbt('#fff0a0'), rgbt('#a8700c'), rgbt('#3a2208')
+    GEM, GEM_L, GEM_D = rgbt('#c060ff'), rgbt('#f4c8ff'), rgbt('#6a1aa8')
+    x0, x1, y0, y1 = BAR_X - 2, BAR_X + BAR_W + 1, BAR_Y - 2, BAR_Y + BAR_H + 1
+    for x in range(x0, x1 + 1):  # 上下の 金の ふち
+        s(x, y0, LIGHT); s(x, y0 + 1, GOLD); s(x, y1 - 1, GOLD); s(x, y1, DARK)
+    for y in range(y0, y1 + 1):  # 左右
+        s(x0, y, LIGHT); s(x0 + 1, y, GOLD); s(x1 - 1, y, GOLD); s(x1, y, DARK)
+    for x in range(x0 + 6, x1 - 5, 8):  # ふちの 飾りの 粒
+        s(x, y0, GEM_L); s(x, y1, GEM_D)
+    for cx, sgn in ((7, -1), (W - 8, 1)):  # 両はしの うずまき
+        for y in range(H):
+            for x in range(W):
+                d = ((x - cx) ** 2 + (y - 11) ** 2) ** 0.5
+                if 5.0 <= d <= 6.6:
+                    s(x, y, GOLD if y >= 11 else LIGHT)
+                elif 2.0 <= d <= 3.2:
+                    s(x, y, DARK if (x - cx) * sgn > 0 else GOLD)
+                elif d < 2.0:
+                    s(x, y, GEM if d > 1 else GEM_L)
+    for x in range(56, 85):  # 上の まんなかの 台座と 宝石
+        s(x, y0 - 1, LIGHT if abs(x - 70) > 4 else GOLD)
+    for dy in range(-4, 5):
+        for dx in range(-4, 5):
+            m = abs(dx) + abs(dy)
+            if m <= 4:
+                s(70 + dx, y0 - 2 + dy, GOLD if m == 4 else GEM_L if dx < 0 and dy < 0 else GEM_D if dx > 0 and dy > 0 else GEM)
+    src = [row[:] for row in g]  # くろい ふち
+    for y in range(H):
+        for x in range(W):
+            if src[y][x] is None and not (BAR_X <= x < BAR_X + BAR_W and BAR_Y <= y < BAR_Y + BAR_H) and any(
+                    0 <= x + dx < W and 0 <= y + dy < H and src[y + dy][x + dx] is not None for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                g[y][x] = EDGE
+    return px_png([[(c + (255,)) if c else (0, 0, 0, 0) for c in row] for row in g])
+
+
+def gauge_fill(back=False):
+    cols = ['#20102e', '#1a0c28', '#160a22', '#14081e', '#12071c', '#100618', '#0e0514', '#0c0410'] if back else \
+        ['#f0c8ff', '#d088ff', '#b050f8', '#9a38ee', '#8a2ae0', '#7420c8', '#5c14a8', '#440c88']
+    rows = []
+    for y in range(BAR_H):
+        c = rgbt(cols[y])
+        row = []
+        for x in range(BAR_W):
+            if not back and y in (2, 3) and x % 14 in (3, 4):  # きらきら
+                row.append(rgbt('#e8c0ff') + (255,))
+            else:
+                row.append(c + (255,))
+        rows.append(row)
+    return px_png(rows)
+
+
+put('tsumiki_RP/textures/ui/tsumiki_gauge_frame.png', gauge_frame())
+put('tsumiki_RP/textures/ui/tsumiki_gauge_fill.png', gauge_fill())
+put('tsumiki_RP/textures/ui/tsumiki_gauge_back.png', gauge_fill(True))
+
+TITLE = '#hud_title_text_string'
+HEAD = f"('%.12s' * {TITLE})"
+NOTE = f'({TITLE} - {HEAD})'
+
+
+def gauge_fill_states():
+    out = []
+    for i in range(1, 21):
+        w = round(BAR_W * i / 20)
+        out.append({f'fill_{i}': {
+            'type': 'image', 'texture': 'textures/ui/tsumiki_gauge_fill',
+            'anchor_from': 'top_left', 'anchor_to': 'top_left', 'offset': [BAR_X, BAR_Y], 'size': [w, BAR_H],
+            'uv': [0, 0], 'uv_size': [w * 2, BAR_H * 2], 'layer': 2,
+            'bindings': [{'binding_name': TITLE, 'binding_type': 'global'},
+                         {'binding_type': 'view', 'source_property_name': f"(('%.4s' * {TITLE}) = 'tk{i:02d}')", 'target_property_name': '#visible'}]}})
+    return out
+
+
+HUD_UI = {
     'namespace': 'hud',
+    'root_panel': {'modifications': [{'array_name': 'controls', 'operation': 'insert_back', 'value': [{'tsumiki_mp_gauge@hud.tsumiki_mp_gauge': {}}]}]},
+    'tsumiki_mp_gauge': {
+        'type': 'panel',
+        'anchor_from': 'bottom_middle', 'anchor_to': 'bottom_middle',
+        'offset': [0, -54], 'size': [GAUGE_W, GAUGE_H], 'layer': 20,
+        'bindings': [{'binding_name': TITLE, 'binding_type': 'global'},
+                     {'binding_type': 'view', 'target_property_name': '#visible',
+                      'source_property_name': f"((('%.2s' * {TITLE}) = 'tk') and (not (('%.4s' * {TITLE}) = 'tk--')))"}],
+        'controls': [
+            {'back': {'type': 'image', 'texture': 'textures/ui/tsumiki_gauge_back', 'anchor_from': 'top_left', 'anchor_to': 'top_left',
+                      'offset': [BAR_X, BAR_Y], 'size': [BAR_W, BAR_H], 'layer': 1}},
+            *gauge_fill_states(),
+            {'frame': {'type': 'image', 'texture': 'textures/ui/tsumiki_gauge_frame', 'size': [GAUGE_W, GAUGE_H], 'layer': 3}},
+            {'mp_text': {
+                'type': 'label', 'anchor_from': 'top_left', 'anchor_to': 'bottom_left', 'offset': [BAR_X, -1],
+                'text': '#text', 'color': [1, 1, 1], 'shadow': True, 'localize': False, 'layer': 4,
+                'font_size': 'normal', 'font_scale_factor': 0.8,
+                'bindings': [{'binding_name': TITLE, 'binding_type': 'global'},
+                             {'binding_type': 'view', 'target_property_name': '#text',
+                              'source_property_name': f"('§d魔力　§f' + ('%.3s' * ({TITLE} - ('%.6s' * {TITLE}))) + ' / ' + ('%.3s' * ({TITLE} - ('%.9s' * {TITLE}))) + '　§6レベル ' + ('%.2s' * ({TITLE} - ('%.4s' * {TITLE}))))"}]}},
+        ]},
+
     'hud_title_text': {
         'type': 'stack_panel',
         'orientation': 'vertical',
@@ -1346,7 +1462,9 @@ put('tsumiki_RP/ui/hud_screen.json', {
                         'anchor_from': 'top_left', 'anchor_to': 'top_left',
                         'size': ['100%sm + 8px', '100%sm + 4px'],
                         'texture': 'textures/ui/hud_tip_text_background',
-                        'alpha': '@hud.anim_title_background_alpha_in'}},
+                        'alpha': '@hud.anim_title_background_alpha_in',
+                        'bindings': [{'binding_name': TITLE, 'binding_type': 'global'},
+                                     {'binding_type': 'view', 'source_property_name': f"(not ({NOTE} = ''))", 'target_property_name': '#visible'}]}},
                     {'title': {
                         'type': 'label',
                         'anchor_from': 'top_left', 'anchor_to': 'top_left',
@@ -1359,8 +1477,11 @@ put('tsumiki_RP/ui/hud_screen.json', {
                         'font_scale_factor': 0.8,
                         'shadow': True,
                         'text_alignment': 'left',
-                        'bindings': [{'binding_name': '#hud_title_text_string', 'binding_name_override': '#text', 'binding_type': 'global'}]}},
-                ]}}]}})
+                        'bindings': [{'binding_name': TITLE, 'binding_type': 'global'},
+                                     {'binding_type': 'view', 'source_property_name': NOTE, 'target_property_name': '#text'}]}},
+                ]}}]}
+}
+put('tsumiki_RP/ui/hud_screen.json', HUD_UI)
 
 # ================================================================= ことば
 LANG['pack.name'] = '幻想の森'

@@ -217,15 +217,12 @@ export function tick10(p) {
 }
 
 /** 画面下（ホットバーの 上）に 出す 1行：レベル と 魔力ゲージ */
+/** 魔力ゲージに 送る 12文字：tk・量(00〜20 / 役職なしは --)・レベル(2)・魔力(3)・最大魔力(3) */
 export function hudLine(p) {
-  const L = lv(p);
-  let t = `§6§lレベル ${L}§r`;
-  if (job(p)) {
-    const mm = mpMax(p), mp = U.get(p, 'mp', 0);
-    const n = Math.round((mp / Math.max(1, mm)) * 20);
-    t += `   §b魔力§3[§b${'|'.repeat(n)}§8${'|'.repeat(20 - n)}§3] §f${mp}/${mm}`;
-  }
-  return t;
+  const L = Math.min(99, lv(p));
+  const mm = Math.min(999, mpMax(p)), mp = Math.min(mm, U.get(p, 'mp', 0));
+  const n = job(p) ? String(Math.round((mp / Math.max(1, mm)) * 20)).padStart(2, '0') : '--';
+  return `tk${n}${String(L).padStart(2, ' ')}${String(mp).padStart(3, ' ')}${String(mm).padStart(3, ' ')}`;
 }
 
 export function hasGoodArmor(p) {
