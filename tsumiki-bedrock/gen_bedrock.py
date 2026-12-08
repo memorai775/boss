@@ -200,6 +200,7 @@ def make_mob(k, M):
         pass
     put(f'tsumiki_BP/entities/{k}.json', src)
     LANG[f'entity.{NS}:{k}.name'] = M['name']
+    LANG[f'item.spawn_egg.entity.{NS}:{k}.name'] = M['name'] + 'の出現卵'
 
 
 for k, M in MOBS.items():
@@ -605,6 +606,119 @@ def draw_spell(sid):
 for sid, *_ in SPELLS:
     put(f'tsumiki_RP/textures/items/tsumiki/sp_{sid}.png', draw_spell(sid).png())
 
+
+# ================================================================= 魔法陣（白い 線で 描いて、色は 粒子の 側で つける）
+def magic_circles():
+    N = 128
+    R = N / 2
+
+    def shapes(kind):
+        rings, segs, dots = [], [], []  # (半径, 太さ) / (x0,y0,x1,y1,太さ) / (cx,cy,半径,太さ)
+        rings += [(61, 1.6), (56.5, 1.0), (30, 1.2)]
+        for i in range(72):  # 外側の 帯に 文字のような きざみ
+            a = math.tau * i / 72
+            r0, r1 = (57.5, 60) if i % 3 else (57.5, 60.5)
+            if i % 6 == 0:
+                continue
+            segs.append((r0 * math.cos(a), r0 * math.sin(a), r1 * math.cos(a), r1 * math.sin(a), 0.7))
+        for i in range(12):
+            a = math.tau * (i + 0.5) / 12
+            dots.append((58.8 * math.cos(a), 58.8 * math.sin(a), 1.8, 0.7))
+        if kind == 0:  # 六芒星
+            for off in (0, math.pi / 3):
+                pts = [(56.5 * math.cos(off + math.tau * j / 3 - math.pi / 2), 56.5 * math.sin(off + math.tau * j / 3 - math.pi / 2)) for j in range(3)]
+                for j in range(3):
+                    segs.append(pts[j] + pts[(j + 1) % 3] + (1.2,))
+            for j in range(6):
+                a = math.tau * j / 6 - math.pi / 2
+                dots.append((43 * math.cos(a + math.pi / 6), 43 * math.sin(a + math.pi / 6), 6, 1.0))
+            rings += [(12, 1.0), (8, 0.8)]
+        elif kind == 1:  # 五芒星
+            pts = [(56.5 * math.cos(math.tau * j / 5 - math.pi / 2), 56.5 * math.sin(math.tau * j / 5 - math.pi / 2)) for j in range(5)]
+            for j in range(5):
+                segs.append(pts[j] + pts[(j + 2) % 5] + (1.3,))
+                dots.append(pts[j] + (7, 1.0))
+            rings += [(46, 0.8), (16, 1.0)]
+        else:  # 歯車のような 輪と 十字
+            rings += [(48, 1.2), (44, 0.7), (18, 1.0)]
+            for j in range(8):
+                a = math.tau * j / 8
+                segs.append((30 * math.cos(a), 30 * math.sin(a), 44 * math.cos(a), 44 * math.sin(a), 1.0))
+                dots.append((37 * math.cos(a + math.pi / 8), 37 * math.sin(a + math.pi / 8), 4.5, 0.8))
+            for j in range(4):
+                a = math.tau * j / 4 + math.pi / 4
+                segs.append((0, 0, 30 * math.cos(a), 30 * math.sin(a), 0.9))
+        return rings, segs, dots
+
+    def seg_d(px, py, x0, y0, x1, y1):
+        dx, dy = x1 - x0, y1 - y0
+        t = max(0, min(1, ((px - x0) * dx + (py - y0) * dy) / (dx * dx + dy * dy or 1)))
+        return math.hypot(px - x0 - t * dx, py - y0 - t * dy)
+
+    rows = [[(0, 0, 0, 0)] * (N * 3) for _ in range(N)]
+    for kind in range(3):
+        rings, segs, dots = shapes(kind)
+        for y in range(N):
+            for x in range(N):
+                px, py = x + 0.5 - R, y + 0.5 - R
+                rr = math.hypot(px, py)
+                if rr > 63.5:
+                    continue
+                best = 99
+                for r, w in rings:
+                    best = min(best, abs(rr - r) - w)
+                for x0, y0, x1, y1, w in segs:
+                    best = min(best, seg_d(px, py, x0, y0, x1, y1) - w)
+                for cx, cy, r, w in dots:
+                    best = min(best, abs(math.hypot(px - cx, py - cy) - r) - w)
+                core = max(0.0, min(1.0, 0.5 - best))
+                glow = 0.45 * math.exp(-max(0, best) / 2.2)
+                fill = 0.07 if rr < 61 else 0  # 中を うっすら 光らせる
+                a = max(core, glow, fill)
+                c = int(255 * (0.75 + 0.25 * core))
+                rows[y][kind * N + x] = (c, c, c, int(255 * min(1, a)))
+    return png(N * 3, N, rows)
+
+
+put('tsumiki_RP/textures/particle/tsumiki_circle.png', magic_circles())
+put('tsumiki_RP/particles/tsumiki_circle.json', {
+    'format_version': '1.10.0',
+    'particle_effect': {
+        'description': {'identifier': f'{NS}:magic_circle',
+                        'basic_render_parameters': {'material': 'particles_blend', 'texture': 'textures/particle/tsumiki_circle'}},
+        'components': {
+            'minecraft:emitter_rate_instant': {'num_particles': 1},
+            'minecraft:emitter_lifetime_once': {'active_time': 0.05},
+            'minecraft:emitter_shape_point': {'offset': [0, 0, 0], 'direction': [0, 1, 0]},
+            'minecraft:particle_lifetime_expression': {'max_lifetime': 'variable.life'},
+            'minecraft:particle_initial_speed': 0,
+            'minecraft:particle_initial_spin': {'rotation': 'math.random(0, 360)', 'rotation_rate': 'variable.spin'},
+            'minecraft:particle_motion_dynamic': {},
+            'minecraft:particle_appearance_billboard': {
+                'size': ['variable.size * math.min(1, variable.particle_age * 7)', 'variable.size * math.min(1, variable.particle_age * 7)'],
+                'facing_camera_mode': 'direction_z',
+                'direction': {'mode': 'custom', 'custom_direction': ['variable.dir_x', 'variable.dir_y', 'variable.dir_z']},
+                'uv': {'texture_width': 384, 'texture_height': 128, 'uv': ['variable.kind * 128', 0], 'uv_size': [128, 128]}},
+            'minecraft:particle_appearance_tinting': {'color': [
+                'variable.color.r', 'variable.color.g', 'variable.color.b',
+                'math.clamp((variable.particle_lifetime - variable.particle_age) * 3, 0, 1) * 0.95']},
+        }}})
+
+
+
+def shield_icon():  # お店の 絵：うろこの 盾
+    cv = Canvas()
+    cv.poly([(3, 2), (13, 2), (13, 8), (8, 14), (3, 8)], rgbt('#3a8a7a'))
+    for y in (4, 7, 10):
+        for x in range(4, 13, 3):
+            cv.set(x + (y // 3) % 2, y, rgbt('#7fd8c0'))
+    cv.line(8, 2, 8, 13, rgbt('#d8b040'))
+    cv.line(3, 2, 13, 2, rgbt('#d8b040'))
+    cv.outline()
+    return cv.png()
+
+
+put('tsumiki_RP/textures/items/tsumiki/shop_shield.png', shield_icon())
 put('tsumiki_BP/pack_icon.png', icon_png())
 put('tsumiki_RP/pack_icon.png', icon_png())
 
@@ -1192,7 +1306,7 @@ big_shroom('swamp_shroom', 'lime_concrete', 'green_concrete', 'ochre_froglight',
 DATA = {
     'jobs': JOBS,
     'spells': [dict(id=s[0], job=s[1], lv=s[2], name=s[3], mp=s[4], cd=s[5]) for s in SPELLS],
-    'mounts': [dict(id=m[0], name=m[1], price=m[3]) for m in MOUNTS],
+    'mounts': [dict(id=m[0], name=m[1], price=m[3], tex=m[2]) for m in MOUNTS],
     'maps': {k: n for k, n in MAPS},
     'mobs': {k: dict(name=M['name'], hp=M['hp'], base=M['base'], boss=bool(M.get('boss'))) for k, M in MOBS.items()},
     'spots': {s: SPOTS_FOUND.get(s, []) for s in STRUCTS},

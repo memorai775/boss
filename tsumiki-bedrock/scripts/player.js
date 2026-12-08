@@ -70,7 +70,7 @@ function levelUp(p, l) {
   for (const s of DATA.spells) {
     if (s.job === job(p) && s.lv === l && s.lv > 1) {
       giveSpell(p, s);
-      U.msg(p, `§6★ 新しい技「§l${s.name}§r§6」を覚えた！`);
+      U.msg(p, `§6新しい技「§l${s.name}§r§6」を覚えた！`);
     }
   }
 }
@@ -163,7 +163,7 @@ export function statusText(p) {
 }
 
 export const HELP = [
-  '§d━━ 幻想の森の遊び方 ━━',
+  '§d【幻想の森の遊び方】',
   '§b・村長ポルカに話し掛けるとクエストがもらえる。達成したら報告するとご褒美と経験値',
   '§b・レベルは画面下の緑の経験値バー、魔力はその上の青いゲージで見られる',
   '§b・魔物を倒すと経験値。レベルが上がると最大体力と攻撃力が上がる（最大レベル50）',

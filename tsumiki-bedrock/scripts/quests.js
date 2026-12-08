@@ -119,7 +119,7 @@ function startQuest(p, i) {
   const q = Q[i];
   if (!q) return;
   elderSay(p, ...q.desc);
-  U.msg(p, `§e▶ クエスト：§l${q.name}`);
+  U.msg(p, `§e【クエスト】§l${q.name}`);
   q.start?.(p);
   if (q.map) giveMap(p, q.map);
 }
@@ -141,7 +141,7 @@ function report(p) {
   U.psound(p, 'mob.villager.yes', 1, 1);
   gain(p, q.exp);
   if (i + 1 < Q.length) startQuest(p, i + 1);
-  else { elderSay(p, 'これで世界も平和になろう。わしはいつでもこの広場におるぞ。'); U.msg(p, '§6★ 全てのクエストを達成した！おめでとう！'); }
+  else { elderSay(p, 'これで世界も平和になろう。わしはいつでもこの広場におるぞ。'); U.msg(p, '§6全てのクエストを達成した！おめでとう！'); }
 }
 
 // 10tick ごと：いまの クエストが できたか しらべる
@@ -218,7 +218,7 @@ function summonNearElder(p, key) {
 
 export async function showQuest(p) {
   const q = Q[qi(p)];
-  const body = q ? `${q.desc.join('\n')}\n\n§e▶ ${q.name}\n${questProgress(p)}${U.get(p, 'ready', false) ? '\n§6達成！村長に報告しよう' : ''}` : '全てのクエストを達成した！';
+  const body = q ? `${q.desc.join('\n')}\n\n§e【${q.name}】\n${questProgress(p)}${U.get(p, 'ready', false) ? '\n§6達成！村長に報告しよう' : ''}` : '全てのクエストを達成した！';
   await U.showForm(p, new ActionFormData().title('§6§l今のクエスト').body(body).button('閉じる'));
 }
 
@@ -237,7 +237,7 @@ export async function elderTalk(p, elder) {
   if (U.get(p, 'ready', false)) return report(p);
   const i = qi(p), q = Q[i];
   if (q?.boss && !bossAlive(q.boss)) q.start(p);
-  const f = new ActionFormData().title('§6§l村長ポルカ').body(q ? `${q.desc.join('\n')}\n\n§e▶ ${q.name}\n${questProgress(p)}` : 'おぬしのおかげで王都は平和じゃ。');
+  const f = new ActionFormData().title('§6§l村長ポルカ').body(q ? `${q.desc.join('\n')}\n\n§e【${q.name}】\n${questProgress(p)}` : 'おぬしのおかげで王都は平和じゃ。');
   const btn = [];
   f.button('§l分かった'); btn.push('ok');
   f.button('§l役職を選ぶ／変える'); btn.push('job');

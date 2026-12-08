@@ -332,6 +332,29 @@ function pickLoot(table) {
 }
 
 // ---------------------------------------------------------------- 発動
+// 技ごとの 魔法陣：色・模様・出し方（front=前に 重ねて 3枚、ground=足もとに 大きく、both=両方）
+const CIRCLE = {
+  fire: [[1, 0.45, 0.1], 0, 'front'], thunder: [[1, 0.95, 0.35], 2, 'front'], meteor: [[1, 0.3, 0.05], 0, 'both'],
+  heal: [[0.45, 1, 0.55], 1, 'ground'], guard: [[0.5, 0.85, 1], 2, 'ground'], holy: [[1, 0.95, 0.6], 1, 'both'],
+  spin: [[0.9, 0.9, 1], 2, 'ground'], warcry: [[1, 0.5, 0.1], 2, 'ground'], quake: [[0.85, 0.6, 0.3], 0, 'ground'],
+  pierce: [[0.6, 1, 0.6], 2, 'front'], wind: [[0.75, 1, 0.95], 1, 'ground'], rain: [[0.6, 1, 0.6], 0, 'both'],
+  wolves: [[0.6, 0.9, 0.4], 1, 'ground'], golem: [[0.8, 0.85, 0.9], 2, 'ground'], stampede: [[0.6, 0.9, 0.4], 0, 'both'],
+  shadow: [[0.6, 0.3, 1], 1, 'front'], vanish: [[0.55, 0.3, 0.9], 1, 'ground'], steal: [[1, 0.85, 0.3], 2, 'front'],
+  dbreath: [[1, 0.35, 0.1], 0, 'front'], dive: [[1, 0.4, 0.15], 2, 'ground'], tornado: [[1, 0.3, 0.05], 0, 'both'],
+};
+function castCircle(p, sid) {
+  const c = CIRCLE[sid];
+  if (!c) return;
+  const [col, kind, mode] = c, d = p.dimension;
+  if (mode !== 'front') U.magicCircle(d, U.add(p.location, U.v3(0, 0.08, 0)), U.v3(0, 1, 0), mode === 'both' ? 6 : 4.5, col, kind, 1.6, 50);
+  if (mode !== 'ground') {
+    const v = p.getViewDirection(), e = eye(p);
+    // 手前に 大きく、奥へ 小さく 重ねる
+    [[2.0, 2.6, 0], [3.6, 1.9, 1], [5.2, 1.3, 2]].forEach(([dd, size, k], i) =>
+      U.later(i * 2, () => U.magicCircle(d, U.add(e, U.mul(v, dd)), v, size, col, (kind + k) % 3, 1.2 - i * 0.15, i % 2 ? -120 : 120)));
+  }
+}
+
 export function cast(p, sid) {
   const s = SP[sid];
   if (!s) return;
@@ -341,6 +364,7 @@ export function cast(p, sid) {
   if (mp < s.mp) { U.bar(p, '§c魔力が足りない！'); return; }
   U.set(p, 'mp', mp - s.mp);
   cooldown.set(p.id, system.currentTick + s.cd);
+  castCircle(p, sid);
   try { S[sid](p); } catch (e) { console.warn(`[つみき] 技 ${sid}: ${e}`); }
   U.bar(p, `§e§l${s.name}！`, 30);
 }

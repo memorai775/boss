@@ -248,13 +248,13 @@ export function giveMap(p, k) {
   it.setDynamicProperty('tz', s.z);
   it.setLore(['§7手に持つと目的地の方角と距離が分かる']);
   U.give(p, it);
-  U.msg(p, `§6》 §l${DATA.maps[k]}§r§fを手に入れた！地図を手に持つと場所が分かる。`);
+  U.msg(p, `§6§l${DATA.maps[k]}§r§fを手に入れた！地図を手に持つと場所が分かる。`);
   U.psound(p, 'item.book.page_turn', 1, 1);
   return true;
 }
 
 const DIRS = ['南', '南西', '西', '北西', '北', '北東', '東', '南東'];
-const ARROWS = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
+const ARROWS = ['正面', '右前', '右', '右後ろ', '後ろ', '左後ろ', '左', '左前'];  // 向いている方から見た向き
 export function mapHud(p) {
   const it = U.held(p);
   if (!it || !it.typeId.startsWith('tsumiki:map_')) return;
@@ -275,7 +275,7 @@ export function mapHud(p) {
   const dir = DIRS[((Math.round(ang / 45) % 8) + 8) % 8];
   const rel = ang - p.getRotation().y;
   const arrow = ARROWS[((Math.round(rel / 45) % 8) + 8) % 8];
-  U.bar(p, `§6${DATA.maps[k]}§f：${dir}へ ${Math.round(dd)}ブロック  §e§l${arrow}`);
+  U.bar(p, `§6${DATA.maps[k]}§f：${dir}へ ${Math.round(dd)}ブロック（§e§l${arrow}§r§f）`);
 }
 
 // ================================================================= しかけブロック
@@ -328,10 +328,10 @@ const LINES = {
     '宿屋に泊まると体力も魔力も全部回復するの。マーサさんのシチューは最高よ！',
     '道具屋でゾンビの腐った肉や骨を買い取ってくれるの。エメラルドを稼げるわ。',
     '夜は「雷ボム」に気をつけて！光るクリーパーは爆発が大きいの。'],
-  bard: ['♪ 東の空にヴァルガ舞い、炎の雨が大地を焦がす～',
-    '♪ 古代の都ルミナス、王は亡霊とともに眠る～王冠に雷宿り～',
-    '♪ 宝箱にはご用心～ときどき牙をむくミミック～',
-    '♪ 骨の騎士は盾を構え、ゴブリンは群れで襲いかかる～',
+  bard: ['東の空にヴァルガ舞い、炎の雨が大地を焦がす……',
+    '古代の都ルミナス、王は亡霊とともに眠る。王冠に雷宿り……',
+    '宝箱にはご用心。ときどき牙をむくミミック……',
+    '骨の騎士は盾を構え、ゴブリンは群れで襲いかかる……',
     '旅の話を歌にするのが僕の仕事さ。君の冒険もいつか歌にしよう！'],
   sage: ['ここはかつて栄えた都ルミナス……。王ゼルグは死してなお都を守りつづけておる。',
     '神殿の祭壇に近づけば、王が目を覚ますであろう。王冠が光れば雷が降る。青い輪から離れるのじゃ。',
@@ -350,44 +350,111 @@ function holyWater() {
   s.setLore(['§7飲むと魔力が 30 回復する']);
   return s;
 }
+const T = (n) => `textures/items/${n}`;
+// 品物：[名前, 値段, 作る, 絵, 説明, まとめ買いできるか]
+/** @type {Record<string, any[]>} */
 const SHOPS = {
-  weapon: [['鋼の剣', 3, () => item('minecraft:iron_sword', 1, '§f鋼の剣', { sharpness: 1 })],
-    ['狩人の弓', 6, () => item('minecraft:bow', 1, '§a狩人の弓', { power: 2 })],
-    ['矢 16本', 1, () => item('minecraft:arrow', 16)],
-    ['早撃ちボウガン', 7, () => item('minecraft:crossbow', 1, '§a早撃ちボウガン', { quick_charge: 2 })],
-    ['聖なる剣', 10, () => item('minecraft:diamond_sword', 1, '§b聖なる剣', { sharpness: 3 })],
-    ['星砕きのハンマー', 16, () => item('minecraft:mace', 1, '§6星砕きのハンマー', { density: 2 })]],
-  armor: [['鉄の兜', 3, () => item('minecraft:iron_helmet')], ['鉄の鎧', 5, () => item('minecraft:iron_chestplate')],
-    ['鉄のすね当て', 4, () => item('minecraft:iron_leggings')], ['鉄の靴', 2, () => item('minecraft:iron_boots')],
-    ['鱗の盾', 2, () => item('minecraft:shield', 1, '§f鱗の盾')],
-    ['守りの鎧', 14, () => item('minecraft:diamond_chestplate', 1, '§b守りの鎧', { protection: 2 })]],
-  item: [['薬草', 1, () => herb(1)], ['上薬草', 3, () => herb(1, true)], ['魔法の聖水', 2, holyWater],
-    ['パン 6個', 1, () => item('minecraft:bread', 6)], ['松明 16本', 1, () => item('minecraft:torch', 16)],
-    ['金のにんじん 4個', 2, () => item('minecraft:golden_carrot', 4)], ['ロケット花火 8個', 2, () => item('minecraft:firework_rocket', 8)]],
-  rancher: DATA.mounts.map((m) => [`呼び笛：${m.name}`, m.price, () => whistle(m.id)]),
+  weapon: [['鋼の剣', 3, () => item('minecraft:iron_sword', 1, '§f鋼の剣', { sharpness: 1 }), T('iron_sword'), '鍛えた鋼の剣。よく切れる。§7（鋭さ I）'],
+    ['狩人の弓', 6, () => item('minecraft:bow', 1, '§a狩人の弓', { power: 2 }), T('bow_standby'), '遠くの魔物を狙い撃つ弓。§7（射撃ダメージ増加 II）'],
+    ['矢 16本', 1, () => item('minecraft:arrow', 16), T('arrow'), '弓とボウガンで使う矢。', true],
+    ['早撃ちボウガン', 7, () => item('minecraft:crossbow', 1, '§a早撃ちボウガン', { quick_charge: 2 }), T('crossbow_standby'), '素早く矢を込められるボウガン。§7（高速装填 II）'],
+    ['聖なる剣', 10, () => item('minecraft:diamond_sword', 1, '§b聖なる剣', { sharpness: 3 }), T('diamond_sword'), '光を宿したダイヤの剣。§7（鋭さ III）'],
+    ['星砕きのハンマー', 16, () => item('minecraft:mace', 1, '§6星砕きのハンマー', { density: 2 }), T('mace'), '高く跳んで叩きつけると大ダメージ。§7（重撃 II）']],
+  armor: [['鉄の兜', 3, () => item('minecraft:iron_helmet'), T('iron_helmet'), '頭を守る鉄の兜。'],
+    ['鉄の鎧', 5, () => item('minecraft:iron_chestplate'), T('iron_chestplate'), '体を守る鉄の鎧。一番守りが固い。'],
+    ['鉄のすね当て', 4, () => item('minecraft:iron_leggings'), T('iron_leggings'), '足を守る鉄のすね当て。'],
+    ['鉄の靴', 2, () => item('minecraft:iron_boots'), T('iron_boots'), '足元を守る鉄の靴。'],
+    ['鱗の盾', 2, () => item('minecraft:shield', 1, '§f鱗の盾'), T('tsumiki/shop_shield'), '構えると矢も攻撃も防げる。'],
+    ['守りの鎧', 14, () => item('minecraft:diamond_chestplate', 1, '§b守りの鎧', { protection: 2 }), T('diamond_chestplate'), '祝福されたダイヤの鎧。§7（ダメージ軽減 II）']],
+  item: [['薬草', 1, () => herb(1), T('potion_bottle_heal'), '飲むと体力が回復する。', true],
+    ['上薬草', 3, () => herb(1, true), T('potion_bottle_heal'), '体力が大きく回復する。', true],
+    ['魔法の聖水', 2, holyWater, T('potion_bottle_drinkable'), '飲むと魔力が 30 回復する。', true],
+    ['パン 6個', 1, () => item('minecraft:bread', 6), T('bread'), '旅のお供。お腹が膨れる。', true],
+    ['松明 16本', 1, () => item('minecraft:torch', 16), 'textures/blocks/torch_on', '暗い洞窟やダンジョンを照らす。', true],
+    ['金のにんじん 4個', 2, () => item('minecraft:golden_carrot', 4), T('carrot_golden'), 'とても栄養がある。', true],
+    ['ロケット花火 8個', 2, () => item('minecraft:firework_rocket', 8), T('fireworks'), 'エリトラで飛ぶときの加速に。', true]],
+  get rancher() { return DATA.mounts.map((m) => [`呼び笛：${m.name}`, m.price, () => whistle(m.id), m.tex, MOUNT[m.id].desc]); },
 };
-const BUYBACK = [['腐った肉 16個', 'minecraft:rotten_flesh', 16], ['骨 12個', 'minecraft:bone', 12], ['糸 8個', 'minecraft:string', 8], ['火薬 6個', 'minecraft:gunpowder', 6]];
+const SHOP_LOOK = {  // 看板と あいさつ
+  weapon: ['剣と弓の店', ['いらっしゃい！今日もいい鋼が入ってるぜ。', 'よう、冒険者。魔物退治には良い武器が一番だ。', '腕が鳴るだろう？好きなのを選びな。']],
+  armor: ['鎧と盾の店', ['守りを固めれば、強い魔物も怖くないさ。', 'いらっしゃい。寸法はぴったりに合わせるよ。', '命あっての冒険だ。しっかり守っていきな。']],
+  item: ['旅の道具屋', ['いらっしゃいませ！旅の支度はお任せください。', '薬草は多めに持っていくと安心ですよ。', '魔物の落とし物、買い取りますよ！']],
+  rancher: ['ハンナの牧場', ['うちの子たちはみんな良い子だよ。', '笛を吹けば、どこにいても駆けつけてくれるよ。', '乗り物があれば、遠くの町もすぐさ。']],
+};
+/** @type {any[]} */
+const BUYBACK = [['腐った肉 16個', 'minecraft:rotten_flesh', 16, T('rotten_flesh')], ['骨 12個', 'minecraft:bone', 12, T('bone')],
+  ['糸 8個', 'minecraft:string', 8, T('string')], ['火薬 6個', 'minecraft:gunpowder', 6, T('gunpowder')]];
 const emeralds = (p) => U.count(p, 'minecraft:emerald');
 function pay(p, n) {
-  if (!U.take(p, 'minecraft:emerald', n)) { U.msg(p, '§cエメラルドが足りない……。'); U.psound(p, 'note.bass', 1, 0.6); return false; }
+  if (!U.take(p, 'minecraft:emerald', n)) { U.msg(p, '§cエメラルドが足りない……'); U.psound(p, 'note.bass', 1, 0.6); return false; }
   return true;
+}
+function purse(p) { return `§a所持エメラルド　§l${emeralds(p)}§r§a 個`; }
+/** 買えたときの 演出 */
+function bought(p, nm) {
+  U.msg(p, `§a${nm}を買った！`);
+  U.psound(p, 'random.orb', 1, 1.2);
+  U.later(3, () => U.psound(p, 'note.pling', 0.8, 1.6));
+  U.fxn(p.dimension, 'minecraft:villager_happy', U.add(p.location, U.v3(0, 1.2, 0)), 0.5, 0.5, 0.5, 10);
 }
 
 async function shop(p, role) {
   const list = SHOPS[role];
   const extra = role === 'item' ? BUYBACK : [];
-  const f = new ActionFormData().title(NPCS[role][0]).body(`いらっしゃい！\n§a持っているエメラルド：${emeralds(p)}個`);
-  for (const [nm, price] of list) f.button(`§l${nm}§r\nエメラルド ${price}`);
-  for (const [nm] of extra) f.button(`§l${nm}を売る§r\nエメラルド 1 になる`);
+  const [sign, hello] = SHOP_LOOK[role];
+  const have = emeralds(p);
+  const f = new ActionFormData().title(`§l${sign}`)
+    .header(`${NPCS[role][0]}`)
+    .label(`§f「${U.pick(hello)}」`)
+    .label(purse(p))
+    .divider()
+    .header('§l品物');
+  for (const [nm, price, , icon] of list) {
+    const ok = have >= price;
+    f.button(`${ok ? '§0' : '§8'}§l${nm}§r\n${ok ? '§2' : '§c'}エメラルド ${price}`, icon);
+  }
+  if (extra.length) {
+    f.divider().header('§l買い取り').label('§7魔物の落とし物を、エメラルド 1個と交換します');
+    for (const [nm, id, n, icon] of extra) {
+      const h = U.count(p, id);
+      f.button(`${h >= n ? '§0' : '§8'}§l${nm}を売る§r\n§8手持ち ${h}個`, icon);
+    }
+  }
+  f.divider().button('§lお店を出る', 'textures/items/emerald');
   const r = await U.showForm(p, f);
   if (!r || r.canceled || r.selection === undefined) return;
-  if (r.selection < list.length) {
-    const [nm, price, make] = list[r.selection];
-    if (pay(p, price)) { U.give(p, make()); U.msg(p, `§a${nm}を買った！`); U.psound(p, 'random.orb', 1, 1.2); }
-  } else {
+  if (r.selection < list.length) return goods(p, role, r.selection);
+  if (r.selection < list.length + extra.length) {
     const [nm, id, n] = extra[r.selection - list.length];
-    if (U.take(p, id, n)) { U.giveId(p, 'minecraft:emerald', 1); U.msg(p, `§a${nm}を売ってエメラルドを 1個もらった。`); U.psound(p, 'random.orb', 1, 1.2); }
-    else U.msg(p, '§c持ち物が足りない……。');
+    if (U.take(p, id, n)) {
+      U.giveId(p, 'minecraft:emerald', 1);
+      U.msg(p, `§a${nm}を売ってエメラルドを 1個もらった。`);
+      U.psound(p, 'random.orb', 1, 1.2);
+    } else { U.msg(p, '§c持ち物が足りない……'); U.psound(p, 'note.bass', 1, 0.6); }
+    return shop(p, role);
+  }
+}
+
+/** 品物の 詳しい 画面 */
+async function goods(p, role, i) {
+  const [nm, price, make, icon, desc, multi] = SHOPS[role][i];
+  const have = emeralds(p);
+  const f = new ActionFormData().title(`§l${SHOP_LOOK[role][0]}`)
+    .header(`§l${nm}`)
+    .label(`§f${desc}`)
+    .divider()
+    .label(`§e値段　§lエメラルド ${price}§r\n${purse(p)}`);
+  /** @type {[number, string][]} */
+  const opts = [[1, `§l買う§r\n${have >= price ? '§2' : '§c'}エメラルド ${price}`]];
+  if (multi) opts.push([5, `§l5つまとめて買う§r\n${have >= price * 5 ? '§2' : '§c'}エメラルド ${price * 5}`]);
+  for (const [, t] of opts) f.button(t, icon);
+  f.button('§l他の品物を見る', 'textures/items/book_normal');
+  const r = await U.showForm(p, f);
+  if (!r || r.canceled || r.selection === undefined) return;
+  const o = opts[r.selection];
+  if (o && pay(p, price * o[0])) {
+    for (let k = 0; k < o[0]; k++) U.give(p, make());
+    bought(p, o[0] > 1 ? `${nm}（5つ）` : nm);
   }
   return shop(p, role);
 }
@@ -396,7 +463,7 @@ async function inn(p) {
   sayR(p, 'inn', 'いらっしゃい！宿屋へようこそ。');
   const r = await U.showForm(p, new ActionFormData().title('§b§l宿屋')
     .body('マーサ「旅のお方、ようこそ！一晩エメラルド 2つだよ。体力も魔力もすっかり元気になるよ。ここで目覚めるようになるからね。」')
-    .button('§a泊まる（エメラルド 2）').button('やめる'));
+    .button('§a§l泊まる§r\n§2エメラルド 2', 'textures/items/bed_red').button('§lやめる', 'textures/items/emerald'));
   if (!r || r.canceled || r.selection !== 0 || !pay(p, 2)) return;
   U.healthOf(p)?.resetToMaxValue();
   U.effect(p, 'saturation', 1, 10);
@@ -414,7 +481,7 @@ const MAPSHOP = [['treasure', 3, '赤い印を掘ってみよう'], ['dungeon', 
 async function mapShop(p) {
   sayR(p, 'map', 'やあ、冒険者さん。地図はいらないかい？');
   const f = new ActionFormData().title('§b§l地図屋').body(`コンパ「どこへでも案内するよ。地図を手に持てば、目的地の方角が分かるのさ。」\n§a持っているエメラルド：${emeralds(p)}個`);
-  for (const [k, price, tip] of MAPSHOP) f.button(`§l${k === 'town' ? '別の交易の町への地図' : DATA.maps[k]}§r（エメラルド ${price}）\n§8${tip}`);
+  for (const [k, price, tip] of MAPSHOP) f.button(`§l${k === 'town' ? '別の交易の町への地図' : DATA.maps[k]}§r　§2エメラルド ${price}\n§8${tip}`, k === 'treasure' ? 'textures/items/map_filled' : 'textures/items/map_empty');
   const r = await U.showForm(p, f);
   if (!r || r.canceled || r.selection === undefined) return;
   const [k, price] = MAPSHOP[r.selection];
@@ -425,7 +492,7 @@ const BAD = ['poison', 'wither', 'slowness', 'weakness', 'hunger', 'mining_fatig
 async function priest(p) {
   sayR(p, 'priest', 'よくぞ来られました。神のご加護を。');
   const r = await U.showForm(p, new ActionFormData().title('§b§l教会').body('ロウ「迷える子よ、何を望みますか？」')
-    .button('§a毒・呪いを払う（無料）').button('§b役職を変える').button('§e強さを見る'));
+    .button('§2§l毒・呪いを払う§r\n§8無料', 'textures/items/totem').button('§1§l役職を変える', 'textures/items/book_enchanted').button('§6§l強さを見る', 'textures/items/book_writable'));
   if (!r || r.canceled) return;
   if (r.selection === 0) {
     for (const e of BAD) { try { p.removeEffect(e); } catch { } }
@@ -463,7 +530,7 @@ function whistle(k) {
 }
 export function giveWhistle(p, k) {
   U.give(p, whistle(k));
-  U.msg(p, `§6》 呼び笛：${MOUNT[k].c}§l${mname(k)}§r§fを手に入れた！手に持って使うと呼べる。`);
+  U.msg(p, `§6呼び笛：${MOUNT[k].c}§l${mname(k)}§r§fを手に入れた！手に持って使うと呼べる。`);
 }
 const rideCd = new Map(), idle = new Map();
 export function useWhistle(p, k) {

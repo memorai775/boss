@@ -6,7 +6,7 @@ import { onPlayerDeath, onRespawn, touchSoul, soulTick, rememberSpot, setupKeep 
 import { init, apply, tick10, hudLine, guideMenu, atkBonus, armorOf, giveSpells, mpMax } from './player.js';
 import { questTick, ensureElder, questMigrate } from './quests.js';
 import { cast } from './spells.js';
-import { onSpawn, onKill, mobTick, wyvernCheck } from './mobs.js';
+import { onSpawn, onKill, mobTick, wyvernCheck, wildSpawnTick } from './mobs.js';
 import { isBoss, bossArmor, bossDeath } from './bosses.js';
 import { discover, visits, mapHud, spotTick, npcTalk, useWhistle, mountTick, treasureCheck } from './world.js';
 
@@ -120,6 +120,7 @@ system.runInterval(U.safe(discover), 40);
 system.runInterval(U.safe(wyvernCheck), 1200);
 system.runInterval(U.safe(decorateTick), 20);
 system.runInterval(U.safe(fantasySpawnTick), 400);
+system.runInterval(U.safe(wildSpawnTick), 100);
 system.runInterval(U.safe(saveMarks), 200);
 
 world.afterEvents.worldLoad.subscribe(() => {

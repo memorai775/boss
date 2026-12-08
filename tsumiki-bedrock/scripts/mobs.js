@@ -1,11 +1,11 @@
 // 魔物：ふつうの 敵が 変身する・光る強敵・ひりゅう・オーラ・たおしたときの けいけんち
-import { world, EntityDamageCause } from '@minecraft/server';
+import { world, EntityDamageCause, Difficulty } from '@minecraft/server';
 import { DATA } from './data.js';
 import * as U from './util.js';
 import { gain } from './player.js';
 import { bossTick, isBoss } from './bosses.js';
-import { inTown } from './world.js';
-import { fantasyAt, fantasyReplace } from './fantasy.js';
+import { inTown, nearSite } from './world.js';
+import { fantasyAt, fantasyReplace, FANTASY } from './fantasy.js';
 import { questKill } from './quests.js';
 
 // ---------------------------------------------------------------- 名前と 装備
@@ -103,6 +103,49 @@ export function onSpawn(e) {
   const loc = e.location, dim = e.dimension;
   e.remove();
   spawnMon(k, dim, loc, false);
+}
+
+// ---------------------------------------------------------------- 昼も 夜も 魔物が 出る（夜は もっと 多い）
+// ふつうの 魔物は 昼に 出ないので、プレイヤーの まわりに こちらで 呼ぶ。この 魔物たちは 日の光で 燃えない
+const WILD_DAY = ['goblin', 'goblin', 'orc', 'knight', 'ghost', 'thunder', 'bigslime', 'skrider'];
+const WILD_NIGHT = ['goblin', 'orc', 'knight', 'knight', 'ghost', 'thunder', 'skrider', 'darkwitch', 'firespirit', 'windspirit', 'mage'];
+const WILD_STRONG = ['e_fire', 'e_ice', 'e_poison'];
+/** @type {[RegExp, string[]][]} */
+const WILD_BIOME = [[/desert|mesa|badlands/, ['mummy', 'scorpion', 'goblin']], [/ice|frozen|snow|cold|grove|jagged|frozen_peaks/, ['icesoldier', 'snowman', 'knight']]];
+export const isNight = () => { const t = world.getTimeOfDay(); return t >= 12800 && t <= 23200; };
+/** 5秒ごと */
+export function wildSpawnTick() {
+  try { if (world.getDifficulty() === Difficulty.Peaceful) return; } catch { }
+  const d = U.OW(), night = isNight();
+  for (const p of U.targets(d, { x: 0, y: 0, z: 0 }, 1e9)) {
+    if (inTown(p.location) || p.location.y < 40) continue;
+    if (!night && Math.random() > 0.6) continue;
+    let near = 0;
+    try { near = d.getEntities({ location: p.location, maxDistance: 40, families: ['tk_mon'] }).length; } catch { }
+    const cap = night ? 12 : 5;
+    let n = Math.min(cap - near, night ? U.rand(2, 3) : 1);
+    for (let i = 0; i < n * 3 && n > 0; i++) {  // 置けない 場所なら 別の 場所を ためす
+      const a = Math.random() * Math.PI * 2, r = 16 + Math.random() * 12;
+      const x = Math.floor(p.location.x + Math.cos(a) * r), z = Math.floor(p.location.z + Math.sin(a) * r);
+      try { if (!d.isChunkLoaded({ x, y: 64, z })) continue; } catch { continue; }
+      const gy = U.ground(d, x, z);
+      if (gy === undefined || Math.abs(gy - p.location.y) > 10) continue;
+      const at = { x: x + 0.5, y: gy + 1, z: z + 0.5 };
+      if (!U.passable(d, at) || d.getBlock({ x, y: gy, z })?.isLiquid || inTown(at) || nearSite(x, z, 4)) continue;
+      let k;
+      const fk = fantasyAt(d, at);
+      if (Math.random() < (night ? 0.06 : 0.03)) k = U.pick(WILD_STRONG);
+      else if (fk) k = Math.random() < 0.1 ? FANTASY[fk].strong : U.pick(FANTASY[fk].mobs);
+      else {
+        let id = '';
+        try { id = d.getBiome(at).id; } catch { }
+        const b = WILD_BIOME.find(([re]) => re.test(id));
+        k = b && Math.random() < 0.7 ? U.pick(b[1]) : U.pick(night ? WILD_NIGHT : WILD_DAY);
+      }
+      spawnMon(k, d, at, true);
+      n--;
+    }
+  }
 }
 
 // ---------------------------------------------------------------- 吐息（強敵・ひりゅう・ボスで 共用）

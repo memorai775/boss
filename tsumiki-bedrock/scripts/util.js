@@ -109,6 +109,15 @@ export function dust(dim, loc, r, g, b) {
   if (!m) { m = new MolangVariableMap(); m.setColorRGB('variable.color', { red: r, green: g, blue: b }); colorMaps[key] = m; }
   try { dim.spawnParticle('minecraft:colored_flame_particle', loc, m); } catch { }
 }
+/** 魔法陣を 1つ 出す。dir は 円が 向く 方向、col は [赤, 緑, 青]（0〜1）、kind は 模様（0〜2） */
+export function magicCircle(dim, at, dir, size, col, kind = 0, life = 1.4, spin = 80) {
+  const m = new MolangVariableMap();
+  m.setColorRGB('variable.color', { red: col[0], green: col[1], blue: col[2] });
+  m.setFloat('variable.dir_x', dir.x); m.setFloat('variable.dir_y', dir.y); m.setFloat('variable.dir_z', dir.z);
+  m.setFloat('variable.size', size); m.setFloat('variable.kind', kind);
+  m.setFloat('variable.life', life); m.setFloat('variable.spin', spin);
+  try { dim.spawnParticle('tsumiki:magic_circle', at, m); } catch { }
+}
 export function ring(dim, c, r, y, n, draw) {
   for (let k = 0; k < n; k++) {
     const a = 2 * Math.PI * k / n;
