@@ -338,10 +338,9 @@ export function cast(p, sid) {
   if (job(p) !== s.job) { U.bar(p, `§7この わざは ${JOBS[s.job].name} にしか 使えない`); return; }
   if ((cooldown.get(p.id) ?? 0) > system.currentTick) { U.bar(p, '§7まだ つかえない……'); return; }
   const mp = U.get(p, 'mp', 0);
-  if (mp < s.mp) { U.bar(p, '§cMPが たりない！'); return; }
+  if (mp < s.mp) { U.bar(p, '§c魔力が たりない！'); return; }
   U.set(p, 'mp', mp - s.mp);
   cooldown.set(p.id, system.currentTick + s.cd);
-  for (const q of p.dimension.getPlayers({ location: p.location, maxDistance: 24 })) U.msg(q, `§e${p.name}§f は §l${s.name}§r§f を はなった！`);
   try { S[sid](p); } catch (e) { console.warn(`[つみき] わざ ${sid}: ${e}`); }
-  U.bar(p, `§b§lMP §r§b${U.get(p, 'mp', 0)}`);
+  U.bar(p, `§e§l${s.name}！`, 30);
 }

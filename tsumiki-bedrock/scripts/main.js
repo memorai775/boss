@@ -2,8 +2,8 @@
 import { world, system, EntityInitializationCause } from '@minecraft/server';
 import { fantasyPlayerTick, fantasySpawnTick, decorateTick, saveMarks } from './fantasy.js';
 import * as U from './util.js';
-import { init, apply, tick10, guideMenu, atkBonus, armorOf, giveSpells, mpMax } from './player.js';
-import { questTick, ensureElder } from './quests.js';
+import { init, apply, tick10, hudLine, guideMenu, atkBonus, armorOf, giveSpells, mpMax } from './player.js';
+import { questTick, ensureElder, questMigrate } from './quests.js';
 import { cast } from './spells.js';
 import { onSpawn, onKill, mobTick, wyvernCheck } from './mobs.js';
 import { isBoss, bossArmor, bossDeath } from './bosses.js';
@@ -43,7 +43,7 @@ function holy(p) {
   U.set(p, 'mp', Math.min(mpMax(p), U.get(p, 'mp', 0) + 30));
   U.fxn(p.dimension, 'minecraft:glow_particle', U.add(p.location, U.v3(0, 1, 0)), 0.4, 0.6, 0.4, 15);
   U.psound(p, 'chime.amethyst_block', 1, 1.4);
-  U.msg(p, '§bMPが 30 回復した！');
+  U.bar(p, '§b魔力が 30 回復した！');
 }
 
 world.afterEvents.playerInteractWithEntity.subscribe(U.safe((e) => {
@@ -95,10 +95,12 @@ system.runInterval(U.safe(() => {
   for (const p of world.getPlayers()) {
     try {
       if (!U.get(p, 'init', false)) { if (init(p)) giveSpells(p); }
+      questMigrate(p);
       tick10(p);
       questTick(p);
       mapHud(p);
       fantasyPlayerTick(p);
+      U.hud(p, hudLine(p));
       const s = p.isSleeping;
       if (s && !sleeping.get(p.id)) U.addv(p, 'sleeps', 1);
       sleeping.set(p.id, s);
@@ -115,5 +117,6 @@ system.runInterval(U.safe(fantasySpawnTick), 400);
 system.runInterval(U.safe(saveMarks), 200);
 
 world.afterEvents.worldLoad.subscribe(() => {
+  try { const o = world.scoreboard.getObjective('tk_lv'); if (o) world.scoreboard.removeObjective(o); } catch { }  // 前の 版の 横の 表示を けす
   world.sendMessage('§d[幻想の森] §fアドオンを 読みこみました。「ぼうけんのしょ」で あそびかたが 見られます。');
 });

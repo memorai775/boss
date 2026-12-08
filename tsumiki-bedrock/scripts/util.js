@@ -30,7 +30,18 @@ export function wset(k, v) { world.setDynamicProperty(k, v); }
 // ---------------------------------------------------------------- 文字・音・光
 export function msg(p, t) { try { p.sendMessage(t); } catch { } }
 export function msgNear(dim, loc, r, t) { for (const p of dim.getPlayers({ location: loc, maxDistance: r })) msg(p, t); }
-export function bar(p, t) { try { p.onScreenDisplay.setActionBar(t); } catch { } }
+const notes = new Map();
+/** 画面下の お知らせ（2秒ほど 出る）。魔力ゲージと いっしょに hud() が 出す */
+export function bar(p, t, ticks = 40) { notes.set(p.id, { t, until: system.currentTick + ticks }); }
+/** 画面下（ホットバーの すぐ上）に お知らせと ゲージを まとめて 出す */
+export function hud(p, gauge) {
+  const n = notes.get(p.id);
+  const lines = [];
+  if (n && n.until > system.currentTick) lines.push(n.t); else notes.delete(p.id);
+  if (gauge) lines.push(gauge);
+  if (!lines.length) return;
+  try { p.onScreenDisplay.setActionBar(lines.join('\n')); } catch { }
+}
 export function title(p, t, sub = '', stay = 60) {
   try { p.onScreenDisplay.setTitle(t, { subtitle: sub, fadeInDuration: 10, stayDuration: stay, fadeOutDuration: 20 }); } catch { }
 }

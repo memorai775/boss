@@ -1,5 +1,5 @@
 // 村長ポルカと クエスト
-import { world, ItemStack, Potions, EquipmentSlot } from '@minecraft/server';
+import { world, ItemStack, Potions } from '@minecraft/server';
 import { ActionFormData } from '@minecraft/server-ui';
 import * as U from './util.js';
 import { gain, jobMenu } from './player.js';
@@ -24,91 +24,41 @@ function named(id, name, lore, ench) {
   return s;
 }
 
-const LOG = /_log$|_wood$|_stem$|_hyphae$/;
-const WEAPON = /_sword$|_axe$|_spear$|^minecraft:mace$|^minecraft:trident$/;
-const GOODSWORD = /^minecraft:(iron|diamond|netherite)_sword$/;
-const LIGHT = /torch|lantern|glowstone|sea_lantern|shroomlight|campfire|lit_pumpkin|end_rod|lit_redstone_lamp|candle|froglight/;
-const offhand = (p) => U.equipped(p, EquipmentSlot.Offhand);
-
-function indoors(p) {
-  const d = p.dimension, l = p.location;
-  for (let y = 2; y < 24; y++) {
-    const b = d.getBlock({ x: l.x, y: l.y + y, z: l.z });
-    if (!b) return false;
-    if (!b.isAir) return true;
-  }
-  return false;
-}
-function near(p, re) {
-  const d = p.dimension, l = p.location;
-  for (const dy of [0, 1, -1, 2]) for (let dx = -4; dx <= 4; dx++) for (let dz = -4; dz <= 4; dz++) {
-    const b = d.getBlock({ x: l.x + dx, y: l.y + dy, z: l.z + dz });
-    if (b && re.test(b.typeId)) return true;
-  }
-  return false;
-}
-const since = (p, k) => U.get(p, k, 0) - U.get(p, 'base', 0);
-
-// ---------------------------------------------------------------- クエスト（ジャバ版と おなじ 17こ）
+// ---------------------------------------------------------------- クエスト（魔物たいじ だけ）
+const STRONG = ['e_fire', 'e_ice', 'e_poison', 'wyvern', 'treant', 'darkknight', 'silverknight', 'bogwitch'];
+const killQ = (n) => ({ start: (p) => U.set(p, 'qk', 0), check: (p) => U.get(p, 'qk', 0) >= n, prog: (p) => [U.get(p, 'qk', 0), n] });
+/** @type {any[]} */
 export const Q = [
-  { name: '原木を16こ集めよう', exp: 10,
-    desc: ['まずは 家づくりの 材料じゃ。', '木を たたいて 原木を 16こ 集めてきておくれ。'],
-    check: (p) => U.count(p, (it) => LOG.test(it.typeId)) >= 16, prog: (p) => [U.count(p, (it) => LOG.test(it.typeId)), 16],
-    done: ['おお、りっぱな 原木じゃ！ 夜道の おともに たいまつを あげよう。'], reward: (p) => U.giveId(p, 'minecraft:torch', 16) },
-  { name: '作業台を置こう', exp: 15,
-    desc: ['ものづくりには 作業台が かかせん。', '作業台を 作って 地面に 置いてみるのじゃ。'],
-    check: (p) => U.get(p, 'bench', false),
-    done: ['うむ！ これで いろいろな 道具が 作れるぞ。 はらが へっては 何も できん。パンを 持っていけ。'], reward: (p) => U.giveId(p, 'minecraft:bread', 6) },
-  { name: '武器をつくろう', exp: 20,
-    desc: ['夜には 魔物が うろつく。身を守る 武器が いるのう。', '剣か オノを 1つ 作ってくるのじゃ。'],
-    check: (p) => U.count(p, (it) => WEAPON.test(it.typeId)) > 0 || WEAPON.test(offhand(p)?.typeId ?? ''),
-    done: ['よい構えじゃ。けがを したら この やくそうを 使うのじゃぞ。'], reward: (p) => U.give(p, herb(2)) },
-  { name: '家をたてよう', exp: 40,
-    desc: ['つぎは 家じゃ。屋根を かけて、とびらを つけ、たいまつで 明かりを ともす。',
-      'できたら その家の 中に 入ってみるのじゃ。（とびらと明かりは 4ブロック以内）'],
-    check: (p) => indoors(p) && near(p, /door/) && near(p, LIGHT),
-    done: ['見事な 家じゃ！ これで 夜も ひと安心じゃな。', 'ベッドも 置くと よい。ひとつ 持っていきなさい。', 'それと、村の 名馬を よぶ 笛じゃ。遠出に つかうと よい。'],
-    reward: (p) => { U.giveId(p, 'minecraft:bed', 1); giveWhistle(p, 'horse'); } },
-  { name: 'ベッドで眠ろう', exp: 30,
-    desc: ['つかれを とるには 寝床じゃな。', '家に ベッドを 置いて、夜に 眠ってみるのじゃ。'],
-    start: (p) => U.set(p, 'base', U.get(p, 'sleeps', 0)), check: (p) => since(p, 'sleeps') >= 1,
-    done: ['よく 眠れたかの？ 朝の 村は 気持ちが いいじゃろう。', '鉄を 少し 分けてやろう。'], reward: (p) => U.giveId(p, 'minecraft:iron_ingot', 5) },
-  { name: '魔物を10体たおそう', exp: 60,
-    desc: ['村の まわりの 魔物を へらしてくれんか。', '10体 たおしたら 報告に きておくれ。'],
-    start: (p) => U.set(p, 'base', U.get(p, 'kills', 0)), check: (p) => since(p, 'kills') >= 10, prog: (p) => [since(p, 'kills'), 10],
-    done: ['たのもしい！ その調子じゃ。やくそうを 持っていきなさい。'], reward: (p) => U.give(p, herb(3)) },
-  { name: '鉄の剣とよろいをそろえよう', exp: 80,
-    desc: ['東の 地で「しじまのゴーレム」が 目を さまそうとしておる。村を こわした 張本人じゃ。',
-      '鉄の剣（またはそれより強い剣）と 鉄のよろい（胸当て）を そろえるのじゃ。'],
-    check: (p) => (U.count(p, (it) => GOODSWORD.test(it.typeId)) > 0 || GOODSWORD.test(offhand(p)?.typeId ?? '')) && hasArmor(p),
-    done: ['りっぱな 装備じゃ。これなら ゴーレムとも 戦えよう。', 'この 盾も 持っていけ。'], reward: (p) => U.giveId(p, 'minecraft:shield', 1) },
+  { name: '魔物を5体たおそう', exp: 20, kill: 'any', ...killQ(5),
+    desc: ['王都の 外には 夜になると 魔物が うろつく。', 'まずは 5体 たおして、うでを ためしてくるのじゃ。'],
+    done: ['なかなかの うでまえじゃ！ けがを したら この やくそうを 使うのじゃぞ。'], reward: (p) => { U.give(p, herb(3)); U.giveId(p, 'minecraft:bread', 8); } },
+  { name: '妖精の森の魔物を5体たおそう', exp: 60, kill: ['pixie', 'shroom', 'treant'], ...killQ(5),
+    desc: ['ふつうの 森は いつのまにか「妖精の森」に かわってしまった。', 'いたずらようせいや おどりキノコが 旅人を こまらせておる。5体 たおしてきておくれ。'],
+    done: ['森も 少しは しずかに なったじゃろう。', '遠出に つかう 名馬の 笛を あげよう。'], reward: (p) => giveWhistle(p, 'horse') },
+  { name: '魔物を20体たおそう', exp: 80, kill: 'any', ...killQ(20),
+    desc: ['魔物の 数が へらん。王都の まわりを 守ってくれんか。', '20体 たおしたら 報告に きておくれ。'],
+    done: ['たのもしい！ 鉄と 盾を 持っていけ。'], reward: (p) => { U.giveId(p, 'minecraft:iron_ingot', 6); U.giveId(p, 'minecraft:shield', 1); } },
   { name: 'しじまのゴーレムをたおそう', exp: 300, boss: 'golem',
-    desc: ['いよいよじゃ。ゴーレムは 村の 東に あらわれる。', 'やつが こぶしを ふりあげると 地面が 赤く 光る。ジャンプして かわすのじゃ！', 'やくそうを わすれずにな。'],
+    desc: ['北の 門の 外に「しじまのゴーレム」が あらわれた！', 'やつが こぶしを ふりあげると 地面が 赤く 光る。ジャンプして かわすのじゃ！', 'やくそうを わすれずにな。'],
     start: (p) => summonNearElder(p, 'golem'),
-    done: ['……なんと！ ゴーレムを たおしたのか！', 'おぬしこそ 真の ビルダーじゃ。これを うけとってくれ。'],
-    reward: (p) => U.give(p, named('minecraft:diamond_pickaxe', '§6ビルダーハンマー', ['§7村を よみがえらせた あかし'])) },
-  { name: '空の覇者ヴァルガをたおそう', exp: 500, boss: 'varga',
-    desc: ['ゴーレムが たおれ、空の 主が 怒っておる……。', '巨大な 飛竜「ヴァルガ」が 村の 空に あらわれる。', '炎の 吐息に 気をつけ、足もとが 赤く 光ったら すぐ はなれるのじゃ！'],
-    start: (p) => summonNearElder(p, 'varga'),
-    done: ['空が……晴れていく。おぬしは 伝説の 勇者じゃ！', 'この 竜のつばさを 持っていけ。'],
-    reward: (p) => { U.give(p, named('minecraft:elytra', '§c竜のつばさ')); U.giveId(p, 'minecraft:firework_rocket', 32); } },
-  { name: '交易の町をたずねよう', exp: 100, map: 'town',
-    desc: ['旅の商人から 聞いたのじゃが、この先に「交易の町 ベルン」が あるそうじゃ。', '武器屋・防具屋・道具屋に 宿屋まで ある にぎやかな 町じゃよ。地図を あげよう。', '（地図を 手に持つと 方角と きょりが わかる）'],
-    check: (p) => U.get(p, 'town', false),
-    done: ['町は どうじゃった？ エメラルドが あれば 強い 武器も 買えるぞ。', 'おこづかいじゃ。'], reward: (p) => U.giveId(p, 'minecraft:emerald', 10) },
-  { name: '宝の地図の宝を掘りあてよう', exp: 120, map: 'treasure',
-    desc: ['むかし この あたりを あらした 海賊が、宝を うめたという 言い伝えが あってのう。', 'この 古い 地図の しるしの 下を 掘ってみるのじゃ。（町の 地図屋でも 買えるぞ）'],
-    check: (p) => U.get(p, 'dig', false),
-    done: ['ほっほう、ほんとうに 宝が あったとは！', 'わしからも 金のりんごを あげよう。'], reward: (p) => U.giveId(p, 'minecraft:golden_apple', 2) },
+    done: ['……なんと！ ゴーレムを たおしたのか！', 'おぬしこそ 真の 勇者じゃ。この 剣を うけとってくれ。'],
+    reward: (p) => U.give(p, named('minecraft:diamond_sword', '§6勇者のつるぎ', ['§7王都を 守った あかし'], { sharpness: 2, unbreaking: 2 })) },
+  { name: '毒の沼の魔物を5体たおそう', exp: 120, kill: ['toxslime', 'bogman', 'bogwitch'], ...killQ(5),
+    desc: ['沼地は 毒の 霧に つつまれた「毒の沼」と なった。', 'どくぬまスライムや ぬまの もうじゃを 5体 たおすのじゃ。毒には 気をつけよ。'],
+    done: ['よく 毒に まけなんだ。金のりんごを あげよう。'], reward: (p) => U.giveId(p, 'minecraft:golden_apple', 2) },
   { name: 'まものの巣の主オーガをたおそう', exp: 300, map: 'dungeon',
     desc: ['地下に「まものの巣」と よばれる ダンジョンが ある。魔物が わいてくる 元凶じゃ。', 'いちばん 奥の 主の間に 巨大な オーガが おる。オノを ふりかぶったら はなれるのじゃぞ。', '宝箱には ミミックが まざっておるから 気をつけてな。'],
     check: (p) => U.get(p, 'ogre', false),
     done: ['巣の主を たおしたか！ これで 魔物も へるじゃろう。', 'ダイヤモンドを 持っていけ。'], reward: (p) => U.giveId(p, 'minecraft:diamond', 3) },
-  { name: '古代王ゼルグをしずめよう', exp: 600, map: 'ancient',
-    desc: ['遠い 地に「古代都市 ルミナス」の 遺跡が ある。', 'そこには 死してなお 都を まもる 古代王ゼルグが ねむっておる。', '王冠が 光ったら いかずちが ふる。青い 輪から すぐ はなれるのじゃ！'],
-    check: (p) => U.get(p, 'zerg', false),
-    done: ['……王の 魂は しずまったか。おぬしは まことの 勇者じゃ。', 'この 古代の 王冠を うけとってくれ。'],
-    reward: (p) => { U.giveId(p, 'minecraft:netherite_ingot', 1); U.give(p, named('minecraft:golden_helmet', '§b古代王の冠', undefined, { protection: 4, unbreaking: 3 })); } },
+  { name: '魔の森の魔物を5体たおそう', exp: 150, kill: ['shadowbeast', 'wisp', 'darkknight'], ...killQ(5),
+    desc: ['暗い 森は 日の光も とどかぬ「魔の森」に なった。', 'かげのけものや まよいびの おにびを 5体 たおしてきておくれ。'],
+    done: ['魔の森から ぶじに もどったか。エメラルドを あげよう。'], reward: (p) => U.giveId(p, 'minecraft:emerald', 10) },
+  { name: '強敵を3体たおそう', exp: 200, kill: 'strong', ...killQ(3),
+    desc: ['光を まとった 強敵や、森の 奥に ひそむ 大物が おる。', '騎士・魔女・大樹・ひりゅう など、強敵を 3体 たおすのじゃ。'],
+    done: ['強敵を 3体も！ ダイヤモンドを 持っていけ。'], reward: (p) => U.giveId(p, 'minecraft:diamond', 2) },
+  { name: '白銀の森の魔物を5体たおそう', exp: 180, kill: ['silverbug', 'icefairy', 'silverknight'], ...killQ(5),
+    desc: ['シラカバの 森は しろがねに かがやく「白銀の森」に なった。', 'ぎんいろの甲虫や こおりのようせいを 5体 たおしてきておくれ。'],
+    done: ['うつくしい 森じゃったろう？ これは おれいじゃ。'], reward: (p) => { U.giveId(p, 'minecraft:golden_apple', 1); U.giveId(p, 'minecraft:emerald', 8); } },
   { name: 'こおりの女王セリシアをたおそう', exp: 350, map: 'icecastle',
     desc: ['北の 雪国に「こおりの城」が ある。女王セリシアが 永遠の 冬を まねいておる。', 'ふぶきの あとには つららが ふる。白い 輪から はなれるのじゃ。'],
     check: (p) => U.get(p, 'ice', false),
@@ -121,16 +71,39 @@ export const Q = [
     desc: ['雲を つきぬける「てんくうの塔」の 屋上に、かぜの王 テンペストが おる。', '9階まで はしごで のぼるのじゃ。たつまきに まきあげられたら 落ちないようにな。'],
     check: (p) => U.get(p, 'wind', false),
     done: ['空まで 制したか！ もう おぬしに 行けぬ 場所は ないのう。'], reward: (p) => U.giveId(p, 'minecraft:netherite_ingot', 1) },
-  { name: '村人を3人まねこう', exp: 150,
-    desc: ['村を にぎやかに したいのう。', 'わしの まわり（32ブロック以内）に 村人を 3人 住まわせてくれんか。', '（ゾンビ村人を 治したり、村から 連れてきたり しよう）'],
-    check: () => villagersNearElder() >= 3, prog: () => [villagersNearElder(), 3],
-    done: ['ここは もう りっぱな 村じゃ！ ほんとうに ありがとう、ビルダーよ。', 'これは 村からの お礼じゃ。'],
-    reward: (p) => { U.giveId(p, 'minecraft:emerald', 16); U.giveId(p, 'minecraft:golden_apple', 2); } },
+  { name: '空の覇者ヴァルガをたおそう', exp: 500, boss: 'varga',
+    desc: ['王都の 空に 巨大な 飛竜「ヴァルガ」が あらわれた！', '炎の 吐息に 気をつけ、足もとが 赤く 光ったら すぐ はなれるのじゃ！'],
+    start: (p) => summonNearElder(p, 'varga'),
+    done: ['空が……晴れていく。おぬしは 伝説の 勇者じゃ！', 'この 竜のつばさを 持っていけ。'],
+    reward: (p) => { U.give(p, named('minecraft:elytra', '§c竜のつばさ')); U.giveId(p, 'minecraft:firework_rocket', 32); } },
+  { name: '古代王ゼルグをしずめよう', exp: 600, map: 'ancient',
+    desc: ['遠い 地に「古代都市 ルミナス」の 遺跡が ある。', 'そこには 死してなお 都を まもる 古代王ゼルグが ねむっておる。', '王冠が 光ったら いかずちが ふる。青い 輪から すぐ はなれるのじゃ！'],
+    check: (p) => U.get(p, 'zerg', false),
+    done: ['……王の 魂は しずまったか。おぬしは まことの 勇者じゃ。', 'この 古代の 王冠を うけとってくれ。'],
+    reward: (p) => { U.giveId(p, 'minecraft:netherite_ingot', 1); U.give(p, named('minecraft:golden_helmet', '§b古代王の冠', undefined, { protection: 4, unbreaking: 3 })); } },
+  { name: '魔物を100体たおそう', exp: 800, kill: 'any', ...killQ(100),
+    desc: ['さいごの たのみじゃ。', 'この 世界から 魔物の おそれを なくすため、100体 たおしてきておくれ。'],
+    done: ['100体……！ おぬしの 名は 王都の 歴史に きざまれるじゃろう。', '王家の 宝を さずけよう。'],
+    reward: (p) => { U.giveId(p, 'minecraft:enchanted_golden_apple', 1); U.giveId(p, 'minecraft:emerald', 32); } },
 ];
 
-function hasArmor(p) {
-  const ok = /^minecraft:(iron|diamond|netherite)_chestplate$/;
-  return ok.test(U.equipped(p, EquipmentSlot.Chest)?.typeId ?? '') || U.count(p, (it) => ok.test(it.typeId)) > 0;
+/** 魔物を たおしたとき（mobs.js から）。key は tsumiki の 魔物名、ふつうの 魔物は undefined */
+export function questKill(p, key) {
+  if (!U.get(p, 'intro', false) || U.get(p, 'ready', false)) return;
+  const q = Q[qi(p)];
+  if (!q?.kill) return;
+  const ok = q.kill === 'any' || (q.kill === 'strong' ? STRONG.includes(key) : q.kill.includes(key));
+  if (ok) U.addv(p, 'qk', 1);
+}
+
+/** 前の 版の クエストの すすみぐあいを なくして はじめから */
+export function questMigrate(p) {
+  if (U.get(p, 'qv', 0) === 2) return;
+  U.set(p, 'qv', 2);
+  U.set(p, 'q', 0);
+  U.set(p, 'qk', 0);
+  U.set(p, 'ready', false);
+  if (U.get(p, 'intro', false)) Q[0].start(p);
 }
 
 export const qi = (p) => U.get(p, 'q', 0);
@@ -163,12 +136,12 @@ function report(p) {
   U.set(p, 'ready', false);
   elderSay(p, ...q.done);
   q.reward(p);
-  U.msg(p, `§a${q.exp} の けいけんちを もらった。`);
+  U.bar(p, `§a${q.exp} の けいけんちを もらった`, 60);
   U.set(p, 'q', i + 1);
   U.psound(p, 'mob.villager.yes', 1, 1);
   gain(p, q.exp);
   if (i + 1 < Q.length) startQuest(p, i + 1);
-  else { elderSay(p, 'これからは 村を 思うままに 広げておくれ。わしは いつでも ここに おるぞ。'); U.msg(p, '§6★ すべての クエストを 達成した！ おめでとう！'); }
+  else { elderSay(p, 'これで 世界も 平和に なろう。わしは いつでも この 広場に おるぞ。'); U.msg(p, '§6★ すべての クエストを 達成した！ おめでとう！'); }
 }
 
 // 10tick ごと：いまの クエストが できたか しらべる
@@ -215,24 +188,27 @@ export function placeElder(p) {
   U.wset('elderPos', JSON.stringify(loc));
   U.sound(p.dimension, 'mob.villager.yes', loc);
 }
+/** 王都の しかけブロックから 村長を 立たせる */
+export function placeElderAt(dim, loc) {
+  const old = findElder();
+  if (old) old.remove();
+  spawnNpc(dim, loc, 'elder', '§6§l村長ポルカ', 0);
+  U.wset('elderPos', JSON.stringify(loc));
+}
 export function ensureElder(p) {
+  // 村長は 王都が できたときに 広場に 立つ。王都が ないまま 2分 たっても いなければ 目の前に よぶ
   if (U.wget('elderPos')) return;
-  placeElder(p);
+  U.later(2400, () => { if (!U.wget('elderPos') && U.valid(p)) placeElder(p); });
 }
 export function callElder(p) {
   placeElder(p);
   U.msg(p, '§a村長ポルカを 目の前に よびました。');
 }
-function villagersNearElder() {
-  const pos = elderPos();
-  if (!pos) return 0;
-  try { return U.OW().getEntities({ type: 'minecraft:villager_v2', location: pos, maxDistance: 32 }).length; } catch { return 0; }
-}
 function summonNearElder(p, key) {
   if (bossAlive(key)) return;
   const pos = elderPos() ?? p.location;
-  if (key === 'golem') {
-    const x = Math.floor(pos.x) + 24, z = Math.floor(pos.z);
+  if (key === 'golem') {  // 王都の 北の 門の 外
+    const x = Math.floor(pos.x) - 4, z = Math.floor(pos.z) - 42;
     const y = U.ground(U.OW(), x, z);
     summonBoss('golem', U.OW(), { x: x + 0.5, y: (y ?? pos.y) + 1, z: z + 0.5 });
   } else {
@@ -249,9 +225,9 @@ export async function showQuest(p) {
 export async function elderTalk(p, elder) {
   U.psound(p, 'mob.villager.idle', 1, 0.8);
   if (!U.get(p, 'intro', false)) {
-    elderSay(p, 'おお……目を さましたか、旅の人よ。', 'ここは かつて にぎやかだった ハラッパ村じゃ。',
-      '「しじまのゴーレム」が あばれ、村は こわされ 人々も ちりぢりに なってしもうた。',
-      'じゃが おぬしの手には ものを「つくる力」が やどっておる。', 'ブロックを 積みあげ、この村を もう一度 よみがえらせてくれんか。');
+    elderSay(p, 'おお……よくぞ 来た、旅の人よ。', 'ここは「はじまりの王都 アルテア」。わしは 村長の ポルカじゃ。',
+      '近ごろ 森や 沼が ふしぎな 幻想の 土地に かわり、魔物が ふえて こまっておる。',
+      'おぬしには 魔物を たおす 力が ある。どうか この 世界を 守ってくれんか。');
     U.set(p, 'intro', true);
     startQuest(p, 0);
     elderSay(p, 'さて、おぬしには 役職を えらんでもらおう。');
@@ -259,12 +235,12 @@ export async function elderTalk(p, elder) {
   }
   if (U.get(p, 'ready', false)) return report(p);
   const i = qi(p), q = Q[i];
-  if (!q) elderSay(p, '村が どんどん にぎやかに なっていくのう。');
+  if (!q) elderSay(p, 'おぬしの おかげで 王都は 平和じゃ。');
   else {
     elderSay(p, 'こまったことが あれば いつでも 来るのじゃぞ。');
     if (q.boss && !bossAlive(q.boss)) q.start(p);
   }
-  const f = new ActionFormData().title('§6§l村長ポルカ').body(q ? `${q.desc.join('\n')}\n\n§e▶ ${q.name}\n${questProgress(p)}` : '村が どんどん にぎやかに なっていくのう。');
+  const f = new ActionFormData().title('§6§l村長ポルカ').body(q ? `${q.desc.join('\n')}\n\n§e▶ ${q.name}\n${questProgress(p)}` : 'おぬしの おかげで 王都は 平和じゃ。');
   const btn = [];
   f.button('§lわかった'); btn.push('ok');
   f.button('§l役職を えらぶ／かえる'); btn.push('job');

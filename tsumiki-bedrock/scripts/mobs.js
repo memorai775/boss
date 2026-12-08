@@ -6,6 +6,7 @@ import { gain } from './player.js';
 import { bossTick, isBoss } from './bosses.js';
 import { inTown } from './world.js';
 import { fantasyAt, fantasyReplace } from './fantasy.js';
+import { questKill } from './quests.js';
 
 // ---------------------------------------------------------------- 名前と 装備
 const LOOK = {
@@ -279,21 +280,29 @@ const KILL_EXP = {
 export function onKill(dead, killer) {
   if (!killer || killer.typeId !== 'minecraft:player') return;
   const t = dead.typeId;
-  U.addv(killer, 'kills', 1);
-  if (t.startsWith('minecraft:')) { gain(killer, KILL_EXP[t.slice(10)] ?? 0); return; }
+  let mon = false;
+  try { mon = dead.matches({ families: ['monster'] }); } catch { }
+  if (t.startsWith('tsumiki:') || KILL_EXP[t.slice(10)] !== undefined) mon = true;  // たおれた あとは 調べられない ことが あるので 表でも
+  if (mon) U.addv(killer, 'kills', 1);
+  if (t.startsWith('minecraft:')) {
+    if (mon) questKill(killer, undefined);
+    gain(killer, KILL_EXP[t.slice(10)] ?? 0);
+    return;
+  }
   if (!t.startsWith('tsumiki:')) return;
   const k = t.slice(8);
   if (k === 'npc' || isBoss(k)) return;
+  questKill(killer, k);
   const base = KILL_EXP[DATA.mobs[k]?.base] ?? 6;
   if (k === 'goldslime') {
     gain(killer, base + 120);
     U.giveId(killer, 'minecraft:gold_ingot', 3);
-    U.msg(killer, '§6きんいろぷるキューブを たおした！ けいけんちが たくさん 入った！');
+    U.bar(killer, '§6きんいろぷるキューブを たおした！ けいけんち たくさん！', 60);
     U.psound(killer, 'note.bell', 1, 1.5);
   } else if (k.startsWith('e_') || k === 'wyvern' || STRONG.includes(k)) {
     gain(killer, base + 50);
     U.giveId(killer, 'minecraft:emerald', 2);
-    U.msg(killer, '§6強敵を たおした！ けいけんち +50 と エメラルドを 手に入れた！');
+    U.bar(killer, '§6強敵を たおした！ けいけんち +50・エメラルド 2こ', 60);
     U.psound(killer, 'random.toast', 0.5, 1.6);
   } else {
     gain(killer, base + 25);

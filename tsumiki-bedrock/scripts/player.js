@@ -1,5 +1,5 @@
 // レベル・けいけんち・MP・役職
-import { world, ItemStack, DisplaySlotId, EquipmentSlot } from '@minecraft/server';
+import { world, ItemStack, EquipmentSlot } from '@minecraft/server';
 import { ActionFormData } from '@minecraft/server-ui';
 import { DATA } from './data.js';
 import * as U from './util.js';
@@ -7,19 +7,19 @@ import { questName, questProgress, showQuest, callElder } from './quests.js';
 
 export const MAX_LV = 50;
 export const JOBS = {
-  1: { name: 'せんし', c: '§c', mp: 30, hp: 6, atk: 2, armor: 3, icon: 'textures/items/iron_sword',
-    text: 'HPと 攻撃力と 守りが 高い。わざ：かいてん斬り・おたけび・だいちわり' },
-  2: { name: 'まほうつかい', c: '§d', mp: 50, hp: -2, icon: 'textures/items/blaze_rod',
+  1: { name: 'せんし', c: '§c', mp: 30, hp: 6, atk: 2, armor: 3, icon: 'textures/items/tsumiki/sp_spin',
+    text: '体力と 攻撃力と 守りが 高い。わざ：かいてん斬り・おたけび・だいちわり' },
+  2: { name: 'まほうつかい', c: '§d', mp: 50, hp: -2, icon: 'textures/items/tsumiki/sp_fire',
     text: '体は よわいが 強力な 攻撃まほう。まほう：ほのおの矢・いかずちの槍・りゅうせいぐん' },
-  3: { name: 'そうりょ', c: '§b', mp: 45, hp: 2, armor: 1, icon: 'textures/items/totem',
+  3: { name: 'そうりょ', c: '§b', mp: 45, hp: 2, armor: 1, icon: 'textures/items/tsumiki/sp_heal',
     text: '仲間を いやし 守る。まほう：いやしの光・まもりの祈り・ひかりの柱' },
-  4: { name: 'かりゅうど', c: '§a', mp: 35, speed: true, icon: 'textures/items/arrow',
+  4: { name: 'かりゅうど', c: '§a', mp: 35, speed: true, icon: 'textures/items/tsumiki/sp_pierce',
     text: 'すばやく 遠くを ねらう。わざ：つらぬきの矢・かぜのステップ・やのあめ' },
-  5: { name: 'まものつかい', c: '§2', mp: 40, hp: 2, icon: 'textures/items/lead',
+  5: { name: 'まものつかい', c: '§2', mp: 40, hp: 2, icon: 'textures/items/tsumiki/sp_wolves',
     text: 'けものを よび 仲間に して たたかう。わざ：おおかみよび・ゴーレムよび・けものの大行進' },
-  6: { name: 'とうぞく', c: '§7', mp: 35, speed: true, icon: 'textures/items/gold_sword',
+  6: { name: 'とうぞく', c: '§7', mp: 35, speed: true, icon: 'textures/items/tsumiki/sp_steal',
     text: 'かげから すばやく おそう。わざ：かげぬい・すがたけし・ぬすむ' },
-  7: { name: 'りゅうきし', c: '§4', mp: 40, hp: 4, atk: 1, armor: 2, icon: 'textures/items/magma_cream',
+  7: { name: 'りゅうきし', c: '§4', mp: 40, hp: 4, atk: 1, armor: 2, icon: 'textures/items/tsumiki/sp_dbreath',
     text: '竜の 力を やどした 騎士。わざ：りゅうのいぶき・ドラゴンダイブ・ほのおのたつまき' },
 };
 
@@ -65,7 +65,6 @@ function levelUp(p, l) {
   apply(p, true);
   U.healthOf(p)?.resetToMaxValue();
   U.title(p, '§6§lレベルアップ！', `レベル ${l} に 上がった！`, 40);
-  world.sendMessage(`§e${p.name}§f は レベル ${l} に 上がった！`);
   U.psound(p, 'random.levelup', 1, 1.2);
   U.fxn(p.dimension, 'minecraft:totem_particle', U.add(p.location, U.v3(0, 1, 0)), 0.4, 0.8, 0.4, 30);
   for (const s of DATA.spells) {
@@ -98,7 +97,7 @@ export function apply(p, force = false) {
 // ---------------------------------------------------------------- わざの アイテム
 function spellItem(s) {
   const it = new ItemStack(`tsumiki:sp_${s.id}`, 1);
-  it.setLore([`§7${JOBS[s.job].name}の わざ ・ MP ${s.mp}`, '§8手に持って 使うと 発動']);
+  it.setLore([`§7${JOBS[s.job].name}の わざ ・ 魔力 ${s.mp}`, '§8手に持って 使うと 発動']);
   return it;
 }
 function hasItem(p, id) { return U.count(p, id) > 0; }
@@ -155,9 +154,9 @@ export function statusText(p) {
     `§7なまえ　§f${p.name}`,
     `§7レベル　§f${l}${l >= MAX_LV ? '（さいだい）' : ''}`,
     `§7けいけんち　§f${U.get(p, 'exp', 0)} / ${need(l)}`,
-    `§7レベルボーナス　§f最大HP +${l - 1}・攻撃力 +${((l - 1) * 0.2).toFixed(1)}`,
+    `§7レベルボーナス　§f最大体力 +${l - 1}・攻撃力 +${((l - 1) * 0.2).toFixed(1)}`,
     `§7役職　${J ? `${J.c}§l${J.name}` : '§fまだ ない（村長に 話しかけよう）'}`,
-    `§7MP　§b${U.get(p, 'mp', 0)}§f / ${mpMax(p)}`,
+    `§7魔力　§b${U.get(p, 'mp', 0)}§f / ${mpMax(p)}`,
     `§7クエスト　§e${questName(p)}`,
     questProgress(p),
   ].filter(Boolean).join('\n');
@@ -166,9 +165,10 @@ export function statusText(p) {
 export const HELP = [
   '§d━━ 幻想の森 あそびかた ━━',
   '§b・村長ポルカに 話しかけると クエストが もらえる。達成したら 報告すると ごほうびと けいけんち',
-  '§b・魔物を たおすと けいけんち。レベルが 上がると 最大HPと 攻撃力が 上がる（さいだい レベル50）',
+  '§b・レベルは 画面下の 緑の けいけんちバー、魔力は その上の 青い ゲージで 見られる',
+  '§b・魔物を たおすと けいけんち。レベルが 上がると 最大体力と 攻撃力が 上がる（さいだい レベル50）',
   '§b・役職を えらぶと わざの アイテムが もらえる。手に持って 使うと 発動。レベル5 と 12 で あたらしい わざ',
-  '§b・MPは 時間で 回復。道具屋の「まほうのせいすい」でも 回復',
+  '§b・魔力は 時間で 回復。道具屋の「まほうのせいすい」でも 回復',
   '§b・夜空には 炎の ひりゅう、地上には 光る 強敵や ゴブリン・ほねの騎士・いかずちボム などが あらわれる',
   '§d・森や 沼の 一部は 幻想の 世界に かわっている。妖精の森（ふつうの森）・魔の森（暗い森）・白銀の森（シラカバの森）・毒の沼（沼）では、色も 空も ちがい、その 土地だけの 魔物が すんでいる',
   '§b・まれに 光る「きんいろぷるキューブ」が いる。たおすと 大量の けいけんち！',
@@ -192,13 +192,17 @@ export async function guideMenu(p) {
 }
 
 // ---------------------------------------------------------------- 10tick ごとの 処理
-let board;
-function sidebar() {
-  if (board) return board;
-  const sb = world.scoreboard;
-  board = sb.getObjective('tk_lv') ?? sb.addObjective('tk_lv', '§6レベル');
-  try { sb.setObjectiveAtDisplaySlot(DisplaySlotId.Sidebar, { objective: board }); } catch { }
-  return board;
+// レベルと けいけんちは 画面下の 緑の けいけんちバー（数字が レベル）に 出す
+function syncXp(p) {
+  try {
+    const L = lv(p);
+    const frac = L >= MAX_LV ? 0 : Math.min(0.99, U.get(p, 'exp', 0) / need(L));
+    const now = p.totalXpNeededForNextLevel ? p.xpEarnedAtCurrentLevel / p.totalXpNeededForNextLevel : 0;
+    if (p.level === L && Math.abs(now - frac) < 0.02) return;
+    p.resetLevel();
+    p.addLevels(L);
+    p.addExperience(Math.floor(frac * p.totalXpNeededForNextLevel));
+  } catch { }
 }
 
 export function tick10(p) {
@@ -208,10 +212,20 @@ export function tick10(p) {
     const mm = mpMax(p);
     const mp = U.get(p, 'mp', 0);
     if (mp < mm) U.set(p, 'mp', Math.min(mm, mp + (j === 2 || j === 3 ? 2 : 1)));
-    const h = U.held(p);
-    if (h && h.typeId.startsWith('tsumiki:sp_')) U.bar(p, `§b§lMP §r§b${U.get(p, 'mp', 0)} §3/ ${mm}`);
   }
-  try { sidebar().setScore(p, lv(p)); } catch { }
+  syncXp(p);
+}
+
+/** 画面下（ホットバーの 上）に 出す 1行：レベル と 魔力ゲージ */
+export function hudLine(p) {
+  const L = lv(p);
+  let t = `§6§lレベル ${L}§r`;
+  if (job(p)) {
+    const mm = mpMax(p), mp = U.get(p, 'mp', 0);
+    const n = Math.round((mp / Math.max(1, mm)) * 20);
+    t += `   §b魔力 §3[§b${'|'.repeat(n)}§8${'|'.repeat(20 - n)}§3] §f${mp}/${mm}`;
+  }
+  return t;
 }
 
 export function hasGoodArmor(p) {

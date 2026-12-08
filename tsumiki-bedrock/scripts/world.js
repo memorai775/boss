@@ -4,7 +4,7 @@ import { ActionFormData } from '@minecraft/server-ui';
 import { DATA } from './data.js';
 import * as U from './util.js';
 import { gain, jobMenu, statusText, mpMax } from './player.js';
-import { spawnNpc, herb, elderTalk } from './quests.js';
+import { spawnNpc, herb, elderTalk, placeElderAt } from './quests.js';
 import { spawnMon } from './mobs.js';
 import { summonBoss } from './bosses.js';
 
@@ -14,6 +14,7 @@ const LAND = ['plains', 'sunflower_plains', 'meadow', 'forest', 'forest_hills', 
   'redwood_taiga_mutated', 'cold_taiga', 'jungle', 'jungle_edge', 'mesa', 'mesa_plateau_stone', 'extreme_hills', 'extreme_hills_plus_trees', 'grove', 'swampland'];
 const FLAT = ['plains', 'sunflower_plains', 'meadow', 'forest', 'birch_forest', 'flower_forest', 'taiga', 'ice_plains', 'savanna', 'cherry_grove', 'desert'];
 export const KINDS = {
+  capital: { dy: 0, surface: true, biomes: [], title: '§6§lはじまりの王都 アルテア', sub: 'みんなが 帰る 町。お店も 宿屋も ある' },
   town: { cell: 640, dy: 0, surface: true, biomes: FLAT, title: '§a§l交易の町 ベルン', sub: 'お店・宿屋・地図屋が ある 安全な 町', flag: 'town' },
   dungeon: { cell: 416, dy: -14, surface: false, biomes: LAND, title: '§c§lまものの巣', sub: '奥には 巣の主が ひそんでいる……' },
   ancient: { cell: 896, dy: 0, surface: true, biomes: ['desert', 'savanna', 'plains', 'mesa', 'ice_plains', 'meadow', 'jungle_edge'], title: '§b§l古代都市 ルミナス', sub: 'ねむれる 王の 都' },
@@ -68,12 +69,26 @@ function addSite(k, x, z, forced = false) {
 }
 
 // ---------------------------------------------------------------- 近くを 歩いたら 場所を きめる（ジャバ版の 自然生成の かわり）
+// はじまりの王都：さいしょに 来た プレイヤーの 場所に 1つだけ 作る（復活地点に なる）
+function capitalCheck(d) {
+  if (load().some((s) => s.k === 'capital')) return;
+  const p = d.getPlayers()[0];
+  if (!p) return;
+  const x = Math.floor(p.location.x), z = Math.floor(p.location.z);
+  addSite('capital', x, z, true);
+  const [sx, , sz] = size('capital');
+  try { d.runCommand(`tickingarea add ${x - sx / 2 - 2 | 0} 0 ${z - sz / 2 - 2 | 0} ${x + sx / 2 + 2 | 0} 0 ${z + sz / 2 + 2 | 0} tk_capital true`); } catch { }
+  U.msg(p, '§6はじまりの王都を 建てています……少し まってね。');
+}
+
 export function discover() {
   const d = U.OW();
+  capitalCheck(d);
   for (const p of d.getPlayers()) {
     const l = p.location;
     for (const k of Object.keys(KINDS)) {
       const c = KINDS[k].cell;
+      if (!c) continue;
       const cx0 = Math.floor(l.x / c), cz0 = Math.floor(l.z / c);
       for (let cx = cx0 - 1; cx <= cx0 + 1; cx++) for (let cz = cz0 - 1; cz <= cz0 + 1; cz++) {
         const key = `c:${k}:${cx}:${cz}`;
@@ -115,11 +130,36 @@ function tryPlace(s) {
       for (let y = o.y + 1; y < o.y + sy + 16; y++) d.fillBlocks(new BlockVolume({ x: x0, y, z: z0 }, { x: x0 + sx - 1, y, z: z0 + sz - 1 }), 'minecraft:air', { blockFilter: { includeTypes: TREES } });
       for (let y = o.y - 8; y < o.y; y++) d.fillBlocks(new BlockVolume({ x: x0, y, z: z0 }, { x: x0 + sx - 1, y, z: z0 + sz - 1 }), 'minecraft:dirt', { blockFilter: { includeTypes: FILLABLE } });
     }
-    world.structureManager.place(`tsumiki:${s.k}`, d, o);
+    if (s.k === 'capital') {  // 上に 残った 山の 出っぱりも けずる
+      for (let y = o.y + sy; y < o.y + sy + 24; y++) d.fillBlocks(new BlockVolume({ x: x0, y, z: z0 }, { x: x0 + sx - 1, y, z: z0 + sz - 1 }), 'minecraft:air');
+    }
+    if (s.k === 'capital') for (const [nm, tx, tz] of /** @type {any[]} */ (DATA.capital.tiles)) world.structureManager.place(`tsumiki:${nm}`, d, { x: o.x + tx, y: o.y, z: o.z + tz });
+    else world.structureManager.place(`tsumiki:${s.k}`, d, o);
   } catch (e) { console.warn(`[つみき] ${s.k} を 置けなかった: ${e}`); return; }
   s.st = 'done';
   s.o = [o.x, o.y, o.z];
   save();
+  if (s.k === 'capital') capitalDone(d, o);
+}
+
+function capitalDone(d, o) {
+  const [sx, , sz] = size('capital');
+  const [ax, ay, az] = DATA.capital.spawn;
+  const sp = { x: o.x + ax, y: o.y + ay, z: o.z + az };
+  try { world.setDefaultSpawnLocation(sp); } catch (e) { console.warn(`[つみき] 復活地点: ${e}`); }
+  try { d.runCommand('gamerule spawnradius 0'); } catch { }
+  try { d.runCommand('tickingarea remove tk_capital'); } catch { }
+  for (const p of d.getPlayers()) {  // 町の 中や 近くに いる 人は 広場へ
+    const l = p.location;
+    if (l.x > o.x - 8 && l.x < o.x + sx + 8 && l.z > o.z - 8 && l.z < o.z + sz + 8) p.teleport({ x: sp.x + 0.5, y: sp.y, z: sp.z + 0.5 });
+  }
+  world.sendMessage('§6§lはじまりの王都 アルテア が できた！ §r§fここが みんなの 復活地点です。広場の 村長ポルカに 話しかけよう。');
+}
+export function capitalSpawn() {
+  const s = load().find((q) => q.k === 'capital' && q.st === 'done');
+  if (!s) return undefined;
+  const [ax, ay, az] = DATA.capital.spawn;
+  return { x: s.o[0] + ax + 0.5, y: s.o[1] + ay, z: s.o[2] + az + 0.5 };
 }
 
 function inside(s, l, pad = 0) {
@@ -134,7 +174,7 @@ export function nearSite(x, z, pad = 8) {
     return Math.abs(s.x - x) < sx / 2 + pad && Math.abs(s.z - z) < sz / 2 + pad;
   });
 }
-export function inTown(l) { return load().some((s) => s.k === 'town' && inside(s, l, 6)); }
+export function inTown(l) { return load().some((s) => (s.k === 'town' || s.k === 'capital') && inside(s, l, 6)); }
 
 // 入ったときの あいさつ（1人 1回）
 export function visits() {
@@ -181,6 +221,7 @@ function forceSite(k, l) {  // 地図の ための 場所を きめる（土地�
   const c = KINDS[k].cell, cx0 = Math.floor(l.x / c), cz0 = Math.floor(l.z / c);
   const min = k === 'treasure' || k === 'town' ? 90 : 160;
   for (let r = 0; r <= 6; r++) {
+    /** @type {any[]} */
     const list = [];
     for (let cx = cx0 - r; cx <= cx0 + r; cx++) for (let cz = cz0 - r; cz <= cz0 + r; cz++) {
       if (Math.max(Math.abs(cx - cx0), Math.abs(cz - cz0)) !== r) continue;
@@ -270,6 +311,8 @@ export function spotTick(block, kind) {
     U.msgNear(d, c, 16, '§6§l宝箱が……うごいた！？ ミミックだ！');
   } else if (BOSS_OF[kind]) {
     summonBoss(BOSS_OF[kind], d, c, true);
+  } else if (kind === 'npc_elder') {
+    placeElderAt(d, c);
   } else if (kind.startsWith('npc_')) {
     const role = kind.slice(4), [name, skin] = NPCS[role];
     spawnNpc(d, c, role, name, skin);
@@ -282,7 +325,7 @@ const sayR = (p, role, t) => U.msg(p, `【${who(role)}】${t}`);
 const LINES = {
   girl: ['南の 森の 地下には「まものの巣」が あるんだって。奥には 大きな オーガが いるらしいわ！',
     '地図屋の コンパさんは、宝の地図も 売ってるのよ。しるしの 下を 掘ってみて！',
-    '宿屋に とまると HPも MPも ぜんぶ 回復するの。マーサさんの シチューは 最高よ！',
+    '宿屋に とまると 体力も 魔力も ぜんぶ 回復するの。マーサさんの シチューは 最高よ！',
     '道具屋で ゾンビの くさった肉や ほねを 買いとってくれるの。エメラルドを かせげるわ。',
     '夜は「いかずちボム」に 気をつけて！ 光る クリーパーは 爆発が 大きいの。'],
   bard: ['♪ 東の 空に ヴァルガ 舞い、炎の 雨が 大地を こがす～',
@@ -304,7 +347,7 @@ function item(id, n = 1, name, ench) {
 }
 function holyWater() {
   const s = new ItemStack('tsumiki:holy_water', 1);
-  s.setLore(['§7のむと MPが 30 回復する']);
+  s.setLore(['§7のむと 魔力が 30 回復する']);
   return s;
 }
 const SHOPS = {
@@ -352,7 +395,7 @@ async function shop(p, role) {
 async function inn(p) {
   sayR(p, 'inn', 'いらっしゃい！ 宿屋へ ようこそ。');
   const r = await new ActionFormData().title('§b§l宿屋')
-    .body('マーサ「旅の おかた、ようこそ！ ひと晩 エメラルド 2つ だよ。HPも MPも すっかり 元気に なるよ。ここで 目ざめるように なるからね。」')
+    .body('マーサ「旅の おかた、ようこそ！ ひと晩 エメラルド 2つ だよ。体力も 魔力も すっかり 元気に なるよ。ここで 目ざめるように なるからね。」')
     .button('§aとまる（エメラルド 2）').button('やめる').show(p);
   if (r.canceled || r.selection !== 0 || !pay(p, 2)) return;
   U.healthOf(p)?.resetToMaxValue();
@@ -361,7 +404,7 @@ async function inn(p) {
   U.set(p, 'mp', mpMax(p));
   try { p.setSpawnPoint({ ...p.location, dimension: p.dimension }); } catch { }
   if (world.getTimeOfDay() >= 12500) world.setTimeOfDay(0);
-  U.title(p, '§eおはようございます', 'ぐっすり 眠って HPも MPも 元どおり！', 60);
+  U.title(p, '§eおはようございます', 'ぐっすり 眠って 体力も 魔力も 元どおり！', 60);
   U.psound(p, 'note.bell', 1, 0.8); U.later(6, () => U.psound(p, 'note.bell', 1, 1.2)); U.later(12, () => U.psound(p, 'note.chime', 1, 1.6));
   U.msg(p, '§7（この 宿屋が 復活地点に なった）');
 }

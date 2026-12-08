@@ -346,7 +346,8 @@ def item(iid, name, tex_key, glint=True, extra=None, category='equipment'):
 
 
 for sid, job, lv, name, mp, cd, tex in SPELLS:
-    item(f'sp_{sid}', name, icon(f'tsumiki_sp_{sid}', tex))
+    ITEM_TEX[f'tsumiki_sp_{sid}'] = {'textures': f'textures/items/tsumiki/sp_{sid}'}
+    item(f'sp_{sid}', name, f'tsumiki_sp_{sid}')
 for mid, name, tex, price in MOUNTS:
     item(f'ride_{mid}', f'よびぶえ：{name}', icon(f'tsumiki_ride_{mid}', tex))
 for mk, name in MAPS:
@@ -361,7 +362,7 @@ put('tsumiki_RP/textures/item_texture.json', {'resource_pack_name': 'tsumiki', '
 # ================================================================= しかけブロック（目に見えない。近づくと NPC・魔物の むれ・ボスが あらわれる）
 SPOT_KINDS = ['wave_dungeon', 'wave_ancient', 'wave_ice', 'wave_desert', 'wave_tower', 'mimic',
               'boss_ogre', 'boss_zerg', 'boss_ice', 'boss_pharaoh', 'boss_wind',
-              'npc_weapon', 'npc_armor', 'npc_item', 'npc_inn', 'npc_map', 'npc_priest', 'npc_girl', 'npc_bard', 'npc_sage', 'npc_rancher']
+              'npc_weapon', 'npc_armor', 'npc_item', 'npc_inn', 'npc_map', 'npc_priest', 'npc_girl', 'npc_bard', 'npc_sage', 'npc_rancher', 'npc_elder']
 for kind in SPOT_KINDS:
     put(f'tsumiki_BP/blocks/sp_{kind}.json', {'format_version': '1.21.90', 'minecraft:block': {
         'description': {'identifier': f'{NS}:sp_{kind}', 'menu_category': {'category': 'none'}},
@@ -410,6 +411,172 @@ def icon_png():  # パックの アイコン（つみき と 剣）
             px[y][x - 1] = (180, 180, 200, 255)
     return png(S, S, px)
 
+
+
+# ================================================================= 魔法アイテムの 絵（16×16 ドット）
+class Canvas:
+    def __init__(self):
+        self.p = [[None] * 16 for _ in range(16)]
+
+    def set(self, x, y, c):
+        if 0 <= x < 16 and 0 <= y < 16:
+            self.p[y][x] = c
+
+    def line(self, x0, y0, x1, y1, c, w=1):
+        n = max(abs(x1 - x0), abs(y1 - y0), 1)
+        for i in range(n + 1):
+            x = round(x0 + (x1 - x0) * i / n)
+            y = round(y0 + (y1 - y0) * i / n)
+            for dx in range(w):
+                for dy in range(w):
+                    self.set(x + dx, y + dy, c)
+
+    def disc(self, cx, cy, r, c):
+        for y in range(16):
+            for x in range(16):
+                if (x - cx) ** 2 + (y - cy) ** 2 <= r * r + 0.5:
+                    self.set(x, y, c)
+
+    def ring(self, cx, cy, r, c, t=1.0):
+        for y in range(16):
+            for x in range(16):
+                d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+                if r - t <= d <= r + 0.4:
+                    self.set(x, y, c)
+
+    def poly(self, pts, c):  # 中を ぬる
+        for y in range(16):
+            for x in range(16):
+                inside = False
+                j = len(pts) - 1
+                for i in range(len(pts)):
+                    xi, yi = pts[i]
+                    xj, yj = pts[j]
+                    if (yi > y + 0.5) != (yj > y + 0.5) and x + 0.5 < (xj - xi) * (y + 0.5 - yi) / (yj - yi) + xi:
+                        inside = not inside
+                    j = i
+                if inside:
+                    self.set(x, y, c)
+
+    def outline(self, c=(25, 20, 30)):  # まわりに くろい ふち
+        src = [row[:] for row in self.p]
+        for y in range(16):
+            for x in range(16):
+                if src[y][x] is None and any(0 <= x + dx < 16 and 0 <= y + dy < 16 and src[y + dy][x + dx] is not None
+                                             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                    self.p[y][x] = c
+
+    def png(self):
+        return png(16, 16, [[(c + (255,)) if c else (0, 0, 0, 0) for c in row] for row in self.p])
+
+
+def rgbt(h):
+    return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def staff(cv, gem, glow, wood='#8a5a2b'):
+    cv.line(3, 13, 10, 6, rgbt(wood), 1)
+    cv.line(2, 14, 3, 13, rgbt('#5a3a1a'))
+    cv.disc(11.5, 4.5, 2.2, rgbt(gem))
+    cv.set(11, 3, rgbt(glow)); cv.set(12, 4, rgbt(glow))
+
+
+def draw_spell(sid):
+    cv = Canvas()
+    C = rgbt
+    if sid == 'fire':
+        staff(cv, '#e8401c', '#ffd040')
+        cv.set(12, 1, C('#ff9020')); cv.set(13, 2, C('#ffd040')); cv.set(10, 2, C('#ff9020'))
+    elif sid == 'thunder':
+        cv.poly([(9, 0), (4, 8), (8, 8), (5, 15), (12, 6), (8, 6), (11, 0)], C('#ffe040'))
+        cv.line(9, 1, 6, 7, C('#fffbd0'))
+    elif sid == 'meteor':
+        for i in range(4):
+            cv.line(1 + i, 1, 7 + i, 7, C(['#ff6020', '#ff9030', '#ffc040', '#ff6020'][i]))
+        cv.disc(10, 10, 4, C('#b04018')); cv.disc(9, 9, 2.5, C('#ff7a30')); cv.set(8, 8, C('#ffd080'))
+    elif sid == 'heal':
+        cv.disc(7.5, 7.5, 6.5, C('#f4fff4'))
+        cv.poly([(6, 2), (9, 2), (9, 6), (13, 6), (13, 9), (9, 9), (9, 13), (6, 13), (6, 9), (2, 9), (2, 6), (6, 6)], C('#30c050'))
+    elif sid == 'guard':
+        cv.poly([(2, 2), (13, 2), (13, 8), (7.5, 14), (2, 8)], C('#3070d0'))
+        cv.poly([(4, 4), (11, 4), (11, 8), (7.5, 12), (4, 8)], C('#80b8ff'))
+        cv.line(7, 4, 7, 11, C('#ffd040')); cv.line(5, 7, 10, 7, C('#ffd040'))
+    elif sid == 'holy':
+        cv.line(7, 1, 7, 14, C('#fff6c0')); cv.line(1, 7, 14, 7, C('#fff6c0'))
+        cv.line(3, 3, 12, 12, C('#ffd860')); cv.line(12, 3, 3, 12, C('#ffd860'))
+        cv.disc(7.5, 7.5, 2.5, C('#ffffff'))
+    elif sid == 'spin':
+        cv.ring(7.5, 7.5, 6, C('#a8d8ff'), 1.3)
+        cv.line(4, 11, 11, 4, C('#e0e8f0'), 1); cv.line(3, 12, 4, 11, C('#6a4a2a')); cv.line(5, 12, 3, 10, C('#c0a040'))
+    elif sid == 'warcry':
+        cv.ring(7.5, 7.5, 7, C('#ff3030'), 1); cv.ring(7.5, 7.5, 5, C('#ff8040'), 1)
+        cv.disc(7.5, 7.5, 3.5, C('#ffd040'))
+        cv.line(7, 3, 7, 6, C('#c01010'), 2); cv.line(7, 9, 7, 9, C('#c01010'), 2)
+    elif sid == 'quake':
+        cv.poly([(0, 8), (15, 8), (15, 15), (0, 15)], C('#8a6038'))
+        cv.poly([(0, 8), (15, 8), (15, 9), (0, 9)], C('#5ab040'))
+        cv.line(7, 8, 5, 11, C('#2a1a10')); cv.line(5, 11, 8, 13, C('#2a1a10')); cv.line(8, 13, 6, 15, C('#2a1a10'))
+        for (x, y) in ((2, 4), (11, 3), (8, 5)):
+            cv.line(x, y, x + 1, y, C('#a07850'), 2)
+    elif sid == 'pierce':
+        cv.line(2, 13, 12, 3, C('#c0c8d0'), 1); cv.poly([(10, 2), (14, 1), (13, 5)], C('#f0f0ff'))
+        cv.line(1, 12, 3, 14, C('#40c060')); cv.line(2, 11, 4, 13, C('#40c060'))
+    elif sid == 'wind':
+        for y, (a, b) in zip((4, 8, 12), ((2, 12), (4, 14), (1, 10))):
+            cv.line(a, y, b, y, C('#c8f4ff')); cv.set(b + 1, y - 1, C('#c8f4ff'))
+            cv.set(b + 1, y - 2, C('#80d8f0'))
+    elif sid == 'rain':
+        for x in (3, 7, 11):
+            cv.line(x, 1, x, 10, C('#d0d0d8')); cv.poly([(x - 1.5, 10), (x + 2.5, 10), (x + 0.5, 14)], C('#f0f0ff'))
+    elif sid == 'wolves':
+        cv.disc(7.5, 11, 3.2, C('#e0e0e0'))
+        for (x, y) in ((2, 6), (5.5, 3), (9.5, 3), (13, 6)):
+            cv.disc(x, y, 1.1, C('#e0e0e0'))
+    elif sid == 'golem':
+        cv.poly([(3, 2), (12, 2), (12, 13), (3, 13)], C('#c8c8c0'))
+        cv.line(5, 6, 6, 6, C('#c02020')); cv.line(9, 6, 10, 6, C('#c02020'))
+        cv.line(7, 7, 8, 7, C('#a0a098')); cv.line(7, 8, 8, 10, C('#a0a098'))
+        cv.line(3, 2, 12, 2, C('#e0e0d8')); cv.set(4, 11, C('#5a9040')); cv.set(11, 4, C('#5a9040'))
+    elif sid == 'stampede':
+        cv.ring(7.5, 8, 5.5, C('#b0b0b8'), 2)
+        for x in range(0, 16):
+            for y in range(9, 16):
+                if cv.p[y][x] == C('#b0b0b8') and y > 10:
+                    pass
+        cv.poly([(4, 12), (11, 12), (11, 16), (4, 16)], C('#000001'))
+        for y in range(12, 16):
+            for x in range(4, 12):
+                cv.p[y][x] = None
+        cv.set(3, 8, C('#6a6a70')); cv.set(12, 8, C('#6a6a70')); cv.set(7, 3, C('#6a6a70'))
+    elif sid == 'shadow':
+        cv.disc(7.5, 7.5, 6, C('#6a30a0')); cv.disc(10, 6, 5, None)
+        cv.set(11, 11, C('#c090ff')); cv.set(13, 9, C('#c090ff'))
+    elif sid == 'vanish':
+        for (x, y, r) in ((5, 9, 3.2), (10, 8, 3.5), (7.5, 5.5, 3)):
+            cv.disc(x, y, r, C('#c8c8d8'))
+        cv.disc(7, 8, 1.5, C('#f0f0ff'))
+    elif sid == 'steal':
+        cv.disc(7.5, 10, 4.5, C('#9a6a3a')); cv.poly([(5, 3), (10, 3), (9, 6), (6, 6)], C('#9a6a3a'))
+        cv.line(5, 6, 10, 6, C('#ffd040')); cv.disc(11, 11, 2.2, C('#ffd040')); cv.set(11, 11, C('#fff0a0'))
+    elif sid == 'dbreath':
+        cv.poly([(1, 7), (6, 4), (15, 1), (15, 14), (6, 10)], C('#ff5020'))
+        cv.poly([(4, 7), (8, 5), (15, 4), (15, 11), (8, 9)], C('#ffa030'))
+        cv.poly([(7, 7), (15, 6), (15, 9)], C('#ffe060'))
+    elif sid == 'dive':
+        cv.line(7, 0, 7, 11, C('#5070e0'), 2)
+        cv.poly([(3, 10), (12, 10), (7.5, 15)], C('#80a0ff'))
+        cv.line(2, 2, 5, 5, C('#c03030')); cv.line(13, 2, 10, 5, C('#c03030'))
+    elif sid == 'tornado':
+        for y, (a, b) in enumerate([(1, 14), (2, 13), (3, 12), (4, 11), (5, 10), (5, 10), (6, 9), (6, 9), (7, 8), (7, 8), (6, 8), (7, 9), (7, 8)]):
+            cv.line(a, y + 1, b, y + 1, C('#ff7030' if y % 3 == 0 else '#ffb040'))
+    else:
+        raise KeyError(sid)
+    cv.outline()
+    return cv
+
+
+for sid, *_ in SPELLS:
+    put(f'tsumiki_RP/textures/items/tsumiki/sp_{sid}.png', draw_spell(sid).png())
 
 put('tsumiki_BP/pack_icon.png', icon_png())
 put('tsumiki_RP/pack_icon.png', icon_png())
@@ -557,31 +724,42 @@ SPOTS_FOUND = {}  # 構造物名 -> [(kind, x, y, z)]
 SITE_INFO = {}   # 構造物名 -> 大きさ
 
 
-def convert_structure(name):
+def java_blocks(name):
+    """ジャバ版の 構造物を 読んで {位置: (パレット, nbt)} と 大きさを かえす（しかけは しかけブロックに）"""
     src = nbtread.read(os.path.join(JAVA_PACK, 'data', NS, 'structure', f'{name}.nbt'))
-    sx, sy, sz = src['size']
     pal = src['palette']
     at = {}
     for b in src['blocks']:
         at[tuple(b['pos'])] = (pal[b['state']], b.get('nbt'))
+    spots = []
     for e in src['entities']:  # しかけ（マーカー）→ 目に見えない しかけブロック
         kind = [t for t in e['nbt']['Tags'] if t.startswith('tk.sp.')][0][6:]
         x, y, z = e['blockPos']
-        SPOTS_FOUND.setdefault(name, []).append((kind, x, y, z))
+        spots.append((kind, x, y, z))
         at[(x, y, z)] = ({'id': f'{NS}:sp_{kind}'}, None)
+    return tuple(src['size']), at, spots
+
+
+def build_mcstructure(name, size, at, origin=(0, 0, 0)):
+    """{位置: (ジャバ版パレット, nbt)} の うち origin から size の はんいを .mcstructure に する"""
+    sx, sy, sz = size
+    ox, oy, oz = origin
 
     def idof(x, y, z):
         v = at.get((x, y, z))
         return v[0]['id'] if v else None
     bpal, bidx, posdata = [], {}, {}
     indices = [-1] * (sx * sy * sz)
-    for (x, y, z), (pe, nb) in at.items():
+    for (wx, wy, wz), (pe, nb) in at.items():
+        x, y, z = wx - ox, wy - oy, wz - oz
+        if not (0 <= x < sx and 0 <= y < sy and 0 <= z < sz):
+            continue
         jid = pe['id']
         if jid.startswith(f'{NS}:'):
             key = (jid, ())
             bname, bst, be = jid, {}, None
         else:
-            bname, bst, be = conv_block(jid, pe.get('properties', {}), nb, lambda dx, dz: idof(x + dx, y, z + dz))
+            bname, bst, be = conv_block(jid, pe.get('properties', {}), nb, lambda dx, dz: idof(wx + dx, wy, wz + dz))
             key = (bname, tuple(sorted((k, str(v)) for k, v in bst.items())))
         if key not in bidx:
             bidx[key] = len(bpal)
@@ -596,12 +774,171 @@ def convert_structure(name):
                           'palette': {'default': {'block_palette': bpal, 'block_position_data': posdata}}},
             'structure_world_origin': [0, 0, 0]}
     put(f'tsumiki_BP/structures/{NS}/{name}.mcstructure', _le_tag('', root))
-    SITE_INFO[name] = [sx, sy, sz]
+
+
+def convert_structure(name):
+    size, at, spots = java_blocks(name)
+    SPOTS_FOUND[name] = spots
+    build_mcstructure(name, size, at)
+    SITE_INFO[name] = list(size)
 
 
 STRUCTS = ['town', 'dungeon', 'ancient', 'treasure', 'icecastle', 'pyramid', 'tower']
 for s in STRUCTS:
     convert_structure(s)
+
+# ================================================================= はじまりの王都（復活地点の 大きな 町）
+# まんなかに 交易の町を そのまま 入れ、まわりに 家なみ・広場・城壁を 作る。
+# 1つの 構造物は 64 ブロックまでなので 2×2 に わけて 置く。
+CAP_N, CAP_H, TOWN_OFF = 105, 24, 32
+CAP_SPAWN = (48, 1, 24)    # 復活地点（広場の 噴水の 西）
+CAP_ELDER = (56, 1, 24)    # 村長ポルカの 立つ 場所
+
+
+def make_capital():
+    import random
+    rnd = random.Random(7)
+    N, H = CAP_N, CAP_H
+    at = {}
+
+    def B(x, y, z, jid, props=None, nb=None):
+        at[(x, y, z)] = ({'id': jid if ':' in jid else 'minecraft:' + jid, 'properties': props or {}}, nb)
+    road = set()
+    for x in range(N):
+        for z in range(N):
+            B(x, 0, z, 'grass_block')
+            for y in range(1, H):
+                B(x, y, z, 'air')
+
+    def rect_road(x0, z0, x1, z1):
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                road.add((x, z))
+    # 道：門から まんなかへの 大通り・町を かこむ 環状道路・家なみの あいだの 道
+    rect_road(50, 1, 54, N - 2)
+    rect_road(1, 50, N - 2, 54)
+    rect_road(27, 27, 77, 31); rect_road(27, 73, 77, 77); rect_road(27, 27, 31, 77); rect_road(73, 27, 77, 77)
+    rect_road(5, 14, 99, 17); rect_road(5, 87, 99, 90); rect_road(14, 18, 17, 86); rect_road(87, 18, 90, 86)
+    for (x, z) in road:
+        B(x, 0, z, 'dirt_path')
+    # はじまりの広場と 噴水
+    for x in range(43, 62):
+        for z in range(18, 31):
+            B(x, 0, z, 'smooth_stone')
+            road.add((x, z))
+    for x in range(50, 55):
+        for z in range(22, 27):
+            edge = x in (50, 54) or z in (22, 26)
+            B(x, 0, z, 'stone_bricks')
+            if edge:
+                B(x, 1, z, 'stone_brick_wall')
+            else:
+                B(x, 1, z, 'water')
+    for y in range(1, 4):
+        B(52, y, 24, 'quartz_pillar', {'axis': 'y'})
+    B(52, 4, 24, 'sea_lantern')
+    for (x, z) in ((44, 19), (60, 19), (44, 29), (60, 29)):
+        B(x, 1, z, 'oak_fence'); B(x, 2, z, 'oak_fence'); B(x, 3, z, 'lantern')
+    # 城壁と 門と 角の 塔
+    for i in range(N):
+        for (x, z) in ((i, 0), (i, N - 1), (0, i), (N - 1, i)):
+            gate = 50 <= i <= 54
+            for y in range(1, 6):
+                if gate and y <= 4:
+                    continue
+                B(x, y, z, 'stone_bricks')
+            if i % 2 == 0:
+                B(x, 6, z, 'stone_bricks')
+            if gate:
+                B(x, 0, z, 'stone_bricks')
+    for (cx, cz) in ((0, 0), (N - 5, 0), (0, N - 5), (N - 5, N - 5)):
+        for x in range(cx, cx + 5):
+            for z in range(cz, cz + 5):
+                for y in range(1, 9):
+                    edge = x in (cx, cx + 4) or z in (cz, cz + 4)
+                    if edge or y == 8:
+                        B(x, y, z, 'stone_bricks')
+                B(x, 9, z, 'stone_bricks' if (x + z) % 2 == 0 else 'air')
+        B(cx + 2, 9, cz + 2, 'lantern')
+    for (x, z) in ((49, 1), (55, 1), (49, N - 2), (55, N - 2), (1, 49), (1, 55), (N - 2, 49), (N - 2, 55)):
+        B(x, 1, z, 'stone_bricks'); B(x, 2, z, 'stone_bricks'); B(x, 3, z, 'lantern')
+    # 街灯
+    for t in range(6, N - 6, 8):
+        for (x, z) in ((49, t), (55, t), (t, 49), (t, 55)):
+            if (x, z) in road or not (27 <= x <= 77 and 27 <= z <= 77) and at[(x, 0, z)][0]['id'] == 'minecraft:grass_block':
+                if 32 <= x <= 72 and 32 <= z <= 72:
+                    continue
+                B(x, 1, z, 'oak_fence'); B(x, 2, z, 'oak_fence'); B(x, 3, z, 'lantern')
+    # 家なみ
+    WALLS = ['oak_planks', 'spruce_planks', 'birch_planks', 'cobblestone', 'white_terracotta', 'stone_bricks']
+    ROOFS = ['dark_oak_planks', 'spruce_planks', 'red_terracotta', 'blue_terracotta', 'brick_block', 'green_terracotta']
+    BEDS = 0
+
+    def house(x0, z0, door):  # door: 'north' 'south' 'west' 'east'（とびらの ある 面）
+        nonlocal BEDS
+        wall, roof = rnd.choice(WALLS), rnd.choice(ROOFS)
+        for x in range(x0, x0 + 9):
+            for z in range(z0, z0 + 9):
+                B(x, 0, z, 'oak_planks')
+                edge = x in (x0, x0 + 8) or z in (z0, z0 + 8)
+                corner = x in (x0, x0 + 8) and z in (z0, z0 + 8)
+                for y in range(1, 5):
+                    if corner:
+                        B(x, y, z, 'oak_log', {'axis': 'y'})
+                    elif edge:
+                        mid = (x - x0 in (3, 4, 5) and z in (z0, z0 + 8)) or (z - z0 in (3, 4, 5) and x in (x0, x0 + 8))
+                        B(x, y, z, 'glass_pane' if mid and y in (2, 3) else wall)
+        for k, y in enumerate(range(5, 10)):
+            for x in range(x0 + k, x0 + 9 - k):
+                for z in range(z0 + k, z0 + 9 - k):
+                    B(x, y, z, roof)
+        c = 4
+        dx, dz, face = {'north': (c, 0, 'north'), 'south': (c, 8, 'south'), 'west': (0, c, 'west'), 'east': (8, c, 'east')}[door]
+        B(x0 + dx, 1, z0 + dz, 'oak_door', {'facing': face, 'half': 'lower', 'hinge': 'left', 'open': 'false'})
+        B(x0 + dx, 2, z0 + dz, 'oak_door', {'facing': face, 'half': 'upper', 'hinge': 'left', 'open': 'false'})
+        B(x0 + dx, 3, z0 + dz, wall)
+        B(x0 + 4, 4, z0 + 4, 'lantern', {'hanging': 'true'})
+        B(x0 + 1, 1, z0 + 1, 'crafting_table')
+        B(x0 + 7, 1, z0 + 1, 'bookshelf')
+        B(x0 + 7, 2, z0 + 1, 'potted_red_tulip')
+        B(x0 + 1, 1, z0 + 7, 'red_bed', {'facing': 'east', 'part': 'foot'})
+        B(x0 + 2, 1, z0 + 7, 'red_bed', {'facing': 'east', 'part': 'head'})
+        B(x0 + 7, 1, z0 + 7, 'oak_planks')
+    XS = [5, 16, 27, 38, 60, 71, 82, 93]
+    for x in XS:
+        house(x, 5, 'south'); house(x, N - 14, 'north')
+        if x not in (38, 60):
+            house(x, 18, 'north')
+        house(x, N - 27, 'south')
+    for z in (32, 41, 56, 64):
+        house(5, z, 'east'); house(N - 14, z, 'west')
+        house(18, z, 'west'); house(N - 27, z, 'east')
+    # 花
+    for x in range(1, N - 1):
+        for z in range(1, N - 1):
+            if at[(x, 0, z)][0]['id'] == 'minecraft:grass_block' and at[(x, 1, z)][0]['id'] == 'minecraft:air' and rnd.random() < 0.05:
+                B(x, 1, z, rnd.choice(['poppy', 'dandelion', 'cornflower', 'oxeye_daisy', 'short_grass', 'short_grass']))
+    # まんなかに 交易の町
+    tsize, tat, tspots = java_blocks('town')
+    for (x, y, z), v in tat.items():
+        at[(x + TOWN_OFF, y, z + TOWN_OFF)] = v
+    spots = [(k, x + TOWN_OFF, y, z + TOWN_OFF) for (k, x, y, z) in tspots]
+    B(*CAP_ELDER, f'{NS}:sp_npc_elder')
+    spots.append(('npc_elder',) + CAP_ELDER)
+    tiles = []
+    half = (N + 1) // 2
+    for i, x0 in enumerate((0, half)):
+        for j, z0 in enumerate((0, half)):
+            w, d = (half if x0 == 0 else N - half), (half if z0 == 0 else N - half)
+            nm = f'capital_{i}{j}'
+            build_mcstructure(nm, (w, H, d), at, (x0, 0, z0))
+            tiles.append([nm, x0, z0])
+    SPOTS_FOUND['capital'] = spots
+    SITE_INFO['capital'] = [N, H, N]
+    return tiles
+
+
+CAPITAL_TILES = make_capital()
 
 # ================================================================= 宝箱の中身（統合版の ルートテーブル）
 POTION_HEAL, POTION_HEAL2 = 21, 22
@@ -834,6 +1171,7 @@ DATA = {
     'spots': {s: SPOTS_FOUND.get(s, []) for s in STRUCTS},
     'sizes': SITE_INFO,
     'deco': DECO_SIZE,
+    'capital': dict(tiles=CAPITAL_TILES, spawn=CAP_SPAWN, elder=CAP_ELDER),
     'fantasy': {k: dict(name=F['name'], biomes=['minecraft:' + b for b in F['biomes']]) for k, F in FANTASY.items()},
 }
 put('tsumiki_BP/scripts/data.js', '// gen_bedrock.py が 作る 表。手で かえないでください。\nexport const DATA = ' +
