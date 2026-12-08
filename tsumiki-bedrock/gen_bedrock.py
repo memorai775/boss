@@ -306,8 +306,6 @@ def client_copy(k, base_id, tint=None, skins=None):
     put(f'tsumiki_RP/entity/{k}.entity.json', src)
 
 
-for k, M in MOBS.items():
-    client_copy(k, f'minecraft:{M["base"]}', M.get('tint'))
 client_copy('soul', 'minecraft:allay', ('#9ff0ff', .55))
 client_copy('npc', 'minecraft:villager', None, NPC_SKINS)
 put('tsumiki_RP/render_controllers/tsumiki.render_controllers.json', {'format_version': '1.8.0', 'render_controllers': RCS})
@@ -421,6 +419,15 @@ def png(w, h, pixels):  # pixels: 行ごとの (r,g,b,a) のリスト
 
 
 put('tsumiki_RP/textures/blocks/tsumiki_blank.png', png(16, 16, [[(0, 0, 0, 0)] * 16 for _ in range(16)]))
+
+# 魔物の 見た目は models.py で 1から 作る（形・絵・動き）。スライムだけは 大きさの 式を もとから 引きつぐ
+import models  # noqa: E402
+KEEP_SCRIPTS = {}
+for k, M in MOBS.items():
+    if M['base'] == 'slime':
+        sc = CLIENT['minecraft:slime']['minecraft:client_entity']['description'].get('scripts', {})
+        KEEP_SCRIPTS[k] = {x: sc[x] for x in ('pre_animation', 'scaleX', 'scaleY', 'scaleZ') if x in sc}
+models.make_all(put, png, MOBS, KEEP_SCRIPTS)
 
 
 def icon_png():  # パックの アイコン（つみき と 剣）
@@ -1324,7 +1331,7 @@ for f in os.listdir(os.path.join(ROOT, 'scripts')):
 # ================================================================= 画面の 文字の 位置（お知らせを 左がわに 小さく）
 # スクリプトの お知らせは「タイトル」の 文字を つかって 出している。その 表示を 画面の まんなかの 大きな 文字から、
 # 左の まんなかより 少し 下に 小さな 文字で 出すように かえる（サブタイトルは 使わないので 消す）
-# ================================================================= 魔力ゲージ（金の 飾り枠と 紫の 中身）
+# ================================================================= 魔力ゲージ（黒い 飾り枠と 水色の 中身）
 # スクリプトは タイトルの 文字の 先頭 12文字に「tk・量(00〜20)・レベル・魔力・最大魔力」を 入れて 送る。
 # 下の 画面設定が それを 読んで ゲージを 描き、残りの 文字を お知らせとして 出す
 GAUGE_W, GAUGE_H, BAR_X, BAR_Y, BAR_W, BAR_H = 140, 22, 14, 7, 112, 8
@@ -1345,8 +1352,8 @@ def gauge_frame():
     def s(x, y, c):
         if 0 <= x < W and 0 <= y < H:
             g[y][x] = c
-    GOLD, LIGHT, DARK, EDGE = rgbt('#e8b830'), rgbt('#fff0a0'), rgbt('#a8700c'), rgbt('#3a2208')
-    GEM, GEM_L, GEM_D = rgbt('#c060ff'), rgbt('#f4c8ff'), rgbt('#6a1aa8')
+    GOLD, LIGHT, DARK, EDGE = rgbt('#2a2c36'), rgbt('#5a6070'), rgbt('#14151c'), rgbt('#000000')  # 黒を 基調に した 枠
+    GEM, GEM_L, GEM_D = rgbt('#40d8ff'), rgbt('#d0f8ff'), rgbt('#1070a8')
     x0, x1, y0, y1 = BAR_X - 2, BAR_X + BAR_W + 1, BAR_Y - 2, BAR_Y + BAR_H + 1
     for x in range(x0, x1 + 1):  # 上下の 金の ふち
         s(x, y0, LIGHT); s(x, y0 + 1, GOLD); s(x, y1 - 1, GOLD); s(x, y1, DARK)
@@ -1381,15 +1388,15 @@ def gauge_frame():
 
 
 def gauge_fill(back=False):
-    cols = ['#20102e', '#1a0c28', '#160a22', '#14081e', '#12071c', '#100618', '#0e0514', '#0c0410'] if back else \
-        ['#f0c8ff', '#d088ff', '#b050f8', '#9a38ee', '#8a2ae0', '#7420c8', '#5c14a8', '#440c88']
+    cols = ['#10141c', '#0e1219', '#0c1016', '#0b0e14', '#0a0d12', '#090b10', '#08090e', '#07080c'] if back else \
+        ['#e8fcff', '#b0f2ff', '#78e4ff', '#50d4fa', '#38c4f2', '#24ace2', '#168ccc', '#0c6cac']
     rows = []
     for y in range(BAR_H):
         c = rgbt(cols[y])
         row = []
         for x in range(BAR_W):
             if not back and y in (2, 3) and x % 14 in (3, 4):  # きらきら
-                row.append(rgbt('#e8c0ff') + (255,))
+                row.append(rgbt('#ffffff') + (255,))
             else:
                 row.append(c + (255,))
         rows.append(row)
@@ -1439,7 +1446,7 @@ HUD_UI = {
                 'font_size': 'normal', 'font_scale_factor': 0.8,
                 'bindings': [{'binding_name': TITLE, 'binding_type': 'global'},
                              {'binding_type': 'view', 'target_property_name': '#text',
-                              'source_property_name': f"('§d魔力　§f' + ('%.3s' * ({TITLE} - ('%.6s' * {TITLE}))) + ' / ' + ('%.3s' * ({TITLE} - ('%.9s' * {TITLE}))) + '　§6レベル ' + ('%.2s' * ({TITLE} - ('%.4s' * {TITLE}))))"}]}},
+                              'source_property_name': f"('§b魔力　§f' + ('%.3s' * ({TITLE} - ('%.6s' * {TITLE}))) + ' / ' + ('%.3s' * ({TITLE} - ('%.9s' * {TITLE}))) + '　§7レベル §f' + ('%.2s' * ({TITLE} - ('%.4s' * {TITLE}))))"}]}},
         ]},
 
     'hud_title_text': {

@@ -1,5 +1,5 @@
 // 魔物：ふつうの 敵が 変身する・光る強敵・ひりゅう・オーラ・たおしたときの けいけんち
-import { world, EntityDamageCause, Difficulty } from '@minecraft/server';
+import { world, system, EntityDamageCause, Difficulty } from '@minecraft/server';
 import { DATA } from './data.js';
 import * as U from './util.js';
 import { gain } from './player.js';
@@ -13,9 +13,9 @@ const LOOK = {
   goblin: ['§a§lゴブリン', { mainhand: 'stone_sword' }],
   ghost: ['§7§lさまよう亡霊', { mainhand: 'iron_sword' }],
   knight: ['§f§l骨の騎士', { mainhand: 'iron_sword', offhand: 'shield', head: 'iron_helmet', chest: 'iron_chestplate' }],
-  mimic: ['§6§lミミック', { head: 'chest' }],
+  mimic: ['§6§lミミック', {}],
   mage: ['§5§l闇の魔導士', {}],
-  stoneguard: ['§7§l岩の番兵', { head: 'mossy_stone_bricks' }],
+  stoneguard: ['§7§l岩の番兵', {}],
   warden_g: ['§b§l古代の守り手', { head: 'golden_helmet', chest: 'golden_chestplate', mainhand: 'golden_sword' }],
   archer: ['§b§l古代の弓兵', { head: 'golden_helmet', mainhand: 'bow' }],
   thunder: ['§e§l雷ボム', {}],
@@ -26,7 +26,7 @@ const LOOK = {
   darkwitch: ['§5§l暗闇の魔女', {}],
   bigslime: ['§a§lジャイアントスライム', {}],
   icesoldier: ['§b§l氷の兵', { head: 'diamond_helmet', mainhand: 'bow' }],
-  snowman: ['§f§l雪だるま兵', { head: 'carved_pumpkin', mainhand: 'snowball' }],
+  snowman: ['§f§l雪だるま兵', { mainhand: 'snowball' }],
   mummy: ['§e§lミイラ', { head: 'leather_helmet', chest: 'leather_chestplate' }],
   skrider: ['§f§l骨の騎兵', { mainhand: 'bow', head: 'iron_helmet', chest: 'iron_chestplate' }],
   e_fire: ['§6§l炎の騎士', { head: 'golden_helmet', chest: 'golden_chestplate', mainhand: 'golden_sword' }],
@@ -36,8 +36,8 @@ const LOOK = {
   goldslime: ['§6§l金色ぷるキューブ', {}],
   // 幻想の森
   pixie: ['§d§lいたずら妖精', { mainhand: 'golden_sword' }],
-  shroom: ['§c§l踊りキノコ', { head: 'red_mushroom_block' }],
-  treant: ['§2§l迷いの大樹', { head: 'oak_leaves' }],
+  shroom: ['§c§l踊りキノコ', {}],
+  treant: ['§2§l迷いの大樹', {}],
   shadowbeast: ['§5§l影の獣', {}],
   wisp: ['§d§l迷い火の鬼火', {}],
   darkknight: ['§5§l闇の森の騎士', { mainhand: 'netherite_sword', head: 'netherite_helmet', chest: 'netherite_chestplate' }],
@@ -57,7 +57,6 @@ export function spawnMon(k, dim, loc, fx = true) {
   const [name, gear] = LOOK[k] ?? [DATA.mobs[k]?.name ?? k, {}];
   e.nameTag = name;
   U.equipMob(e, gear);
-  if (k === 'mimic') U.effect(e, 'invisibility', 99999, 0);
   if (k === 'goldslime') U.effect(e, 'speed', 99999, 2);
   if (k === 'skrider') {
     try {
@@ -74,28 +73,50 @@ export function spawnMon(k, dim, loc, fx = true) {
 const ZOMB = ['minecraft:zombie', 'minecraft:husk', 'minecraft:drowned', 'minecraft:zombie_villager_v2'];
 const SKEL = ['minecraft:skeleton', 'minecraft:stray', 'minecraft:bogged'];
 const SPID = ['minecraft:spider', 'minecraft:cave_spider'];
+// 外の 世界の ふつうの 魔物は 全て この アドオンの 魔物に 置きかえる（[から, まで, 魔物]：1〜100 の くじ）
 const CONVERT = {
-  'minecraft:zombie': [[8, 13, 'goblin'], [14, 17, 'ghost'], [18, 21, 'orc'], [22, 23, 'darkwitch']],
-  'minecraft:skeleton': [[8, 15, 'knight'], [16, 19, 'skrider']],
-  'minecraft:creeper': [[8, 12, 'thunder'], [13, 15, 'firespirit'], [16, 18, 'windspirit']],
-  'minecraft:spider': [[8, 13, 'scorpion']],
-  'minecraft:slime': [[8, 10, 'bigslime']],
+  'minecraft:zombie': [[1, 40, 'goblin'], [41, 65, 'orc'], [66, 85, 'ghost'], [86, 100, 'darkwitch']],
+  'minecraft:zombie_villager_v2': [[1, 60, 'goblin'], [61, 100, 'orc']],
+  'minecraft:husk': [[1, 60, 'mummy'], [61, 85, 'scorpion'], [86, 100, 'goblin']],
+  'minecraft:drowned': [[1, 100, 'bogman']],
+  'minecraft:skeleton': [[1, 55, 'knight'], [56, 75, 'skrider'], [76, 100, 'archer']],
+  'minecraft:stray': [[1, 65, 'icesoldier'], [66, 100, 'snowman']],
+  'minecraft:bogged': [[1, 60, 'bogman'], [61, 100, 'knight']],
+  'minecraft:creeper': [[1, 60, 'thunder'], [61, 80, 'firespirit'], [81, 100, 'windspirit']],
+  'minecraft:spider': [[1, 75, 'scorpion'], [76, 100, 'shadowbeast']],
+  'minecraft:cave_spider': [[1, 100, 'scorpion']],
+  'minecraft:slime': [[1, 100, 'bigslime']],
+  'minecraft:witch': [[1, 100, 'darkwitch']],
+  'minecraft:phantom': [[1, 100, 'wisp']],
+  'minecraft:silverfish': [[1, 100, 'silverbug']],
 };
 
+// スライムの 魔物は 倒れると ふつうの スライムに 分かれようと するので、その 小さな スライムは 消す
+const slimeDeaths = [];
+/** 倒れた とき（main.js から） */
+export function noteDeath(e) {
+  try {
+    if (!/^tsumiki:(bigslime|toxslime|goldslime)$/.test(e.typeId)) return;
+    slimeDeaths.push({ dim: e.dimension.id, loc: { ...e.location }, tick: system.currentTick });
+    while (slimeDeaths.length > 20) slimeDeaths.shift();
+  } catch { }
+}
 export function onSpawn(e) {
   const t = e.typeId;
   if (!t.startsWith('minecraft:')) return;
+  if (t === 'minecraft:slime' && slimeDeaths.some((d) => d.dim === e.dimension.id && system.currentTick - d.tick < 60 && U.dist(d.loc, e.location) < 5)) { e.remove(); return; }
   let fam = false;
   try { fam = e.matches({ families: ['monster'] }); } catch { }
   if (!fam) return;
   if (inTown(e.location)) { e.remove(); return; }  // 町の 中には 魔物は 出ない
   if (e.dimension.id !== 'minecraft:overworld') return;
+  if (!CONVERT[t]) return;  // ネザー・エンドの 敵、襲撃の 敵、海の神殿の 番人などは そのまま
   let k;
   if (t === 'minecraft:slime' && Math.random() < 0.06) k = 'goldslime';
   else {
     const r = U.rand(1, 100);
-    if (r <= 7) k = ZOMB.includes(t) ? 'e_fire' : SKEL.includes(t) ? 'e_ice' : SPID.includes(t) ? 'e_poison' : undefined;
-    else k = (CONVERT[t] ?? []).find(([a, b]) => r >= a && r <= b)?.[2];
+    if (Math.random() < 0.07) k = ZOMB.includes(t) ? 'e_fire' : SKEL.includes(t) ? 'e_ice' : SPID.includes(t) ? 'e_poison' : undefined;
+    k ??= CONVERT[t].find(([a, b]) => r >= a && r <= b)?.[2];
   }
   const fk = fantasyAt(e.dimension, e.location);  // 幻想の バイオームでは その森の 魔物に なりやすい
   if (fk && !k?.startsWith('e_') && k !== 'goldslime') k = fantasyReplace(fk) ?? k;

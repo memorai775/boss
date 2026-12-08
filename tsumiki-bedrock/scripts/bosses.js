@@ -48,7 +48,7 @@ function bolts(b) {
 // ---------------------------------------------------------------- ボスの 表
 export const BOSSES = {
   golem: {
-    name: '§5§lしじまのゴーレム', armor: 4, gear: { head: 'mossy_stone_bricks' },
+    name: '§5§lしじまのゴーレム', armor: 4, gear: {},
     appear: '§5§l地響きとともにしじまのゴーレムが目を覚ました！（東の方角）',
     tick(b, s) {
       const d = b.dimension;

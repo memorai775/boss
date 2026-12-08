@@ -6,7 +6,7 @@ import { onPlayerDeath, onRespawn, touchSoul, soulTick, rememberSpot, setupKeep 
 import { init, apply, tick10, hudLine, guideMenu, atkBonus, armorOf, giveSpells, mpMax } from './player.js';
 import { questTick, ensureElder, questMigrate } from './quests.js';
 import { cast } from './spells.js';
-import { onSpawn, onKill, mobTick, wyvernCheck, wildSpawnTick } from './mobs.js';
+import { onSpawn, onKill, mobTick, wyvernCheck, wildSpawnTick, noteDeath } from './mobs.js';
 import { isBoss, bossArmor, bossDeath } from './bosses.js';
 import { discover, visits, mapHud, spotTick, npcTalk, useWhistle, mountTick, treasureCheck } from './world.js';
 
@@ -72,6 +72,7 @@ world.afterEvents.entitySpawn.subscribe(U.safe((e) => {
 }));
 world.afterEvents.entityDie.subscribe(U.safe((e) => {
   const dead = e.deadEntity, killer = e.damageSource.damagingEntity;
+  noteDeath(dead);
   if (dead.typeId === 'minecraft:player') return onPlayerDeath(/** @type {any} */ (dead));
   if (dead.typeId.startsWith('tsumiki:') && isBoss(dead.typeId.slice(8))) return bossDeath(dead, killer);
   onKill(dead, killer);
