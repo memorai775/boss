@@ -62,3 +62,9 @@ npm start
 - 村長のクエスト9つ、レベルアップ、昼夜（夜は魔物が増える。寝室のベッドで朝まで眠れる）
 - 魔物: ぷるキューブ / いわガニ / ナイトウィスプ、ボス: しじまのゴーレム（赤い輪はジャンプでかわす）
 - 進行は30秒ごとにブラウザへ自動セーブ
+
+---
+
+# つみきの勇者 データパック（`tsumiki-datapack/`）
+
+Minecraft Java版 26.3 以降で、村長のクエスト・レベルアップ・ボス戦を足すデータパック。`tsumiki-datapack/tsumiki-quest.zip` をワールドの datapacks に入れる。詳しくは `tsumiki-datapack/README.md`。

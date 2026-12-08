@@ -1,0 +1,19 @@
+{
+  "pack": {
+    "description": [
+      {
+        "text": "つみきの勇者",
+        "color": "gold"
+      },
+      {
+        "text": " — 村長のクエストとレベルアップ",
+        "color": "gray"
+      }
+    ],
+    "min_format": [
+      121,
+      0
+    ],
+    "max_format": 999
+  }
+}
