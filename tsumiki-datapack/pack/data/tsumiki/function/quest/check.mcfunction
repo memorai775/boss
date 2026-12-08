@@ -1,4 +1,4 @@
-execute if score @s tk.q matches 7 run return 0
+execute if score @s tk.q matches 7..8 run return 0
 execute if score @s tk.q matches 0 run return run function tsumiki:quest/check/0
 execute if score @s tk.q matches 1 run return run function tsumiki:quest/check/1
 execute if score @s tk.q matches 2 run return run function tsumiki:quest/check/2
@@ -8,3 +8,4 @@ execute if score @s tk.q matches 5 run return run function tsumiki:quest/check/5
 execute if score @s tk.q matches 6 run return run function tsumiki:quest/check/6
 execute if score @s tk.q matches 7 run return run function tsumiki:quest/check/7
 execute if score @s tk.q matches 8 run return run function tsumiki:quest/check/8
+execute if score @s tk.q matches 9 run return run function tsumiki:quest/check/9

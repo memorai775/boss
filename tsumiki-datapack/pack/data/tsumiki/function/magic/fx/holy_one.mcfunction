@@ -1,0 +1,25 @@
+particle minecraft:end_rod ~0.00 ~10 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:glow ~0.00 ~10 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:end_rod ~0.00 ~9 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:glow ~0.00 ~9 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:end_rod ~0.00 ~8 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:glow ~0.00 ~8 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:end_rod ~0.00 ~7 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:glow ~0.00 ~7 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:end_rod ~0.00 ~6 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:glow ~0.00 ~6 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:end_rod ~0.00 ~5 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:glow ~0.00 ~5 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:end_rod ~0.00 ~4 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:glow ~0.00 ~4 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:end_rod ~0.00 ~3 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:glow ~0.00 ~3 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:end_rod ~0.00 ~2 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:glow ~0.00 ~2 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:end_rod ~0.00 ~1 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:glow ~0.00 ~1 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:end_rod ~0.00 ~0 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:glow ~0.00 ~0 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:firework ~ ~1 ~ 0.4 0.6 0.4 0.2 40 force
+function tsumiki:magic/hurt with storage tsumiki:tmp p
+execute if entity @s[type=#minecraft:undead] run function tsumiki:magic/hurt with storage tsumiki:tmp p

@@ -7,4 +7,5 @@ execute if score @s tk.q matches 5 run return run function tsumiki:quest/name/5
 execute if score @s tk.q matches 6 run return run function tsumiki:quest/name/6
 execute if score @s tk.q matches 7 run return run function tsumiki:quest/name/7
 execute if score @s tk.q matches 8 run return run function tsumiki:quest/name/8
+execute if score @s tk.q matches 9 run return run function tsumiki:quest/name/9
 tellraw @s [{"text":" クエスト　","color":"gray"},{"text":"すべて達成！","color":"gold"}]

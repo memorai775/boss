@@ -1,0 +1,1 @@
+title @s actionbar [{"text":"MP ","color":"aqua","bold":true},{"score":{"name":"@s","objective":"tk.mp"},"color":"aqua"},{"text":" / ","color":"dark_aqua"},{"score":{"name":"@s","objective":"tk.mpmax"},"color":"dark_aqua"}]

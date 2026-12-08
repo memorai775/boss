@@ -1,10 +1,28 @@
 kill @e[tag=tk.elder]
 kill @e[tag=tk.golem]
 bossbar remove tsumiki:golem
+bossbar remove tsumiki:dragon
+kill @e[tag=tk.wyvern]
+kill @e[tag=tk.dragon]
+kill @e[tag=tk.rain]
+execute as @a run attribute @s minecraft:armor modifier remove tsumiki:job_armor
+execute as @a run attribute @s minecraft:attack_speed modifier remove tsumiki:job_aspd
+execute as @a run attribute @s minecraft:attack_damage modifier remove tsumiki:job_atk
+execute as @a run attribute @s minecraft:max_health modifier remove tsumiki:job_hp
+execute as @a run attribute @s minecraft:knockback_resistance modifier remove tsumiki:job_kb
+execute as @a run attribute @s minecraft:movement_speed modifier remove tsumiki:job_speed
 schedule clear tsumiki:loop
 execute as @a run attribute @s minecraft:max_health modifier remove tsumiki:level_hp
 execute as @a run attribute @s minecraft:attack_damage modifier remove tsumiki:level_atk
 tag @a remove tk.init
+scoreboard objectives remove tk.job
+scoreboard objectives remove tk.jobsel
+scoreboard objectives remove tk.menu
+scoreboard objectives remove tk.mp
+scoreboard objectives remove tk.mpmax
+scoreboard objectives remove tk.cd
+scoreboard objectives remove tk.use
+scoreboard objectives remove tk.t2
 scoreboard objectives remove tk.lv
 scoreboard objectives remove tk.exp
 scoreboard objectives remove tk.need

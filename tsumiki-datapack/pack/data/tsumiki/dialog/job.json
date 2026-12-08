@@ -1,0 +1,165 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "text": "役職を えらぶ",
+    "color": "gold",
+    "bold": true
+  },
+  "body": [
+    {
+      "type": "minecraft:plain_message",
+      "width": 320,
+      "contents": {
+        "text": "村長ポルカ「おぬしは どの道を ゆく？ 役職は あとからでも かえられるぞ。」"
+      }
+    },
+    {
+      "type": "minecraft:item",
+      "item": {
+        "id": "minecraft:iron_sword"
+      },
+      "show_decorations": false,
+      "description": {
+        "contents": [
+          {
+            "text": "せんし　",
+            "color": "red",
+            "bold": true
+          },
+          {
+            "text": "HPと 攻撃力と 守りが 高い。わざ：かいてん斬り・おたけび・だいちわり",
+            "color": "white"
+          }
+        ],
+        "width": 300
+      }
+    },
+    {
+      "type": "minecraft:item",
+      "item": {
+        "id": "minecraft:blaze_rod"
+      },
+      "show_decorations": false,
+      "description": {
+        "contents": [
+          {
+            "text": "まほうつかい　",
+            "color": "light_purple",
+            "bold": true
+          },
+          {
+            "text": "体は よわいが 強力な 攻撃まほう。まほう：ほのおの矢・いかずちの槍・りゅうせいぐん",
+            "color": "white"
+          }
+        ],
+        "width": 300
+      }
+    },
+    {
+      "type": "minecraft:item",
+      "item": {
+        "id": "minecraft:totem_of_undying"
+      },
+      "show_decorations": false,
+      "description": {
+        "contents": [
+          {
+            "text": "そうりょ　",
+            "color": "aqua",
+            "bold": true
+          },
+          {
+            "text": "仲間を いやし 守る。まほう：いやしの光・まもりの祈り・ひかりの柱",
+            "color": "white"
+          }
+        ],
+        "width": 300
+      }
+    },
+    {
+      "type": "minecraft:item",
+      "item": {
+        "id": "minecraft:bow"
+      },
+      "show_decorations": false,
+      "description": {
+        "contents": [
+          {
+            "text": "かりゅうど　",
+            "color": "green",
+            "bold": true
+          },
+          {
+            "text": "すばやく 遠くを ねらう。わざ：つらぬきの矢・かぜのステップ・やのあめ",
+            "color": "white"
+          }
+        ],
+        "width": 300
+      }
+    }
+  ],
+  "actions": [
+    {
+      "label": {
+        "text": "せんし",
+        "color": "red",
+        "bold": true
+      },
+      "tooltip": {
+        "text": "HPと 攻撃力と 守りが 高い。わざ：かいてん斬り・おたけび・だいちわり"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger tk.jobsel set 1"
+      }
+    },
+    {
+      "label": {
+        "text": "まほうつかい",
+        "color": "light_purple",
+        "bold": true
+      },
+      "tooltip": {
+        "text": "体は よわいが 強力な 攻撃まほう。まほう：ほのおの矢・いかずちの槍・りゅうせいぐん"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger tk.jobsel set 2"
+      }
+    },
+    {
+      "label": {
+        "text": "そうりょ",
+        "color": "aqua",
+        "bold": true
+      },
+      "tooltip": {
+        "text": "仲間を いやし 守る。まほう：いやしの光・まもりの祈り・ひかりの柱"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger tk.jobsel set 3"
+      }
+    },
+    {
+      "label": {
+        "text": "かりゅうど",
+        "color": "green",
+        "bold": true
+      },
+      "tooltip": {
+        "text": "すばやく 遠くを ねらう。わざ：つらぬきの矢・かぜのステップ・やのあめ"
+      },
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger tk.jobsel set 4"
+      }
+    }
+  ],
+  "columns": 2,
+  "exit_action": {
+    "label": {
+      "text": "あとで えらぶ"
+    }
+  }
+}

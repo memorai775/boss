@@ -10,3 +10,6 @@ scoreboard players set @s tk.death 0
 function tsumiki:exp/apply
 execute unless score #elder tk.flag matches 1 run function tsumiki:npc/spawn
 tellraw @s [{"text":"[つみきの勇者] ","color":"gold"},{"text":"近くの 村長ポルカに 右クリックで 話しかけよう！","color":"white"}]
+scoreboard players set @s tk.job 0
+scoreboard players set @s tk.mp 0
+scoreboard players set @s tk.cd 0

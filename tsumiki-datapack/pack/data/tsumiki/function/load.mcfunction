@@ -80,3 +80,16 @@ bossbar set tsumiki:golem style notched_10
 bossbar set tsumiki:golem max 220
 schedule function tsumiki:loop 10t replace
 tellraw @a [{"text":"[つみきの勇者] ","color":"gold"},{"text":"データパックを 読みこみました。","color":"white"},{"text":" /trigger tk.help","color":"aqua","click_event":{"action":"run_command","command":"/trigger tk.help"}},{"text":" で あそびかた","color":"white"}]
+scoreboard objectives add tk.job dummy
+scoreboard objectives add tk.jobsel trigger
+scoreboard objectives add tk.menu trigger
+scoreboard objectives add tk.mp dummy
+scoreboard objectives add tk.mpmax dummy
+scoreboard objectives add tk.cd dummy
+scoreboard objectives add tk.use minecraft.used:minecraft.carrot_on_a_stick
+scoreboard objectives add tk.t2 dummy
+scoreboard players set #2 tk.const 2
+bossbar add tsumiki:dragon {"text":"空の覇者 ヴァルガ","color":"dark_red"}
+bossbar set tsumiki:dragon color red
+bossbar set tsumiki:dragon style notched_12
+bossbar set tsumiki:dragon max 360

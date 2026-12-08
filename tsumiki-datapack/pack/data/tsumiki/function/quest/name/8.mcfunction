@@ -1,1 +1,1 @@
-tellraw @s [{"text":" クエスト　","color":"gray"},{"text":"村人を3人まねこう","color":"yellow"}]
+tellraw @s [{"text":" クエスト　","color":"gray"},{"text":"空の覇者ヴァルガをたおそう","color":"yellow"}]

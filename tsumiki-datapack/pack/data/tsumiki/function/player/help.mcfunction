@@ -6,4 +6,8 @@ tellraw @s {"text":"・魔物を たおすと けいけんち。レベルが 上
 tellraw @s {"text":"・まれに 光る「きんいろぷるキューブ」が いる。たおすと 大量の けいけんち！","color":"aqua"}
 tellraw @s [{"text":"・つよさを見る： ","color":"aqua"},{"text":"[/trigger tk.status]","color":"yellow","click_event":{"action":"run_command","command":"/trigger tk.status"}}]
 tellraw @s {"text":"・村長が いなくなったら（OP）/function tsumiki:elder_here","color":"gray"}
+tellraw @s {"text":"・役職（せんし／まほうつかい／そうりょ／かりゅうど）を えらぶと わざの アイテムが もらえる。手に持って 右クリック！","color":"aqua"}
+tellraw @s {"text":"・Lv5 と Lv12 で あたらしい わざを おぼえる。MPは 時間で 回復","color":"aqua"}
+tellraw @s {"text":"・夜空には 炎の ひりゅう、地上には 光る 強敵（ほのおの騎士・こおりの射手・どくぐもの女王）が あらわれる","color":"aqua"}
+tellraw @s [{"text":"・役職を えらぶ／かえる： ","color":"aqua"},{"text":"[/trigger tk.menu]","color":"yellow","click_event":{"action":"run_command","command":"/trigger tk.menu"}}]
 tellraw @s {"text":"━━━━━━━━━━━━━━━━","color":"gold"}

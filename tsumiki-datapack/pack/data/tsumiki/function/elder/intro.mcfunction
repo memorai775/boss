@@ -5,3 +5,4 @@ tellraw @s [{"text":"【村長ポルカ】","color":"gold"},{"text":"じゃが �
 tellraw @s [{"text":"【村長ポルカ】","color":"gold"},{"text":"ブロックを 積みあげ、この村を もう一度 よみがえらせてくれんか。","color":"white"}]
 scoreboard players set @s tk.intro 1
 function tsumiki:quest/start/0
+function tsumiki:job/ask

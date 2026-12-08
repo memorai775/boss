@@ -8,4 +8,6 @@ title @s title {"text":"レベルアップ！","color":"gold","bold":true}
 tellraw @a [{"selector":"@s","color":"yellow"},{"text":" は レベル "},{"score":{"name":"@s","objective":"tk.lv"}},{"text":" に 上がった！"}]
 playsound minecraft:entity.player.levelup master @s ~ ~ ~ 1 1.2
 particle minecraft:totem_of_undying ~ ~1 ~ 0.4 0.8 0.4 0.3 40
+function tsumiki:job/apply
+function tsumiki:job/unlock
 function tsumiki:exp/check

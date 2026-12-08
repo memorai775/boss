@@ -1,0 +1,39 @@
+particle minecraft:flame ~0.00 ~16 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:lava ~0.00 ~16 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:flame ~0.00 ~15 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:lava ~0.00 ~15 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:flame ~0.00 ~14 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:lava ~0.00 ~14 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:flame ~0.00 ~13 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:lava ~0.00 ~13 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:flame ~0.00 ~12 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:lava ~0.00 ~12 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:flame ~0.00 ~11 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:lava ~0.00 ~11 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:flame ~0.00 ~10 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:lava ~0.00 ~10 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:flame ~0.00 ~9 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:lava ~0.00 ~9 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:flame ~0.00 ~8 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:lava ~0.00 ~8 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:flame ~0.00 ~7 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:lava ~0.00 ~7 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:flame ~0.00 ~6 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:lava ~0.00 ~6 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:flame ~0.00 ~5 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:lava ~0.00 ~5 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:flame ~0.00 ~4 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:lava ~0.00 ~4 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:flame ~0.00 ~3 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:lava ~0.00 ~3 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:flame ~0.00 ~2 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:lava ~0.00 ~2 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:flame ~0.00 ~1 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:lava ~0.00 ~1 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:flame ~0.00 ~0 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:lava ~0.00 ~0 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:explosion_emitter ~ ~ ~ 0 0 0 0 1 force
+particle minecraft:flame ~ ~0.5 ~ 1 0.3 1 0.2 80 force
+playsound minecraft:entity.generic.explode hostile @a[distance=..48] ~ ~ ~ 1 0.8
+execute as @a[distance=..2.4,gamemode=!creative,gamemode=!spectator] run damage @s 10 minecraft:in_fire by @e[type=minecraft:phantom,tag=tk.dragon,limit=1]
+kill @s

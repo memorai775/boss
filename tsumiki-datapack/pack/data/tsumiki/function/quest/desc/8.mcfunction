@@ -1,4 +1,4 @@
-tellraw @s [{"text":"【村長ポルカ】","color":"gold"},{"text":"村を にぎやかに したいのう。","color":"white"}]
-tellraw @s [{"text":"【村長ポルカ】","color":"gold"},{"text":"わしの まわり（32ブロック以内）に 村人を 3人 住まわせてくれんか。","color":"white"}]
-tellraw @s [{"text":"【村長ポルカ】","color":"gold"},{"text":"（ゾンビ村人を 治したり、村から 連れてきたり しよう）","color":"white"}]
-tellraw @s [{"text":"▶ クエスト：","color":"yellow"},{"text":"村人を3人まねこう","color":"yellow","bold":true}]
+tellraw @s [{"text":"【村長ポルカ】","color":"gold"},{"text":"ゴーレムが たおれ、空の 主が 怒っておる……。","color":"white"}]
+tellraw @s [{"text":"【村長ポルカ】","color":"gold"},{"text":"巨大な 飛竜「ヴァルガ」が 村の 空に あらわれる。","color":"white"}]
+tellraw @s [{"text":"【村長ポルカ】","color":"gold"},{"text":"炎の 吐息に 気をつけ、足もとが 赤く 光ったら すぐ はなれるのじゃ！","color":"white"}]
+tellraw @s [{"text":"▶ クエスト：","color":"yellow"},{"text":"空の覇者ヴァルガをたおそう","color":"yellow","bold":true}]

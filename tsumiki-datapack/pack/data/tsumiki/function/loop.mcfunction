@@ -8,7 +8,23 @@ scoreboard players enable @a tk.help
 execute as @a[scores={tk.status=1..}] run function tsumiki:player/status
 execute as @a[scores={tk.help=1..}] run function tsumiki:player/help
 execute as @a[scores={tk.intro=1,tk.ready=0}] at @s run function tsumiki:quest/check
-execute as @e[type=minecraft:slime,tag=!tk.seen] run function tsumiki:mob/slime
 execute at @e[type=minecraft:villager,tag=tk.npc] if entity @a[distance=..48,scores={tk.ready=1}] run particle minecraft:happy_villager ~ ~2.4 ~ 0.25 0.2 0.25 0 4
 execute at @e[type=minecraft:villager,tag=tk.npc] if entity @a[distance=..48,scores={tk.intro=0}] run particle minecraft:happy_villager ~ ~2.4 ~ 0.25 0.2 0.25 0 4
 function tsumiki:boss/bar
+scoreboard players enable @a tk.jobsel
+scoreboard players enable @a tk.menu
+execute as @a[scores={tk.jobsel=1..}] at @s run function tsumiki:job/select
+execute as @a[scores={tk.menu=1..}] run function tsumiki:job/menu
+scoreboard players add @a[scores={tk.job=1..}] tk.mp 1
+scoreboard players add @a[scores={tk.job=2..3}] tk.mp 1
+execute as @a[scores={tk.job=1..}] if score @s tk.mp > @s tk.mpmax run scoreboard players operation @s tk.mp = @s tk.mpmax
+execute as @a if items entity @s weapon.mainhand *[custom_data~{tk_spell:1b}] run function tsumiki:magic/mpbar
+execute as @e[type=#tsumiki:enemies,tag=!tk.seen] run function tsumiki:mob/seen
+execute as @e[tag=tk.e.fire] at @s run function tsumiki:mob/aura/fire
+execute as @e[tag=tk.e.ice] at @s run function tsumiki:mob/aura/ice
+execute as @e[tag=tk.e.poison] at @s run function tsumiki:mob/aura/poison
+execute as @e[type=minecraft:phantom,tag=tk.wyvern] at @s run function tsumiki:mob/wyvern
+execute as @e[type=minecraft:phantom,tag=tk.dragon] at @s run function tsumiki:dragon/tick
+function tsumiki:dragon/bar
+scoreboard players add #wy tk.t 1
+execute if score #wy tk.t matches 120.. run function tsumiki:mob/wyvern_check

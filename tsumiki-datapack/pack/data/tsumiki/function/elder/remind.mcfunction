@@ -1,4 +1,4 @@
-execute if score @s tk.q matches 9.. run return run tellraw @s [{"text":"【村長ポルカ】","color":"gold"},{"text":"村が どんどん にぎやかに なっていくのう。","color":"white"}]
-tellraw @s [{"text":"【村長ポルカ】","color":"gold"},{"text":"こまったことが あれば いつでも 来るのじゃぞ。","color":"white"}]
-function tsumiki:quest/desc
-execute if score @s tk.q matches 7 unless entity @e[type=minecraft:zombie,tag=tk.golem] run function tsumiki:boss/summon
+execute if score @s tk.q matches 10.. run tellraw @s [{"text":"【村長ポルカ】","color":"gold"},{"text":"村が どんどん にぎやかに なっていくのう。","color":"white"}]
+execute unless score @s tk.q matches 10.. run function tsumiki:elder/remind_q
+tellraw @s [{"text":"　"},{"text":"[役職を かえる]","color":"aqua","click_event":{"action":"run_command","command":"/trigger tk.menu"}}]
+execute unless score @s tk.job matches 1.. run function tsumiki:job/ask

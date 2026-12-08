@@ -1,0 +1,30 @@
+particle minecraft:end_rod ~0.00 ~12 ~0.36 0.08 0.3 0.08 0 3 force
+particle minecraft:electric_spark ~0.00 ~12 ~0.36 0.08 0.3 0.08 0 3 force
+particle minecraft:end_rod ~-0.24 ~11 ~-0.12 0.08 0.3 0.08 0 3 force
+particle minecraft:electric_spark ~-0.24 ~11 ~-0.12 0.08 0.3 0.08 0 3 force
+particle minecraft:end_rod ~0.36 ~10 ~0.24 0.08 0.3 0.08 0 3 force
+particle minecraft:electric_spark ~0.36 ~10 ~0.24 0.08 0.3 0.08 0 3 force
+particle minecraft:end_rod ~0.12 ~9 ~-0.24 0.08 0.3 0.08 0 3 force
+particle minecraft:electric_spark ~0.12 ~9 ~-0.24 0.08 0.3 0.08 0 3 force
+particle minecraft:end_rod ~-0.12 ~8 ~0.12 0.08 0.3 0.08 0 3 force
+particle minecraft:electric_spark ~-0.12 ~8 ~0.12 0.08 0.3 0.08 0 3 force
+particle minecraft:end_rod ~-0.36 ~7 ~-0.36 0.08 0.3 0.08 0 3 force
+particle minecraft:electric_spark ~-0.36 ~7 ~-0.36 0.08 0.3 0.08 0 3 force
+particle minecraft:end_rod ~0.24 ~6 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:electric_spark ~0.24 ~6 ~0.00 0.08 0.3 0.08 0 3 force
+particle minecraft:end_rod ~0.00 ~5 ~0.36 0.08 0.3 0.08 0 3 force
+particle minecraft:electric_spark ~0.00 ~5 ~0.36 0.08 0.3 0.08 0 3 force
+particle minecraft:end_rod ~-0.24 ~4 ~-0.12 0.08 0.3 0.08 0 3 force
+particle minecraft:electric_spark ~-0.24 ~4 ~-0.12 0.08 0.3 0.08 0 3 force
+particle minecraft:end_rod ~0.36 ~3 ~0.24 0.08 0.3 0.08 0 3 force
+particle minecraft:electric_spark ~0.36 ~3 ~0.24 0.08 0.3 0.08 0 3 force
+particle minecraft:end_rod ~0.12 ~2 ~-0.24 0.08 0.3 0.08 0 3 force
+particle minecraft:electric_spark ~0.12 ~2 ~-0.24 0.08 0.3 0.08 0 3 force
+particle minecraft:end_rod ~-0.12 ~1 ~0.12 0.08 0.3 0.08 0 3 force
+particle minecraft:electric_spark ~-0.12 ~1 ~0.12 0.08 0.3 0.08 0 3 force
+particle minecraft:end_rod ~-0.36 ~0 ~-0.36 0.08 0.3 0.08 0 3 force
+particle minecraft:electric_spark ~-0.36 ~0 ~-0.36 0.08 0.3 0.08 0 3 force
+particle minecraft:firework ~ ~0.5 ~ 0.3 0.3 0.3 0.3 40 force
+particle minecraft:explosion ~ ~ ~ 0 0 0 0 1 force
+playsound minecraft:entity.lightning_bolt.thunder player @a ~ ~ ~ 0.6 1.3
+playsound minecraft:entity.lightning_bolt.impact player @a ~ ~ ~ 1 1

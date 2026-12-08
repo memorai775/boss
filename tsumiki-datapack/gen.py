@@ -94,7 +94,7 @@ KILL_EXP = {
     'phantom': 8, 'blaze': 15, 'ghast': 20, 'wither_skeleton': 18, 'piglin_brute': 20, 'hoglin': 12,
     'zoglin': 12, 'guardian': 12, 'elder_guardian': 120, 'shulker': 15, 'breeze': 25, 'creaking': 20,
     'warden': 200, 'wither': 400, 'ender_dragon': 800, 'parched': 8, 'camel_husk': 10}
-CONSTS = sorted(set(KILL_EXP.values()) | {4, 6})
+CONSTS = sorted(set(KILL_EXP.values()) | {2, 4, 6})
 
 # ---------------------------------------------------------------- クエスト
 Q = [
@@ -159,6 +159,13 @@ Q = [
          check=[],
          done=['……なんと！ ゴーレムを たおしたのか！', 'おぬしこそ 真の ビルダーじゃ。これを うけとってくれ。'],
          reward=['give @s minecraft:diamond_pickaxe[custom_name={text:"ビルダーハンマー",color:"gold",italic:false},lore=[{text:"村を よみがえらせた あかし",color:"gray",italic:false}]] 1']),
+    dict(name='空の覇者ヴァルガをたおそう', exp=500,
+         desc=['ゴーレムが たおれ、空の 主が 怒っておる……。', '巨大な 飛竜「ヴァルガ」が 村の 空に あらわれる。',
+               '炎の 吐息に 気をつけ、足もとが 赤く 光ったら すぐ はなれるのじゃ！'],
+         start=['function tsumiki:dragon/summon'],
+         check=[],
+         done=['空が……晴れていく。おぬしは 伝説の 勇者じゃ！', 'この 竜のつばさを 持っていけ。'],
+         reward=['give @s minecraft:elytra[custom_name={text:"竜のつばさ",color:"red",italic:false}] 1', 'give @s minecraft:firework_rocket 32']),
     dict(name='村人を3人まねこう', exp=150,
          desc=['村を にぎやかに したいのう。', 'わしの まわり（32ブロック以内）に 村人を 3人 住まわせてくれんか。',
                '（ゾンビ村人を 治したり、村から 連れてきたり しよう）'],
@@ -199,7 +206,7 @@ def dispatch(prefix, extra_after=None):
     return [f'execute if score @s tk.q matches {i} run return run function tsumiki:{prefix}/{i}' for i in range(QN)]
 
 
-fn('quest/check', ['execute if score @s tk.q matches 7 run return 0'] + dispatch('quest/check'))
+fn('quest/check', ['execute if score @s tk.q matches 7..8 run return 0'] + dispatch('quest/check'))
 fn('quest/report', ['scoreboard players set @s tk.ready 0'] + dispatch('quest/done'))
 fn('quest/desc', dispatch('quest/desc'))
 fn('quest/name', dispatch('quest/name') + [
@@ -409,7 +416,7 @@ fn('boss/summon', [
     'execute at @s positioned ~20 ~ ~ positioned over motion_blocking_no_leaves run function tsumiki:boss/summon_here'])
 fn('boss/summon_here', [
     'summon minecraft:zombie ~ ~ ~ {PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b,CustomNameVisible:1b,'
-    'CustomName:{text:"しじまのゴーレム",color:"dark_purple",bold:true},Tags:["tk.golem"],Health:220f,'
+    'CustomName:{text:"しじまのゴーレム",color:"dark_purple",bold:true},Tags:["tk.golem","tk.seen"],Health:220f,'
     'attributes:[{id:"minecraft:max_health",base:220d},{id:"minecraft:scale",base:2.5d},'
     '{id:"minecraft:attack_damage",base:8d},{id:"minecraft:knockback_resistance",base:1d},'
     '{id:"minecraft:movement_speed",base:0.24d},{id:"minecraft:follow_range",base:48d},'
@@ -430,7 +437,7 @@ fn('boss/warn', [
 fn('boss/slam', [
     'scoreboard players set @s tk.t 0',
     'particle minecraft:explosion_emitter ~ ~ ~ 0 0 0 0 1 force',
-    'particle minecraft:block{block_state:"minecraft:stone"} ~ ~0.2 ~ 2.6 0.1 2.6 0 120 force',
+    'particle minecraft:block{block_state:{Name:"minecraft:stone"}} ~ ~0.2 ~ 2.6 0.1 2.6 0 120 force',
     'playsound minecraft:entity.generic.explode hostile @a[distance=..48] ~ ~ ~ 1 0.6',
     'execute as @a[distance=..5.5,gamemode=!spectator,gamemode=!creative] at @s unless block ~ ~-0.3 ~ #minecraft:air run damage @s 10 minecraft:mob_attack by @e[type=minecraft:zombie,tag=tk.golem,limit=1,sort=nearest]',
     'execute if entity @s[tag=!tk.angry] store result score #h tk.tmp run data get entity @s Health',
@@ -464,6 +471,8 @@ fn('uninstall', [
     'tag @a remove tk.init'] + [f'scoreboard objectives remove {o[0]}' for o in objs] + [
     f'scoreboard objectives remove tk.k.{m}' for m in KILL_EXP] + [
     'tellraw @s {"text":"つみきの勇者を 片づけました。datapack disable で 無効にしてください。","color":"yellow"}'])
+
+exec(open(os.path.join(ROOT, 'gen_rpg.py'), encoding='utf-8').read())
 
 # ---------------------------------------------------------------- 書き出し
 if os.path.exists(OUT):
