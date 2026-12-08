@@ -14,6 +14,10 @@ MOD ローダー（Fabric / Forge）は不要で、バニラのマイクラに�
 |---|---|---|
 | ![村長との会話](images/1-elder.png) | ![クエスト達成](images/2-quest-clear.png) | ![しじまのゴーレム](images/3-boss.png) |
 
+| 役職えらび | 魔法「りゅうせいぐん」 | 空の覇者ヴァルガ |
+|---|---|---|
+| ![役職えらび](images/6-job.png) | ![りゅうせいぐん](images/4-magic.png) | ![ヴァルガ](images/5-dragon.png) |
+
 ## 入れかた
 
 1. `tsumiki-quest.zip` をダウンロード
