@@ -2,6 +2,7 @@
 import { world, system, EntityInitializationCause } from '@minecraft/server';
 import { fantasyPlayerTick, fantasySpawnTick, decorateTick, saveMarks } from './fantasy.js';
 import * as U from './util.js';
+import { DATA } from './data.js';
 import { onPlayerDeath, onRespawn, touchSoul, soulTick, rememberSpot, setupKeep } from './soul.js';
 import { init, apply, tick10, hudLine, guideMenu, atkBonus, armorOf, giveSpells, mpMax } from './player.js';
 import { questTick, ensureElder, questMigrate } from './quests.js';
@@ -127,5 +128,5 @@ system.runInterval(U.safe(saveMarks), 200);
 world.afterEvents.worldLoad.subscribe(() => {
   setupKeep();
   try { const o = world.scoreboard.getObjective('tk_lv'); if (o) world.scoreboard.removeObjective(o); } catch { }  // 前の 版の 横の 表示を けす
-  U.msgAll('§d[幻想の森] §fアドオンを読み込みました。「冒険の書」で遊び方が見られます。');
+  U.msgAll(`§d[幻想の森] §f第${DATA.build}版を読み込みました。「冒険の書」で遊び方が見られます。`);
 });

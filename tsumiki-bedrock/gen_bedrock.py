@@ -22,7 +22,11 @@ OUT = os.path.join(ROOT, 'build')
 BP = os.path.join(OUT, 'tsumiki_BP')
 RP = os.path.join(OUT, 'tsumiki_RP')
 NS = 'tsumiki'
-VERSION = [1, 1, 0]
+# 版の 番号：作り直す たびに 1つ 上げる。同じ 番号だと ゲームが「もう 取り込み済み」と して 古い 中身の まま 使うため
+_VF = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'version.txt')
+BUILD_NO = int(open(_VF).read().strip()) + 1 if os.path.exists(_VF) else 2
+open(_VF, 'w').write(f'{BUILD_NO}\n')
+VERSION = [1, BUILD_NO, 0]
 MIN_ENGINE = [1, 26, 10]
 SCRIPT_SERVER = '2.6.0'
 SCRIPT_UI = '2.0.0'
@@ -47,7 +51,7 @@ def uid(name):  # いつも 同じ UUID（作りなおしても かわらない�
 BP_UUID, RP_UUID = uid('bp'), uid('rp')
 put('tsumiki_BP/manifest.json', {
     'format_version': 2,
-    'header': {'name': '幻想の森', 'description': '幻想のバイオーム・役職と魔法・町とダンジョン（ビヘイビアー）',
+    'header': {'name': '幻想の森', 'description': f'幻想のバイオーム・役職と魔法・町とダンジョン（ビヘイビアー・第{BUILD_NO}版）',
                'uuid': BP_UUID, 'version': VERSION, 'min_engine_version': MIN_ENGINE},
     'modules': [{'type': 'data', 'uuid': uid('bp-data'), 'version': VERSION},
                 {'type': 'script', 'language': 'javascript', 'entry': 'scripts/main.js', 'uuid': uid('bp-script'), 'version': VERSION}],
@@ -56,7 +60,7 @@ put('tsumiki_BP/manifest.json', {
                      {'module_name': '@minecraft/server-ui', 'version': SCRIPT_UI}]})
 put('tsumiki_RP/manifest.json', {
     'format_version': 2,
-    'header': {'name': '幻想の森', 'description': '幻想のバイオーム・役職と魔法・町とダンジョン（リソース）',
+    'header': {'name': '幻想の森', 'description': f'幻想のバイオーム・役職と魔法・町とダンジョン（リソース・第{BUILD_NO}版）',
                'uuid': RP_UUID, 'version': VERSION, 'min_engine_version': MIN_ENGINE},
     'modules': [{'type': 'resources', 'uuid': uid('rp-res'), 'version': VERSION}],
     'dependencies': [{'uuid': BP_UUID, 'version': VERSION}]})
@@ -1312,6 +1316,7 @@ big_shroom('swamp_shroom', 'lime_concrete', 'green_concrete', 'ochre_froglight',
 # ================================================================= スクリプト用の 表（data.js）
 DATA = {
     'jobs': JOBS,
+    'build': BUILD_NO,
     'spells': [dict(id=s[0], job=s[1], lv=s[2], name=s[3], mp=s[4], cd=s[5]) for s in SPELLS],
     'mounts': [dict(id=m[0], name=m[1], price=m[3], tex=m[2]) for m in MOUNTS],
     'maps': {k: n for k, n in MAPS},
