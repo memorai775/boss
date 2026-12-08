@@ -1,0 +1,114 @@
+// つみきの勇者（統合版）: 入口。できごとと くりかえし処理を つなぐ
+import { world, system, EntityInitializationCause } from '@minecraft/server';
+import * as U from './util.js';
+import { init, apply, tick10, guideMenu, atkBonus, armorOf, giveSpells, mpMax } from './player.js';
+import { questTick, ensureElder } from './quests.js';
+import { cast } from './spells.js';
+import { onSpawn, onKill, mobTick, wyvernCheck } from './mobs.js';
+import { isBoss, bossArmor, bossDeath } from './bosses.js';
+import { discover, visits, mapHud, spotTick, npcTalk, useWhistle, mountTick, treasureCheck } from './world.js';
+
+// ---------------------------------------------------------------- しかけブロック
+system.beforeEvents.startup.subscribe((ev) => {
+  ev.blockComponentRegistry.registerCustomComponent('tsumiki:spot', {
+    onTick: (e, params) => {
+      const kind = /** @type {any} */ (params.params)?.kind;
+      if (kind) system.run(U.safe(() => { if (e.block.isValid) spotTick(e.block, kind); }));
+    },
+  });
+});
+
+// ---------------------------------------------------------------- プレイヤー
+world.afterEvents.playerSpawn.subscribe(U.safe((e) => {
+  const p = e.player;
+  if (init(p)) giveSpells(p);
+  if (e.initialSpawn) ensureElder(p);
+  U.later(5, () => apply(p, true));
+}));
+
+world.afterEvents.itemUse.subscribe(U.safe((e) => {
+  const p = e.source, id = e.itemStack.typeId;
+  if (!id.startsWith('tsumiki:')) return;
+  if (id.startsWith('tsumiki:sp_')) return cast(p, id.slice(11));
+  if (id.startsWith('tsumiki:ride_')) return useWhistle(p, id.slice(13));
+  if (id === 'tsumiki:guide') return system.run(() => guideMenu(p));
+}));
+
+world.afterEvents.itemCompleteUse.subscribe(U.safe((e) => {
+  if (e.itemStack.typeId !== 'tsumiki:holy_water') return;
+  holy(e.source);
+}));
+function holy(p) {
+  U.set(p, 'mp', Math.min(mpMax(p), U.get(p, 'mp', 0) + 30));
+  U.fxn(p.dimension, 'minecraft:glow_particle', U.add(p.location, U.v3(0, 1, 0)), 0.4, 0.6, 0.4, 15);
+  U.psound(p, 'chime.amethyst_block', 1, 1.4);
+  U.msg(p, '§bMPが 30 回復した！');
+}
+
+world.afterEvents.playerInteractWithEntity.subscribe(U.safe((e) => {
+  if (e.target.typeId === 'tsumiki:npc') system.run(() => npcTalk(e.player, e.target));
+}));
+world.afterEvents.playerPlaceBlock.subscribe(U.safe((e) => {
+  if (e.block.typeId === 'minecraft:crafting_table') U.set(e.player, 'bench', true);
+}));
+world.afterEvents.playerInteractWithBlock.subscribe(U.safe((e) => treasureCheck(e.player, e.block)));
+world.beforeEvents.playerBreakBlock.subscribe((e) => {
+  if (e.block.typeId !== 'minecraft:chest') return;
+  const p = e.player, b = e.block;
+  const fake = { typeId: b.typeId, location: { ...b.location } };
+  system.run(U.safe(() => treasureCheck(p, /** @type {any} */ (fake))));
+});
+
+// ---------------------------------------------------------------- 魔物
+world.afterEvents.entitySpawn.subscribe(U.safe((e) => {
+  if (e.cause !== EntityInitializationCause.Spawned) return;
+  const ent = e.entity;
+  if (!U.valid(ent)) return;
+  onSpawn(ent);
+}));
+world.afterEvents.entityDie.subscribe(U.safe((e) => {
+  const dead = e.deadEntity, killer = e.damageSource.damagingEntity;
+  if (dead.typeId.startsWith('tsumiki:') && isBoss(dead.typeId.slice(8))) return bossDeath(dead, killer);
+  onKill(dead, killer);
+}));
+
+// 攻撃力・守りの ボーナス（レベル・役職・ボスの よろい）
+world.beforeEvents.entityHurt.subscribe((e) => {
+  try {
+    const src = e.damageSource.damagingEntity, h = e.hurtEntity;
+    if (h.typeId === 'tsumiki:npc') { e.cancel = true; return; }
+    if (src?.typeId === 'minecraft:player' && e.damageSource.cause === 'entityAttack') e.damage += atkBonus(/** @type {any} */ (src));
+    if (h.typeId === 'minecraft:player') {
+      const a = armorOf(/** @type {any} */ (h));
+      if (a) e.damage *= 1 - a * 0.04;
+    } else if (h.typeId.startsWith('tsumiki:')) {
+      const a = bossArmor(h.typeId.slice(8));
+      if (a) e.damage *= 1 - a * 0.03;
+    }
+  } catch { }
+});
+
+// ---------------------------------------------------------------- くりかえし
+const sleeping = new Map();
+system.runInterval(U.safe(() => {
+  for (const p of world.getPlayers()) {
+    try {
+      if (!U.get(p, 'init', false)) { if (init(p)) giveSpells(p); }
+      tick10(p);
+      questTick(p);
+      mapHud(p);
+      const s = p.isSleeping;
+      if (s && !sleeping.get(p.id)) U.addv(p, 'sleeps', 1);
+      sleeping.set(p.id, s);
+    } catch (err) { console.warn(`[つみき] ${err}`); }
+  }
+  mobTick();
+  mountTick();
+}), 10);
+system.runInterval(U.safe(visits), 20);
+system.runInterval(U.safe(discover), 40);
+system.runInterval(U.safe(wyvernCheck), 1200);
+
+world.afterEvents.worldLoad.subscribe(() => {
+  world.sendMessage('§6[つみきの勇者] §fアドオンを 読みこみました。「ぼうけんのしょ」で あそびかたが 見られます。');
+});

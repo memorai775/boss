@@ -1,0 +1,701 @@
+#!/usr/bin/env python3
+"""つみきの勇者（統合版アドオン）生成スクリプト。
+
+python3 gen_bedrock.py で build/ に ビヘイビアーパック（BP）と リソースパック（RP）を作り、
+tsumiki-bedrock.mcaddon にまとめる。
+
+・敵やボスは、統合版の もともとの敵の データ（VANILLA_BP）を写して、名前・HP・大きさ・色を かえて作る
+・建物は、ジャバ版データパック（../tsumiki-datapack/pack）の 構造物を 統合版の ブロックに 置きかえて .mcstructure にする
+・ゲームの しくみ（クエスト・魔法・ボスの わざ など）は scripts/ の JavaScript
+"""
+import io, json, math, os, shutil, struct, sys, uuid, zipfile, gzip
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ROOT)
+import jsonc  # noqa: E402
+
+REF = os.environ.get('TK_REF', '/tmp/claude-0/s/076498975686/scratchpad/bsam')  # Mojang の bedrock-samples（1.26.60）
+VANILLA_BP = os.path.join(REF, 'behavior_pack', 'entities')
+VANILLA_RP = os.path.join(REF, 'resource_pack')
+JAVA_PACK = os.path.join(ROOT, '..', 'tsumiki-datapack', 'pack')
+OUT = os.path.join(ROOT, 'build')
+BP = os.path.join(OUT, 'tsumiki_BP')
+RP = os.path.join(OUT, 'tsumiki_RP')
+NS = 'tsumiki'
+VERSION = [1, 0, 0]
+MIN_ENGINE = [1, 26, 10]
+SCRIPT_SERVER = '2.6.0'
+SCRIPT_UI = '2.0.0'
+BLOCK_VERSION = (1 << 24) | (26 << 16)  # 1.26.0
+
+files = {}  # 相対パス -> bytes
+
+
+def put(path, data):
+    if isinstance(data, (dict, list)):
+        data = json.dumps(data, ensure_ascii=False, indent=2) + '\n'
+    if isinstance(data, str):
+        data = data.encode('utf-8')
+    files[path] = data
+
+
+def uid(name):  # いつも 同じ UUID（作りなおしても かわらない）
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, f'tsumiki-bedrock/{name}'))
+
+
+# ================================================================= マニフェスト
+BP_UUID, RP_UUID = uid('bp'), uid('rp')
+put('tsumiki_BP/manifest.json', {
+    'format_version': 2,
+    'header': {'name': 'つみきの勇者', 'description': '村長のクエスト・役職と魔法・町とダンジョン（ビヘイビアー）',
+               'uuid': BP_UUID, 'version': VERSION, 'min_engine_version': MIN_ENGINE},
+    'modules': [{'type': 'data', 'uuid': uid('bp-data'), 'version': VERSION},
+                {'type': 'script', 'language': 'javascript', 'entry': 'scripts/main.js', 'uuid': uid('bp-script'), 'version': VERSION}],
+    'dependencies': [{'uuid': RP_UUID, 'version': VERSION},
+                     {'module_name': '@minecraft/server', 'version': SCRIPT_SERVER},
+                     {'module_name': '@minecraft/server-ui', 'version': SCRIPT_UI}]})
+put('tsumiki_RP/manifest.json', {
+    'format_version': 2,
+    'header': {'name': 'つみきの勇者', 'description': '村長のクエスト・役職と魔法・町とダンジョン（リソース）',
+               'uuid': RP_UUID, 'version': VERSION, 'min_engine_version': MIN_ENGINE},
+    'modules': [{'type': 'resources', 'uuid': uid('rp-res'), 'version': VERSION}],
+    'dependencies': [{'uuid': BP_UUID, 'version': VERSION}]})
+
+LANG = {}  # キー -> 日本語
+
+
+# ================================================================= 色
+def rgb(h):
+    return [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+
+
+# ================================================================= 敵・ボス・NPC（もともとの敵を 写して つくる）
+#   base: 写す もとの 敵 / hp / atk: こうげき力 / scale: 大きさ / spd: 速さの 倍率
+#   tint: 色（#rrggbb, こさ 0〜1） / boss: ボスの HPバー / fire: 火に 強い / spawn: 出たときの イベント
+MOBS = {
+    # --- ふつうの 魔物に まざる 敵
+    'goblin': dict(base='piglin', name='ゴブリン', hp=22, scale=0.78, spd=1.1, tint=('#3fbf3f', .45), spawn='spawn_adult'),
+    'ghost': dict(base='vex', name='さまよう亡霊', hp=16, tint=('#c8d0e0', .5)),
+    'knight': dict(base='wither_skeleton', name='ほねの騎士', hp=32, scale=0.85, tint=('#f0f0f0', .7), no_attack_effect=True),
+    'mimic': dict(base='zombie', name='ミミック', hp=40, scale=1.2, spd=1.3, atk=7, tint=('#b07a2a', .55), spawn='minecraft:as_adult', fire=True),
+    'mage': dict(base='evocation_illager', name='やみの魔導士', hp=50, tint=('#6a2aa0', .45)),
+    'stoneguard': dict(base='zombie', name='いわの番兵', hp=44, scale=1.5, spd=0.8, atk=7, kb=0.8, tint=('#6f7f6a', .6), spawn='minecraft:as_adult', fire=True),
+    'warden_g': dict(base='husk', name='古代のまもり手', hp=36, scale=1.2, tint=('#4fd0e0', .4), spawn='minecraft:as_adult'),
+    'archer': dict(base='stray', name='古代の弓兵', hp=28, tint=('#4fd0e0', .4)),
+    'thunder': dict(base='creeper', name='いかずちボム', hp=30, tint=('#f0e040', .45), spawn_add=['minecraft:charged_creeper']),
+    'orc': dict(base='vindicator', name='オークの戦士', hp=36, scale=1.25, tint=('#2f6f2f', .5)),
+    'scorpion': dict(base='cave_spider', name='どくサソリ', hp=26, scale=2.4, tint=('#d0a020', .5), spawn_add=['minecraft:spider_hostile', 'minecraft:spider_poison_normal']),
+    'firespirit': dict(base='blaze', name='ほのおの せいれい', hp=30, tint=('#ff4020', .35)),
+    'windspirit': dict(base='breeze', name='かぜの せいれい', hp=30, tint=('#ffffff', .45)),
+    'darkwitch': dict(base='witch', name='くらやみの まじょ', hp=40, tint=('#3a1050', .5)),
+    'bigslime': dict(base='slime', name='ジャイアントスライム', hp=36, scale=1.5, tint=('#30c030', .3), spawn='spawn_large'),
+    'icesoldier': dict(base='stray', name='こおりの兵', hp=30, tint=('#a0e8ff', .5)),
+    'snowman': dict(base='zombie', name='ゆきだるま兵', hp=30, scale=1.2, tint=('#ffffff', .75), spawn='minecraft:as_adult', fire=True),
+    'mummy': dict(base='husk', name='ミイラ', hp=32, tint=('#f0e8c8', .6), spawn='minecraft:as_adult'),
+    'skrider': dict(base='skeleton', name='ほねの騎兵', hp=30, tint=('#e8e8e8', .3)),
+    # --- 光る 強敵（エリート）・空の 敵
+    'e_fire': dict(base='zombie', name='ほのおの騎士', hp=44, scale=1.35, tint=('#ff8020', .45), spawn='minecraft:as_adult', fire=True),
+    'e_ice': dict(base='skeleton', name='こおりの射手', hp=36, scale=1.25, tint=('#60d8ff', .45), fire=True),
+    'e_poison': dict(base='spider', name='どくぐもの女王', hp=60, scale=2.2, tint=('#40e040', .45), spawn_add=['minecraft:spider_hostile'], fire=True),
+    'wyvern': dict(base='phantom', name='ひりゅう', hp=60, scale=3.5, atk=7, tint=('#ff3010', .5), fire=True),
+    'goldslime': dict(base='slime', name='きんいろぷるキューブ', hp=4, spd=1.6, tint=('#ffd700', .7), spawn='spawn_small'),
+    # --- ボス
+    'golem': dict(base='zombie', name='しじまのゴーレム', hp=220, scale=2.5, atk=8, spd=1.04, kb=1, tint=('#5a4a7a', .55), boss=True, spawn='minecraft:as_adult', fire=True),
+    'varga': dict(base='phantom', name='空の覇者 ヴァルガ', hp=360, scale=8, atk=12, tint=('#a00000', .55), boss=True, fire=True),
+    'ogre': dict(base='piglin_brute', name='まものの巣の主 オーガ', hp=220, scale=2.0, atk=9, kb=1, tint=('#a03020', .4), boss=True),
+    'zerg': dict(base='wither_skeleton', name='古代王 ゼルグ', hp=320, scale=2.4, atk=10, spd=1.12, kb=1, tint=('#1f8fa0', .45), boss=True, fire=True),
+    'icequeen': dict(base='stray', name='こおりの女王 セリシア', hp=280, scale=2.4, kb=1, tint=('#bff4ff', .6), boss=True, fire=True),
+    'pharaoh': dict(base='husk', name='ファラオ アンク', hp=300, scale=2.3, atk=9, kb=1, tint=('#ffd040', .45), boss=True, spawn='minecraft:as_adult', fire=True),
+    'tempest': dict(base='breeze', name='かぜの王 テンペスト', hp=260, scale=3.0, kb=1, tint=('#e0ffff', .5), boss=True, fire=True),
+}
+
+
+def scale_box(c, s):
+    if 'minecraft:collision_box' in c:
+        cb = c['minecraft:collision_box']
+        cb['width'] = round(min(cb['width'] * s, 8.0), 3)
+        cb['height'] = round(min(cb['height'] * s, 12.0), 3)
+
+
+def set_num(c, key, field, val=None, mul=None):
+    if key in c and isinstance(c[key], dict) and field in c[key] and isinstance(c[key][field], (int, float)):
+        c[key][field] = val if val is not None else round(c[key][field] * mul, 4)
+
+
+def make_mob(k, M):
+    src = jsonc.load(os.path.join(VANILLA_BP, M['base'] + '.json'))
+    ent = src['minecraft:entity']
+    d = ent['description']
+    base_id = d['identifier']
+    d['identifier'] = f'{NS}:{k}'
+    d['is_spawnable'] = True
+    d['is_summonable'] = True
+    d['runtime_identifier'] = base_id
+    d.pop('is_experimental', None)
+    d.pop('spawn_category', None)
+    comps = ent['components']
+    groups = ent.get('component_groups') or {}
+    allc = [comps] + list(groups.values())
+    for c in allc:
+        c.pop('minecraft:transformation', None)
+        c.pop('minecraft:burns_in_daylight', None)
+        if 'minecraft:health' in c:
+            c['minecraft:health'] = {'value': M['hp'], 'max': M['hp']}
+        if M.get('atk'):
+            set_num(c, 'minecraft:attack', 'damage', val=M['atk'])
+        if M.get('spd'):
+            set_num(c, 'minecraft:movement', 'value', mul=M['spd'])
+        if M.get('scale'):
+            scale_box(c, M['scale'])
+        if M.get('no_attack_effect') and 'minecraft:attack' in c:
+            c['minecraft:attack'].pop('effect_name', None)
+            c['minecraft:attack'].pop('effect_duration', None)
+    if 'minecraft:health' not in comps and not any('minecraft:health' in g for g in groups.values()):
+        comps['minecraft:health'] = {'value': M['hp'], 'max': M['hp']}
+    elif 'minecraft:health' not in comps:
+        pass
+    if M.get('scale'):
+        comps['minecraft:scale'] = {'value': M['scale']}
+    if M.get('kb'):
+        comps['minecraft:knockback_resistance'] = {'value': M['kb']}
+    if M.get('fire'):
+        comps['minecraft:fire_immune'] = {}
+    comps['minecraft:nameable'] = {'always_show': True, 'allow_name_tag_renaming': False}
+    fam = comps.setdefault('minecraft:type_family', {'family': []})['family']
+    for f in ('tsumiki', 'tk_boss' if M.get('boss') else 'tk_mon'):
+        if f not in fam:
+            fam.append(f)
+    if 'monster' not in fam:
+        fam.append('monster')
+    if M.get('boss'):
+        comps['minecraft:boss'] = {'hud_range': 48, 'should_darken_sky': False}
+        comps.pop('minecraft:despawn', None)
+        for g in groups.values():
+            g.pop('minecraft:despawn', None)
+        comps['minecraft:persistent'] = {}
+    ev = ent.get('events')
+    if ev is None:
+        ev = ent['events'] = {}
+    if M.get('spawn'):
+        ev['minecraft:entity_spawned'] = {'trigger': M['spawn']}
+        assert M['spawn'] in ev, (k, M['spawn'], list(ev))
+    if M.get('spawn_add'):
+        for g in M['spawn_add']:
+            assert g in groups, (k, g)
+        ev['minecraft:entity_spawned'] = {'add': {'component_groups': M['spawn_add']}}
+    if k == 'skrider' or M['base'] in ('skeleton', 'stray'):  # 弓を もたせる（もとの 装備表）
+        pass
+    put(f'tsumiki_BP/entities/{k}.json', src)
+    LANG[f'entity.{NS}:{k}.name'] = M['name']
+
+
+for k, M in MOBS.items():
+    make_mob(k, M)
+
+# --- NPC（村長・町の人）: うごかない、こわれない、話しかけられる
+NPC_SKINS = ['farmer', 'librarian', 'priest', 'smith', 'butcher']
+npc_groups = {f'tsumiki:skin_{i}': {'minecraft:variant': {'value': i}} for i in range(len(NPC_SKINS))}
+put('tsumiki_BP/entities/npc.json', {
+    'format_version': '1.21.90',
+    'minecraft:entity': {
+        'description': {'identifier': f'{NS}:npc', 'is_spawnable': False, 'is_summonable': True},
+        'component_groups': npc_groups,
+        'components': {
+            'minecraft:type_family': {'family': ['tsumiki', 'tsumiki_npc', 'npc']},
+            'minecraft:health': {'value': 20, 'max': 20},
+            'minecraft:damage_sensor': {'triggers': [{'cause': 'all', 'deals_damage': 'no'}]},
+            'minecraft:collision_box': {'width': 0.6, 'height': 1.9},
+            'minecraft:physics': {},
+            'minecraft:pushable': {'is_pushable': False, 'is_pushable_by_piston': False},
+            'minecraft:knockback_resistance': {'value': 1},
+            'minecraft:nameable': {'always_show': True, 'allow_name_tag_renaming': False},
+            'minecraft:persistent': {},
+            'minecraft:fire_immune': {},
+            'minecraft:breathable': {'total_supply': 15, 'suffocate_time': 0, 'breathes_water': True},
+            'minecraft:movement': {'value': 0},
+            'minecraft:movement.basic': {},
+            'minecraft:jump.static': {},
+            'minecraft:navigation.walk': {},
+            'minecraft:behavior.look_at_player': {'priority': 0, 'look_distance': 8, 'probability': 0.8},
+            'minecraft:behavior.random_look_around': {'priority': 1},
+            'minecraft:variant': {'value': 0},
+            'minecraft:interact': {'interactions': [{'interact_text': 'action.tsumiki.talk', 'swing': True,
+                                                     'on_interact': {'event': 'tsumiki:talked', 'target': 'self'}}]},
+        },
+        'events': dict({'tsumiki:talked': {}},
+                       **{f'tsumiki:skin_{i}': {'remove': {'component_groups': [g for g in npc_groups if g != f'tsumiki:skin_{i}']},
+                                                'add': {'component_groups': [f'tsumiki:skin_{i}']}} for i in range(len(NPC_SKINS))})}})
+LANG[f'entity.{NS}:npc.name'] = '町の人'
+LANG['action.tsumiki.talk'] = 'はなす'
+
+# ---------------------------------------------------------------- 見た目（クライアント側）
+RC_DEFS = {}
+for f in os.listdir(os.path.join(VANILLA_RP, 'render_controllers')):
+    if f.endswith('.json'):
+        RC_DEFS.update(jsonc.load(os.path.join(VANILLA_RP, 'render_controllers', f)).get('render_controllers', {}))
+CLIENT = {}
+for f in os.listdir(os.path.join(VANILLA_RP, 'entity')):
+    if f.endswith('.json'):
+        d = jsonc.load(os.path.join(VANILLA_RP, 'entity', f))
+        CLIENT[d['minecraft:client_entity']['description']['identifier']] = d
+RCS = {}
+
+
+def client_copy(k, base_id, tint=None, skins=None):
+    src = json.loads(json.dumps(CLIENT[base_id]))
+    desc = src['minecraft:client_entity']['description']
+    desc['identifier'] = f'{NS}:{k}'
+    if skins:
+        desc['textures'] = {s: f'textures/entity/villager/{s}' for s in skins}
+    new_rc = []
+    for i, rc in enumerate(desc.get('render_controllers', [])):
+        name, cond = (rc, None) if isinstance(rc, str) else next(iter(rc.items()))
+        if tint:
+            body = json.loads(json.dumps(RC_DEFS[name]))
+            col, a = tint
+            r, g, b = rgb(col)
+            body['overlay_color'] = {'r': round(r, 3), 'g': round(g, 3), 'b': round(b, 3), 'a': a}
+            nn = f'controller.render.{NS}.{k}.{i}'
+            RCS[nn] = body
+            name = nn
+        new_rc.append(name if cond is None else {name: cond})
+    desc['render_controllers'] = new_rc
+    if 'spawn_egg' in desc:
+        c = tint[0] if tint else '#888888'
+        desc['spawn_egg'] = {'base_color': c, 'overlay_color': '#202020'}
+    put(f'tsumiki_RP/entity/{k}.entity.json', src)
+
+
+for k, M in MOBS.items():
+    client_copy(k, f'minecraft:{M["base"]}', M.get('tint'))
+client_copy('npc', 'minecraft:villager', None, NPC_SKINS)
+put('tsumiki_RP/render_controllers/tsumiki.render_controllers.json', {'format_version': '1.8.0', 'render_controllers': RCS})
+
+# ================================================================= アイテム
+TEX = set()
+with open(os.path.join(REF, '..', 'texlist.txt')) as f:
+    for ln in f:
+        p = ln.strip()
+        if p.startswith('resource_pack/') and (p.endswith('.png') or p.endswith('.tga')):
+            TEX.add(p[len('resource_pack/'):-4])
+ITEM_TEX = {}
+
+
+def icon(key, path):
+    assert path in TEX, path
+    ITEM_TEX[key] = {'textures': path}
+    return key
+
+
+JOBS = ['せんし', 'まほうつかい', 'そうりょ', 'かりゅうど', 'まものつかい', 'とうぞく', 'りゅうきし']
+SPELLS = [  # id, 役職(1〜7), 習得Lv, 名前, MP, 待ち(tick), 絵
+    ('fire', 2, 1, 'ほのおの矢', 5, 10, 'textures/items/blaze_rod'),
+    ('thunder', 2, 5, 'いかずちの槍', 12, 24, 'textures/blocks/lightning_rod'),
+    ('meteor', 2, 12, 'りゅうせいぐん', 28, 60, 'textures/items/fireball'),
+    ('heal', 3, 1, 'いやしの光', 6, 20, 'textures/items/glow_berries'),
+    ('guard', 3, 5, 'まもりの祈り', 12, 60, 'textures/items/totem'),
+    ('holy', 3, 12, 'ひかりの柱', 24, 40, 'textures/blocks/end_rod'),
+    ('spin', 1, 1, 'かいてん斬り', 6, 16, 'textures/items/breeze_rod'),
+    ('warcry', 1, 5, 'おたけび', 10, 60, 'textures/items/goat_horn'),
+    ('quake', 1, 12, 'だいちわり', 20, 40, 'textures/blocks/heavy_core'),
+    ('pierce', 4, 1, 'つらぬきの矢', 5, 8, 'textures/items/arrow'),
+    ('wind', 4, 5, 'かぜのステップ', 8, 40, 'textures/items/feather'),
+    ('rain', 4, 12, 'やのあめ', 22, 50, 'textures/items/arrow'),
+    ('wolves', 5, 1, 'おおかみよび', 8, 60, 'textures/items/bone'),
+    ('golem', 5, 5, 'ゴーレムよび', 16, 200, 'textures/blocks/iron_block'),
+    ('stampede', 5, 12, 'けものの大行進', 26, 160, 'textures/items/leather'),
+    ('shadow', 6, 1, 'かげぬい', 5, 20, 'textures/items/ender_pearl'),
+    ('vanish', 6, 5, 'すがたけし', 12, 200, 'textures/items/phantom_membrane'),
+    ('steal', 6, 12, 'ぬすむ', 14, 60, 'textures/items/gold_nugget'),
+    ('dbreath', 7, 1, 'りゅうのいぶき', 6, 16, 'textures/items/magma_cream'),
+    ('dive', 7, 5, 'ドラゴンダイブ', 12, 40, 'textures/items/elytra'),
+    ('tornado', 7, 12, 'ほのおのたつまき', 26, 120, 'textures/items/blaze_powder'),
+]
+MOUNTS = [  # id, 名前, 絵, 値段
+    ('horse', 'はやてのうま', 'textures/items/saddle', 5),
+    ('camel', 'キャラバンらくだ', 'textures/blocks/sandstone_normal', 6),
+    ('bonehorse', 'ほねのうま', 'textures/blocks/bone_block_side', 8),
+    ('nautilus', 'うみのノーチラス', 'textures/items/nautilus', 8),
+    ('whale', 'そらくじら', 'textures/items/ghast_tear', 20),
+]
+MAPS = [  # id, 名前
+    ('town', '交易の町への地図'), ('dungeon', 'まものの巣への地図'), ('ancient', '古代都市への地図'), ('treasure', '宝の地図'),
+    ('icecastle', 'こおりの城への地図'), ('pyramid', '大ピラミッドへの地図'), ('tower', 'てんくうの塔への地図')]
+
+
+def item(iid, name, tex_key, glint=True, extra=None, category='equipment'):
+    comps = {'minecraft:icon': tex_key, 'minecraft:display_name': {'value': name},
+             'minecraft:max_stack_size': 1, 'minecraft:glint': glint, 'minecraft:hand_equipped': False}
+    comps.update(extra or {})
+    put(f'tsumiki_BP/items/{iid}.json', {'format_version': '1.21.90', 'minecraft:item': {
+        'description': {'identifier': f'{NS}:{iid}', 'menu_category': {'category': category}}, 'components': comps}})
+    LANG[f'item.{NS}:{iid}'] = name
+
+
+for sid, job, lv, name, mp, cd, tex in SPELLS:
+    item(f'sp_{sid}', name, icon(f'tsumiki_sp_{sid}', tex))
+for mid, name, tex, price in MOUNTS:
+    item(f'ride_{mid}', f'よびぶえ：{name}', icon(f'tsumiki_ride_{mid}', tex))
+for mk, name in MAPS:
+    item(f'map_{mk}', name, icon(f'tsumiki_map_{mk}', 'textures/items/map_filled' if mk != 'treasure' else 'textures/items/map_empty'))
+item('holy_water', 'まほうのせいすい', icon('tsumiki_holy_water', 'textures/items/potion_bottle_drinkable'), extra={
+    'minecraft:max_stack_size': 16,
+    'minecraft:food': {'can_always_eat': True, 'nutrition': 0, 'saturation_modifier': 0, 'using_converts_to': 'minecraft:glass_bottle'},
+    'minecraft:use_animation': 'drink', 'minecraft:use_modifiers': {'use_duration': 1.6, 'movement_modifier': 0.35}}, category='items')
+item('guide', 'ぼうけんのしょ', icon('tsumiki_guide', 'textures/items/book_writable'), glint=False, category='items')
+put('tsumiki_RP/textures/item_texture.json', {'resource_pack_name': 'tsumiki', 'texture_name': 'atlas.items', 'texture_data': ITEM_TEX})
+
+# ================================================================= しかけブロック（目に見えない。近づくと NPC・魔物の むれ・ボスが あらわれる）
+SPOT_KINDS = ['wave_dungeon', 'wave_ancient', 'wave_ice', 'wave_desert', 'wave_tower', 'mimic',
+              'boss_ogre', 'boss_zerg', 'boss_ice', 'boss_pharaoh', 'boss_wind',
+              'npc_weapon', 'npc_armor', 'npc_item', 'npc_inn', 'npc_map', 'npc_priest', 'npc_girl', 'npc_bard', 'npc_sage', 'npc_rancher']
+for kind in SPOT_KINDS:
+    put(f'tsumiki_BP/blocks/sp_{kind}.json', {'format_version': '1.21.90', 'minecraft:block': {
+        'description': {'identifier': f'{NS}:sp_{kind}', 'menu_category': {'category': 'none'}},
+        'components': {
+            'minecraft:collision_box': False, 'minecraft:selection_box': False,
+            'minecraft:geometry': 'minecraft:geometry.full_block',
+            'minecraft:material_instances': {'*': {'texture': 'tsumiki_blank', 'render_method': 'alpha_test', 'ambient_occlusion': 0, 'face_dimming': False}},
+            'minecraft:light_dampening': 0,
+            'minecraft:destructible_by_explosion': False,
+            'minecraft:destructible_by_mining': {'seconds_to_destroy': 0},
+            'minecraft:loot': 'loot_tables/empty.json',
+            'minecraft:tick': {'interval_range': [20, 20], 'looping': True},
+            f'{NS}:spot': {'kind': kind}}}})
+    LANG[f'tile.{NS}:sp_{kind}.name'] = 'しかけ'
+put('tsumiki_BP/loot_tables/empty.json', {'pools': []})
+put('tsumiki_RP/textures/terrain_texture.json', {'resource_pack_name': 'tsumiki', 'texture_name': 'atlas.terrain', 'padding': 8, 'num_mip_levels': 4,
+                                                 'texture_data': {'tsumiki_blank': {'textures': 'textures/blocks/tsumiki_blank'}}})
+
+
+def png(w, h, pixels):  # pixels: 行ごとの (r,g,b,a) のリスト
+    import zlib
+    raw = b''.join(b'\0' + bytes(c for px in row for c in px) for row in pixels)
+
+    def chunk(t, d):
+        return struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
+    return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 6, 0, 0, 0)) +
+            chunk(b'IDAT', zlib.compress(raw, 9)) + chunk(b'IEND', b''))
+
+
+put('tsumiki_RP/textures/blocks/tsumiki_blank.png', png(16, 16, [[(0, 0, 0, 0)] * 16 for _ in range(16)]))
+
+
+def icon_png():  # パックの アイコン（つみき と 剣）
+    S = 64
+    px = [[(40, 90, 160, 255)] * S for _ in range(S)]
+    blocks = [(8, 36, (230, 90, 70)), (30, 36, (240, 200, 60)), (19, 16, (90, 190, 90))]
+    for bx, by, col in blocks:
+        for y in range(by, by + 20):
+            for x in range(bx, bx + 22):
+                edge = x in (bx, bx + 21) or y in (by, by + 19)
+                px[y][x] = (20, 20, 20, 255) if edge else col + (255,)
+    for i in range(30):
+        x, y = 50 - i // 2, 4 + i
+        if 0 <= x < S and y < S:
+            px[y][x] = (230, 230, 240, 255)
+            px[y][x - 1] = (180, 180, 200, 255)
+    return png(S, S, px)
+
+
+put('tsumiki_BP/pack_icon.png', icon_png())
+put('tsumiki_RP/pack_icon.png', icon_png())
+
+# ================================================================= 建物（ジャバ版の 構造物 → 統合版の .mcstructure）
+import nbtread  # noqa: E402
+
+BLOCKS_META = json.load(open(os.path.join(REF, 'metadata', 'vanilladata_modules', 'mojang-blocks.json')))
+BPROPS = {p['name']: [v['value'] for v in p['values']] for p in BLOCKS_META['block_properties']}
+BSTATES = {b['name']: [p['name'] for p in b.get('properties', [])] for b in BLOCKS_META['data_items']}
+RENAME = {'cobweb': 'web', 'dirt_path': 'grass_path', 'oak_door': 'wooden_door', 'oak_fence_gate': 'fence_gate',
+          'melon': 'melon_block', 'snow_block': 'snow', 'snow': 'snow_layer', 'red_bed': 'bed', 'potted_red_tulip': 'flower_pot'}
+CARD = {'south': 'south', 'west': 'west', 'north': 'north', 'east': 'east'}
+WEIRDO = {'east': 0, 'west': 1, 'south': 2, 'north': 3}
+FACE6 = {'down': 0, 'up': 1, 'north': 2, 'south': 3, 'west': 4, 'east': 5}
+BEDDIR = {'south': 0, 'west': 1, 'north': 2, 'east': 3}
+THIN = ('fence', 'pane', 'iron_bars', 'wall', 'lantern', 'door', 'ladder', 'torch', 'candle', 'skull', 'rod', 'slab', 'stairs', 'bed',
+        'pot', 'campfire', 'carpet', 'snow', 'web', 'air', 'water', 'wheat', 'carrots', 'cluster', 'chest', 'lectern', 'anvil',
+        'grindstone', 'brewing', 'composter')
+
+
+def conv_block(jid, props, nb, get):
+    """ジャバ版の ブロック → (統合版の 名前, 状態, ブロックエンティティ)"""
+    n = jid.split(':', 1)[1]
+    st, be = {}, None
+    bn = RENAME.get(n, n)
+    if n.endswith('_stairs'):
+        st['weirdo_direction'] = WEIRDO[props.get('facing', 'north')]
+        st['upside_down_bit'] = props.get('half') == 'top'
+    elif n == 'chest' or n in ('furnace', 'blast_furnace', 'lectern', 'anvil') or n.endswith('fence_gate') or n.endswith('_door'):
+        if 'facing' in props:
+            st['minecraft:cardinal_direction'] = CARD[props['facing']]
+        if n.endswith('_door'):
+            st['upper_block_bit'] = props.get('half') == 'upper'
+    elif n == 'ladder':
+        st['facing_direction'] = FACE6[props.get('facing', 'north')]
+    elif n in ('end_rod', 'lightning_rod'):
+        st['facing_direction'] = FACE6[props.get('facing', 'up')]
+    elif n == 'amethyst_cluster':
+        st['minecraft:block_face'] = props.get('facing', 'up')
+    elif n.endswith('_slab'):
+        st['minecraft:vertical_half'] = 'top' if props.get('type') == 'top' else 'bottom'
+    elif n in ('carrots', 'wheat'):
+        st['growth'] = int(props.get('age', 7))
+    elif n == 'farmland':
+        st['moisturized_amount'] = int(props.get('moisture', 7))
+    elif n == 'candle':
+        st['candles'] = int(props.get('candles', 1)) - 1
+        st['lit'] = props.get('lit') == 'true'
+    elif n in ('lantern', 'soul_lantern'):
+        st['hanging'] = props.get('hanging') == 'true'
+    elif n == 'skeleton_skull':
+        st['facing_direction'] = 1
+        be = {'id': 'Skull', 'SkullType': ('b', 0), 'Rotation': ('f', int(props.get('rotation', 0)) * 22.5), 'MouthMoving': ('b', 0)}
+    elif n == 'water':
+        st['liquid_depth'] = 0
+    elif n == 'snow':
+        st['height'] = int(props.get('layers', 1)) - 1
+    elif n == 'red_bed':
+        st['direction'] = BEDDIR[props.get('facing', 'north')]
+        st['head_piece_bit'] = props.get('part') == 'head'
+        be = {'id': 'Bed', 'color': ('b', 14)}
+    elif n == 'potted_red_tulip':
+        be = {'id': 'FlowerPot', 'PlantBlock': {'name': 'minecraft:red_tulip', 'states': {}, 'version': BLOCK_VERSION}}
+    elif n.endswith('_log') or n.endswith('_pillar') or n == 'hay_block':
+        st['pillar_axis'] = props.get('axis', 'y')
+    if n == 'chest':
+        be = {'id': 'Chest', 'Items': [], 'isMovable': ('b', 1)}
+        if nb and nb.get('LootTable'):
+            be['LootTable'] = 'loot_tables/' + nb['LootTable'].replace(':', '/') + '.json'
+            be['LootTableSeed'] = 0
+    # まわりと つながる ブロック（さく・いたガラス・かべ）
+    conn = None
+    if n.endswith('_fence') or n.endswith('_pane') or n == 'iron_bars':
+        conn = 'fence'
+    elif n.endswith('_wall'):
+        conn = 'wall'
+    if conn:
+        dirs = {'north': (0, -1), 'south': (0, 1), 'west': (-1, 0), 'east': (1, 0)}
+        cn = {}
+        for dname, (dx, dz) in dirs.items():
+            o = get(dx, dz)
+            ok = False
+            if o:
+                on = o.split(':', 1)[1]
+                if conn == 'fence' and n.endswith('_fence'):
+                    ok = on.endswith('_fence') or on.endswith('fence_gate') or not any(t in on for t in THIN)
+                elif conn == 'fence':
+                    ok = on.endswith('_pane') or on == 'iron_bars' or on.endswith('_wall') or not any(t in on for t in THIN)
+                else:
+                    ok = on.endswith('_wall') or on.endswith('fence_gate') or on.endswith('_pane') or on == 'iron_bars' or not any(t in on for t in THIN)
+            cn[dname] = ok
+        if conn == 'fence':
+            for dname, ok in cn.items():
+                st[f'minecraft:connection_{dname}'] = ok
+        else:
+            for dname, ok in cn.items():
+                st[f'wall_connection_type_{dname}'] = 'short' if ok else 'none'
+            straight = (cn['north'] and cn['south'] and not cn['east'] and not cn['west']) or \
+                       (cn['east'] and cn['west'] and not cn['north'] and not cn['south'])
+            st['wall_post_bit'] = not straight
+    name = 'minecraft:' + bn
+    assert name in BSTATES, ('ない ブロック', jid, name)
+    full = {}
+    for s in BSTATES[name]:
+        v = st.pop(s) if s in st else BPROPS[s][0]
+        assert v in BPROPS[s], (name, s, v)
+        full[s] = v
+    assert not st, ('つかわれない 状態', name, st)
+    return name, full, be
+
+
+# ---- リトルエンディアン NBT（統合版）
+def _le(v):
+    if isinstance(v, tuple):
+        t, x = v
+        tid, fmt = {'b': (1, '<b'), 's': (2, '<h'), 'i': (3, '<i'), 'f': (5, '<f'), 'l': (4, '<q')}[t]
+        return tid, struct.pack(fmt, x)
+    if isinstance(v, bool):
+        return 1, struct.pack('<b', int(v))
+    if isinstance(v, int):
+        return 3, struct.pack('<i', v)
+    if isinstance(v, float):
+        return 5, struct.pack('<f', v)
+    if isinstance(v, str):
+        e = v.encode('utf-8')
+        return 8, struct.pack('<H', len(e)) + e
+    if isinstance(v, dict):
+        return 10, b''.join(_le_tag(k, x) for k, x in v.items()) + b'\0'
+    if isinstance(v, list):
+        if not v:
+            return 9, b'\x0a' + struct.pack('<i', 0)  # 空の リストは コンパウンド型
+        t = _le(v[0])[0]
+        return 9, bytes([t]) + struct.pack('<i', len(v)) + b''.join(_le(x)[1] for x in v)
+    raise TypeError(v)
+
+
+def _le_tag(name, v):
+    t, p = _le(v)
+    nm_ = name.encode('utf-8')
+    return bytes([t]) + struct.pack('<H', len(nm_)) + nm_ + p
+
+
+SPOTS_FOUND = {}  # 構造物名 -> [(kind, x, y, z)]
+SITE_INFO = {}   # 構造物名 -> 大きさ
+
+
+def convert_structure(name):
+    src = nbtread.read(os.path.join(JAVA_PACK, 'data', NS, 'structure', f'{name}.nbt'))
+    sx, sy, sz = src['size']
+    pal = src['palette']
+    at = {}
+    for b in src['blocks']:
+        at[tuple(b['pos'])] = (pal[b['state']], b.get('nbt'))
+    for e in src['entities']:  # しかけ（マーカー）→ 目に見えない しかけブロック
+        kind = [t for t in e['nbt']['Tags'] if t.startswith('tk.sp.')][0][6:]
+        x, y, z = e['blockPos']
+        SPOTS_FOUND.setdefault(name, []).append((kind, x, y, z))
+        at[(x, y, z)] = ({'id': f'{NS}:sp_{kind}'}, None)
+
+    def idof(x, y, z):
+        v = at.get((x, y, z))
+        return v[0]['id'] if v else None
+    bpal, bidx, posdata = [], {}, {}
+    indices = [-1] * (sx * sy * sz)
+    for (x, y, z), (pe, nb) in at.items():
+        jid = pe['id']
+        if jid.startswith(f'{NS}:'):
+            key = (jid, ())
+            bname, bst, be = jid, {}, None
+        else:
+            bname, bst, be = conv_block(jid, pe.get('properties', {}), nb, lambda dx, dz: idof(x + dx, y, z + dz))
+            key = (bname, tuple(sorted((k, str(v)) for k, v in bst.items())))
+        if key not in bidx:
+            bidx[key] = len(bpal)
+            bpal.append({'name': bname, 'states': bst, 'version': BLOCK_VERSION})
+        i = x * sy * sz + y * sz + z
+        indices[i] = bidx[key]
+        if be:
+            be = dict(be, x=x, y=y, z=z)
+            posdata[str(i)] = {'block_entity_data': be}
+    root = {'format_version': 1, 'size': [sx, sy, sz],
+            'structure': {'block_indices': [indices, [-1] * len(indices)], 'entities': [],
+                          'palette': {'default': {'block_palette': bpal, 'block_position_data': posdata}}},
+            'structure_world_origin': [0, 0, 0]}
+    put(f'tsumiki_BP/structures/{NS}/{name}.mcstructure', _le_tag('', root))
+    SITE_INFO[name] = [sx, sy, sz]
+
+
+STRUCTS = ['town', 'dungeon', 'ancient', 'treasure', 'icecastle', 'pyramid', 'tower']
+for s in STRUCTS:
+    convert_structure(s)
+
+# ================================================================= 宝箱の中身（統合版の ルートテーブル）
+POTION_HEAL, POTION_HEAL2 = 21, 22
+
+
+def it(name, cnt=None, weight=1, nm=None, ench=False, data=None):
+    e = {'type': 'item', 'name': name if ':' in name else 'minecraft:' + name, 'weight': weight}
+    f = []
+    if cnt:
+        f.append({'function': 'set_count', 'count': cnt if isinstance(cnt, int) else {'min': cnt[0], 'max': cnt[1]}})
+    if data is not None:
+        f.append({'function': 'set_data', 'data': data})
+    if nm:
+        f.append({'function': 'set_name', 'name': nm})
+    if ench:
+        f.append({'function': 'enchant_randomly'})
+    if f:
+        e['functions'] = f
+    return e
+
+
+def herb(cnt=1, weight=1):
+    return it('potion', cnt, weight, 'やくそう', data=POTION_HEAL)
+
+
+def pool(rolls, *entries):
+    return {'rolls': rolls if isinstance(rolls, int) else {'min': rolls[0], 'max': rolls[1]}, 'entries': list(entries)}
+
+
+def empty(w):
+    return {'type': 'empty', 'weight': w}
+
+
+def mapi(k, w):
+    return it(f'{NS}:map_{k}', 1, w)
+
+
+LOOT = {
+    'dungeon': [pool((3, 6), it('iron_ingot', (2, 5), 10), it('gold_ingot', (1, 4), 6), it('emerald', (1, 4), 8), it('bread', (2, 5), 8),
+                     it('arrow', (8, 16), 6), herb(1, 6), it('book', 1, 4, ench=True), it('diamond', (1, 2), 2), it('golden_apple', 1, 1)),
+                pool(1, empty(3), mapi('treasure', 2), mapi('ancient', 1))],
+    'dungeon_boss': [pool(1, it('diamond_sword', 1, 1, 'オーガキラー', ench=True)),
+                     pool((3, 5), it('diamond', (1, 3), 4), it('emerald', (4, 10), 6), it('golden_apple', (1, 2), 3),
+                          it('book', 1, 3, ench=True), it('experience_bottle', (4, 8), 4)),
+                     pool(1, mapi('ancient', 1))],
+    'ancient': [pool((4, 7), it('gold_ingot', (2, 6), 10), it('gold_nugget', (6, 18), 8, '古代の金貨'), it('diamond', (1, 3), 4),
+                     it('emerald', (3, 8), 8), it('book', 1, 5, ench=True), it('amethyst_shard', (2, 6), 5),
+                     it('enchanted_golden_apple', 1, 1), it('echo_shard', (1, 2), 2))],
+    'treasure': [pool(1, it('diamond', (2, 4))),
+                 pool((4, 7), it('gold_ingot', (2, 6), 10), it('emerald', (4, 12), 10), it('golden_apple', 1, 3),
+                      it('gold_nugget', (8, 24), 6, '海賊の金貨'), it('book', 1, 4, ench=True), herb((1, 2), 5), it('spyglass', 1, 2)),
+                 pool(1, empty(1), mapi('treasure', 1))],
+    'ice': [pool((4, 6), it('diamond', (1, 3), 5), it('emerald', (3, 8), 8), it('blue_ice', (4, 12), 6), it('book', 1, 5, ench=True),
+                 it('golden_apple', 1, 2), herb((1, 2), 5), it('snowball', 16, 3, 'こおりの つぶて'))],
+    'desert': [pool((5, 8), it('gold_ingot', (3, 8), 10), it('gold_nugget', (8, 24), 8, 'ファラオの金貨'), it('diamond', (1, 3), 4),
+                    it('emerald', (4, 10), 8), it('book', 1, 5, ench=True), it('enchanted_golden_apple', 1, 1), it('lapis_lazuli', (6, 16), 4))],
+    'tower': [pool((3, 6), it('emerald', (3, 8), 8), it('diamond', (1, 2), 4), it('wind_charge', (4, 12), 6), it('feather', (4, 10), 4),
+                   it('book', 1, 5, ench=True), it('golden_apple', 1, 2), it('phantom_membrane', (1, 4), 3)),
+              pool(1, empty(2), mapi('ancient', 1))],
+}
+for k, pools in LOOT.items():
+    put(f'tsumiki_BP/loot_tables/{NS}/chests/{k}.json', {'pools': pools})
+put(f'tsumiki_BP/loot_tables/{NS}/steal.json', {'pools': [pool(1, it('emerald', (1, 3), 10), it('gold_ingot', (1, 2), 6), it('iron_ingot', (1, 3), 8),
+                                                                 it('diamond', 1, 1), herb(1, 4), it('arrow', (4, 8), 5))]})
+# 構造物の 中の 宝箱が 正しい 表を さしているか
+for s in STRUCTS:
+    blob = files[f'tsumiki_BP/structures/{NS}/{s}.mcstructure']
+    import re as _re
+    for m in _re.findall(rb'loot_tables/tsumiki/chests/[a-z_]+\.json', blob):
+        assert 'tsumiki_BP/' + m.decode() in files, m
+
+# ================================================================= スクリプト用の 表（data.js）
+DATA = {
+    'jobs': JOBS,
+    'spells': [dict(id=s[0], job=s[1], lv=s[2], name=s[3], mp=s[4], cd=s[5]) for s in SPELLS],
+    'mounts': [dict(id=m[0], name=m[1], price=m[3]) for m in MOUNTS],
+    'maps': {k: n for k, n in MAPS},
+    'mobs': {k: dict(name=M['name'], hp=M['hp'], base=M['base'], boss=bool(M.get('boss'))) for k, M in MOBS.items()},
+    'spots': {s: SPOTS_FOUND.get(s, []) for s in STRUCTS},
+    'sizes': SITE_INFO,
+}
+put('tsumiki_BP/scripts/data.js', '// gen_bedrock.py が 作る 表。手で かえないでください。\nexport const DATA = ' +
+    json.dumps(DATA, ensure_ascii=False, indent=1) + ';\n')
+for f in os.listdir(os.path.join(ROOT, 'scripts')):
+    if f.endswith('.js'):
+        put(f'tsumiki_BP/scripts/{f}', open(os.path.join(ROOT, 'scripts', f), encoding='utf-8').read())
+
+# ================================================================= ことば
+LANG['pack.name'] = 'つみきの勇者'
+LANG['pack.description'] = '村長のクエスト・役職と魔法・町とダンジョン'
+lang = ''.join(f'{k}={v}\n' for k, v in LANG.items())
+for code in ('ja_JP', 'en_US'):
+    put(f'tsumiki_RP/texts/{code}.lang', lang)
+    put(f'tsumiki_BP/texts/{code}.lang', f'pack.name=つみきの勇者\npack.description=村長のクエスト・役職と魔法・町とダンジョン\n')
+put('tsumiki_RP/texts/languages.json', ['ja_JP', 'en_US'])
+put('tsumiki_BP/texts/languages.json', ['ja_JP', 'en_US'])
+
+# ================================================================= 書き出し
+if os.path.exists(OUT):
+    shutil.rmtree(OUT)
+for path, body in files.items():
+    p = os.path.join(OUT, path)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, 'wb') as f:
+        f.write(body)
+addon = os.path.join(ROOT, 'tsumiki-bedrock.mcaddon')
+with zipfile.ZipFile(addon, 'w', zipfile.ZIP_DEFLATED) as z:
+    for path in sorted(files):
+        z.writestr(zipfile.ZipInfo(path, (2026, 1, 1, 0, 0, 0)), files[path], zipfile.ZIP_DEFLATED)
+print(f'{len(files)} ファイル -> {OUT}\n{addon}')

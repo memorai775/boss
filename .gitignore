@@ -1,1 +1,3 @@
 node_modules/
+tsumiki-bedrock/build/
+__pycache__/
