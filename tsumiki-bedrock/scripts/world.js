@@ -14,14 +14,14 @@ const LAND = ['plains', 'sunflower_plains', 'meadow', 'forest', 'forest_hills', 
   'redwood_taiga_mutated', 'cold_taiga', 'jungle', 'jungle_edge', 'mesa', 'mesa_plateau_stone', 'extreme_hills', 'extreme_hills_plus_trees', 'grove', 'swampland'];
 const FLAT = ['plains', 'sunflower_plains', 'meadow', 'forest', 'birch_forest', 'flower_forest', 'taiga', 'ice_plains', 'savanna', 'cherry_grove', 'desert'];
 export const KINDS = {
-  capital: { dy: 0, surface: true, biomes: [], title: '§6§lはじまりの王都 アルテア', sub: 'みんなが 帰る 町。お店も 宿屋も ある' },
-  town: { cell: 640, dy: 0, surface: true, biomes: FLAT, title: '§a§l交易の町 ベルン', sub: 'お店・宿屋・地図屋が ある 安全な 町', flag: 'town' },
-  dungeon: { cell: 416, dy: -14, surface: false, biomes: LAND, title: '§c§lまものの巣', sub: '奥には 巣の主が ひそんでいる……' },
-  ancient: { cell: 896, dy: 0, surface: true, biomes: ['desert', 'savanna', 'plains', 'mesa', 'ice_plains', 'meadow', 'jungle_edge'], title: '§b§l古代都市 ルミナス', sub: 'ねむれる 王の 都' },
+  capital: { dy: 0, surface: true, biomes: [], title: '§6§l始まりの王都　アルテア', sub: 'みんなが帰る町。お店も宿屋もある' },
+  town: { cell: 640, dy: 0, surface: true, biomes: FLAT, title: '§a§l交易の町　ベルン', sub: 'お店・宿屋・地図屋がある安全な町', flag: 'town' },
+  dungeon: { cell: 416, dy: -14, surface: false, biomes: LAND, title: '§c§l魔物の巣', sub: '奥には巣の主が潜んでいる……' },
+  ancient: { cell: 896, dy: 0, surface: true, biomes: ['desert', 'savanna', 'plains', 'mesa', 'ice_plains', 'meadow', 'jungle_edge'], title: '§b§l古代都市　ルミナス', sub: '眠れる王の都' },
   treasure: { cell: 288, dy: -2, surface: false, biomes: [...LAND, 'beach', 'cold_beach', 'stone_beach'] },
-  icecastle: { cell: 640, dy: 0, surface: true, biomes: ['ice_plains', 'cold_taiga', 'ice_plains_spikes', 'snowy_slopes', 'grove', 'frozen_peaks'], title: '§b§lこおりの城', sub: '女王セリシアの 住む 永遠の 冬' },
-  pyramid: { cell: 640, dy: 0, surface: true, biomes: ['desert', 'desert_hills', 'mesa', 'mesa_bryce'], title: '§6§l砂漠の 大ピラミッド', sub: 'ファラオが ねむる 王墓' },
-  tower: { cell: 704, dy: 0, surface: true, biomes: ['plains', 'meadow', 'extreme_hills', 'savanna', 'cherry_grove', 'forest', 'sunflower_plains', 'birch_forest'], title: '§f§lてんくうの塔', sub: '9階の 屋上に かぜの王が いる' },
+  icecastle: { cell: 640, dy: 0, surface: true, biomes: ['ice_plains', 'cold_taiga', 'ice_plains_spikes', 'snowy_slopes', 'grove', 'frozen_peaks'], title: '§b§l氷の城', sub: '女王セリシアの住む永遠の冬' },
+  pyramid: { cell: 640, dy: 0, surface: true, biomes: ['desert', 'desert_hills', 'mesa', 'mesa_bryce'], title: '§6§l砂漠の大ピラミッド', sub: 'ファラオが眠る王墓' },
+  tower: { cell: 704, dy: 0, surface: true, biomes: ['plains', 'meadow', 'extreme_hills', 'savanna', 'cherry_grove', 'forest', 'sunflower_plains', 'birch_forest'], title: '§f§l天空の塔', sub: '9階の屋上に風の王がいる' },
 };
 for (const K of Object.values(KINDS)) K.biomes = K.biomes.map((b) => `minecraft:${b}`);
 const size = (k) => DATA.sizes[k];
@@ -78,7 +78,7 @@ function capitalCheck(d) {
   addSite('capital', x, z, true);
   const [sx, , sz] = size('capital');
   try { d.runCommand(`tickingarea add ${x - sx / 2 - 2 | 0} 0 ${z - sz / 2 - 2 | 0} ${x + sx / 2 + 2 | 0} 0 ${z + sz / 2 + 2 | 0} tk_capital true`); } catch { }
-  U.msg(p, '§6はじまりの王都を 建てています……少し まってね。');
+  U.msg(p, '§6始まりの王都を建てています……少し待ってね。');
 }
 
 export function discover() {
@@ -135,7 +135,7 @@ function tryPlace(s) {
     }
     if (s.k === 'capital') for (const [nm, tx, tz] of /** @type {any[]} */ (DATA.capital.tiles)) world.structureManager.place(`tsumiki:${nm}`, d, { x: o.x + tx, y: o.y, z: o.z + tz });
     else world.structureManager.place(`tsumiki:${s.k}`, d, o);
-  } catch (e) { console.warn(`[つみき] ${s.k} を 置けなかった: ${e}`); return; }
+  } catch (e) { console.warn(`[つみき] ${s.k}を置けなかった: ${e}`); return; }
   s.st = 'done';
   s.o = [o.x, o.y, o.z];
   save();
@@ -153,7 +153,7 @@ function capitalDone(d, o) {
     const l = p.location;
     if (l.x > o.x - 8 && l.x < o.x + sx + 8 && l.z > o.z - 8 && l.z < o.z + sz + 8) p.teleport({ x: sp.x + 0.5, y: sp.y, z: sp.z + 0.5 });
   }
-  world.sendMessage('§6§lはじまりの王都 アルテア が できた！ §r§fここが みんなの 復活地点です。広場の 村長ポルカに 話しかけよう。');
+  U.msgAll('§6§l始まりの王都　アルテアができた！§r§fここがみんなの復活地点です。広場の村長ポルカに話し掛けよう。');
 }
 export function capitalSpawn() {
   const s = load().find((q) => q.k === 'capital' && q.st === 'done');
@@ -201,7 +201,7 @@ export function treasureCheck(p, block) {
   save();
   U.set(p, 'dig', true);
   gain(p, 60);
-  U.title(p, '§6§lお宝 はっけん！', '', 50);
+  U.title(p, '§6§lお宝発見！', '', 50);
   U.fxn(p.dimension, 'minecraft:totem_particle', U.add(b, U.v3(0.5, 1, 0.5)), 0.6, 0.6, 0.6, 40);
   U.fxn(p.dimension, 'minecraft:wax_particle', U.add(b, U.v3(0.5, 1, 0.5)), 1, 1, 1, 20);
   U.psound(p, 'random.toast', 1, 1.3);
@@ -246,9 +246,9 @@ export function giveMap(p, k) {
   const it = new ItemStack(`tsumiki:map_${k}`, 1);
   it.setDynamicProperty('tx', s.x);
   it.setDynamicProperty('tz', s.z);
-  it.setLore(['§7手に持つと 目的地の 方角と きょりが わかる']);
+  it.setLore(['§7手に持つと目的地の方角と距離が分かる']);
   U.give(p, it);
-  U.msg(p, `§6》 §l${DATA.maps[k]}§r§f を 手に入れた！ 地図を 手に持つと 場所が わかる。`);
+  U.msg(p, `§6》 §l${DATA.maps[k]}§r§fを手に入れた！地図を手に持つと場所が分かる。`);
   U.psound(p, 'item.book.page_turn', 1, 1);
   return true;
 }
@@ -268,7 +268,7 @@ export function mapHud(p) {
   }
   const dx = tx - p.location.x, dz = tz - p.location.z, dd = Math.hypot(dx, dz);
   if (dd < (k === 'treasure' ? 3 : 20)) {
-    U.bar(p, k === 'treasure' ? '§6§lこの 真下を 掘ろう！（しるしの 場所）' : `§a§l${DATA.maps[k]}§r§a の 目的地に ついた！`);
+    U.bar(p, k === 'treasure' ? '§6§lこの真下を掘ろう！（印の場所）' : `§a§l${DATA.maps[k]}§r§aの目的地に着いた！`);
     return;
   }
   const ang = Math.atan2(-dx, dz) * 180 / Math.PI;  // 0=南 90=西
@@ -287,9 +287,9 @@ const WAVES = {
   wave_tower: [['windspirit', 'windspirit'], ['windspirit', 'ghost', 'ghost'], ['firespirit', 'windspirit'], ['knight', 'windspirit', 'ghost']],
 };
 const NPCS = {
-  weapon: ['§6§l武器屋 ガルド', 3], armor: ['§6§l防具屋 ブレン', 3], item: ['§6§l道具屋 ミル', 2], inn: ['§b§l宿屋の おかみ マーサ', 4],
-  map: ['§b§l地図屋 コンパ', 1], priest: ['§b§l神父 ロウ', 2], girl: ['§d§l町むすめ リナ', 0], bard: ['§d§l吟遊詩人 ソラ', 1],
-  sage: ['§3§l古代の語り部', 1], rancher: ['§6§l牧場主 ハンナ', 0],
+  weapon: ['§6§l武器屋　ガルド', 3], armor: ['§6§l防具屋　ブレン', 3], item: ['§6§l道具屋　ミル', 2], inn: ['§b§l宿屋のおかみ　マーサ', 4],
+  map: ['§b§l地図屋　コンパ', 1], priest: ['§b§l神父　ロウ', 2], girl: ['§d§l町娘　リナ', 0], bard: ['§d§l吟遊詩人　ソラ', 1],
+  sage: ['§3§l古代の語り部', 1], rancher: ['§6§l牧場主　ハンナ', 0],
 };
 const RANGE = { wave_ancient: 10, mimic: 4, boss_ogre: 11, boss_zerg: 12, boss_ice: 12, boss_pharaoh: 12, boss_wind: 12 };
 const BOSS_OF = { boss_ogre: 'ogre', boss_zerg: 'zerg', boss_ice: 'icequeen', boss_pharaoh: 'pharaoh', boss_wind: 'tempest' };
@@ -304,11 +304,11 @@ export function spotTick(block, kind) {
     U.pick(WAVES[kind]).forEach((m, n) => spawnMon(m, d, { x: c.x + (n - 1) * 1.5, y: c.y, z: c.z + (n % 2) * 1.5 }));
     U.fxn(d, 'minecraft:basic_smoke_particle', U.add(c, U.v3(0, 1, 0)), 1.5, 0.5, 1.5, 30);
     U.sound(d, 'mob.evocation_illager.prepare_summon', c, 1, 0.9);
-    U.msgNear(d, c, 16, '§c魔物の むれが あらわれた！');
+    U.msgNear(d, c, 16, '§c魔物の群れが現れた！');
   } else if (kind === 'mimic') {
     spawnMon('mimic', d, c);
     U.sound(d, 'random.chestopen', c, 1, 0.5);
-    U.msgNear(d, c, 16, '§6§l宝箱が……うごいた！？ ミミックだ！');
+    U.msgNear(d, c, 16, '§6§l宝箱が……動いた！？ミミックだ！');
   } else if (BOSS_OF[kind]) {
     summonBoss(BOSS_OF[kind], d, c, true);
   } else if (kind === 'npc_elder') {
@@ -323,20 +323,20 @@ export function spotTick(block, kind) {
 const who = (role) => `${NPCS[role][0]}§r§f`;
 const sayR = (p, role, t) => U.msg(p, `【${who(role)}】${t}`);
 const LINES = {
-  girl: ['南の 森の 地下には「まものの巣」が あるんだって。奥には 大きな オーガが いるらしいわ！',
-    '地図屋の コンパさんは、宝の地図も 売ってるのよ。しるしの 下を 掘ってみて！',
-    '宿屋に とまると 体力も 魔力も ぜんぶ 回復するの。マーサさんの シチューは 最高よ！',
-    '道具屋で ゾンビの くさった肉や ほねを 買いとってくれるの。エメラルドを かせげるわ。',
-    '夜は「いかずちボム」に 気をつけて！ 光る クリーパーは 爆発が 大きいの。'],
-  bard: ['♪ 東の 空に ヴァルガ 舞い、炎の 雨が 大地を こがす～',
-    '♪ 古代の 都 ルミナス、王は 亡霊と ともに ねむる～ 王冠に いかずち やどり～',
-    '♪ 宝箱には ご用心～ ときどき 牙を むく ミミック～',
-    '♪ ほねの 騎士は 盾を かまえ、ゴブリンは むれで おそいかかる～',
-    '旅の 話を 歌に するのが ぼくの 仕事さ。きみの 冒険も いつか 歌に しよう！'],
-  sage: ['ここは かつて 栄えた 都 ルミナス……。王ゼルグは 死してなお 都を まもりつづけて おる。',
-    '神殿の 祭壇に 近づけば、王が 目を さますであろう。王冠が 光れば いかずちが ふる。青い輪から はなれるのじゃ。',
-    '王を しずめれば、この 都に ふたたび 光が もどるであろう……。',
-    'こわれた 家々には、古代の 金貨が ねむっておる。亡霊たちに 気をつけてな。'],
+  girl: ['南の森の地下には「魔物の巣」があるんだって。奥には大きなオーガがいるらしいわ！',
+    '地図屋のコンパさんは、宝の地図も売ってるのよ。印の下を掘ってみて！',
+    '宿屋に泊まると体力も魔力も全部回復するの。マーサさんのシチューは最高よ！',
+    '道具屋でゾンビの腐った肉や骨を買い取ってくれるの。エメラルドを稼げるわ。',
+    '夜は「雷ボム」に気をつけて！光るクリーパーは爆発が大きいの。'],
+  bard: ['♪ 東の空にヴァルガ舞い、炎の雨が大地を焦がす～',
+    '♪ 古代の都ルミナス、王は亡霊とともに眠る～王冠に雷宿り～',
+    '♪ 宝箱にはご用心～ときどき牙をむくミミック～',
+    '♪ 骨の騎士は盾を構え、ゴブリンは群れで襲いかかる～',
+    '旅の話を歌にするのが僕の仕事さ。君の冒険もいつか歌にしよう！'],
+  sage: ['ここはかつて栄えた都ルミナス……。王ゼルグは死してなお都を守りつづけておる。',
+    '神殿の祭壇に近づけば、王が目を覚ますであろう。王冠が光れば雷が降る。青い輪から離れるのじゃ。',
+    '王を鎮めれば、この都に再び光が戻るであろう……。',
+    '壊れた家々には、古代の金貨が眠っておる。亡霊たちに気をつけてな。'],
 };
 
 function item(id, n = 1, name, ench) {
@@ -347,93 +347,93 @@ function item(id, n = 1, name, ench) {
 }
 function holyWater() {
   const s = new ItemStack('tsumiki:holy_water', 1);
-  s.setLore(['§7のむと 魔力が 30 回復する']);
+  s.setLore(['§7飲むと魔力が 30 回復する']);
   return s;
 }
 const SHOPS = {
-  weapon: [['はがねの剣', 3, () => item('minecraft:iron_sword', 1, '§fはがねの剣', { sharpness: 1 })],
-    ['かりゅうどの弓', 6, () => item('minecraft:bow', 1, '§aかりゅうどの弓', { power: 2 })],
+  weapon: [['鋼の剣', 3, () => item('minecraft:iron_sword', 1, '§f鋼の剣', { sharpness: 1 })],
+    ['狩人の弓', 6, () => item('minecraft:bow', 1, '§a狩人の弓', { power: 2 })],
     ['矢 16本', 1, () => item('minecraft:arrow', 16)],
-    ['はやうちボウガン', 7, () => item('minecraft:crossbow', 1, '§aはやうちボウガン', { quick_charge: 2 })],
-    ['せいなる剣', 10, () => item('minecraft:diamond_sword', 1, '§bせいなる剣', { sharpness: 3 })],
-    ['ほしくだきのハンマー', 16, () => item('minecraft:mace', 1, '§6ほしくだきのハンマー', { density: 2 })]],
-  armor: [['鉄のかぶと', 3, () => item('minecraft:iron_helmet')], ['鉄のよろい', 5, () => item('minecraft:iron_chestplate')],
-    ['鉄のすねあて', 4, () => item('minecraft:iron_leggings')], ['鉄のくつ', 2, () => item('minecraft:iron_boots')],
-    ['うろこの盾', 2, () => item('minecraft:shield', 1, '§fうろこの盾')],
-    ['まもりのよろい', 14, () => item('minecraft:diamond_chestplate', 1, '§bまもりのよろい', { protection: 2 })]],
-  item: [['やくそう', 1, () => herb(1)], ['じょうやくそう', 3, () => herb(1, true)], ['まほうのせいすい', 2, holyWater],
-    ['パン 6こ', 1, () => item('minecraft:bread', 6)], ['たいまつ 16本', 1, () => item('minecraft:torch', 16)],
-    ['金のにんじん 4こ', 2, () => item('minecraft:golden_carrot', 4)], ['ロケット花火 8こ', 2, () => item('minecraft:firework_rocket', 8)]],
-  rancher: DATA.mounts.map((m) => [`よびぶえ：${m.name}`, m.price, () => whistle(m.id)]),
+    ['早撃ちボウガン', 7, () => item('minecraft:crossbow', 1, '§a早撃ちボウガン', { quick_charge: 2 })],
+    ['聖なる剣', 10, () => item('minecraft:diamond_sword', 1, '§b聖なる剣', { sharpness: 3 })],
+    ['星砕きのハンマー', 16, () => item('minecraft:mace', 1, '§6星砕きのハンマー', { density: 2 })]],
+  armor: [['鉄の兜', 3, () => item('minecraft:iron_helmet')], ['鉄の鎧', 5, () => item('minecraft:iron_chestplate')],
+    ['鉄のすね当て', 4, () => item('minecraft:iron_leggings')], ['鉄の靴', 2, () => item('minecraft:iron_boots')],
+    ['鱗の盾', 2, () => item('minecraft:shield', 1, '§f鱗の盾')],
+    ['守りの鎧', 14, () => item('minecraft:diamond_chestplate', 1, '§b守りの鎧', { protection: 2 })]],
+  item: [['薬草', 1, () => herb(1)], ['上薬草', 3, () => herb(1, true)], ['魔法の聖水', 2, holyWater],
+    ['パン 6個', 1, () => item('minecraft:bread', 6)], ['松明 16本', 1, () => item('minecraft:torch', 16)],
+    ['金のにんじん 4個', 2, () => item('minecraft:golden_carrot', 4)], ['ロケット花火 8個', 2, () => item('minecraft:firework_rocket', 8)]],
+  rancher: DATA.mounts.map((m) => [`呼び笛：${m.name}`, m.price, () => whistle(m.id)]),
 };
-const BUYBACK = [['くさった肉 16こ', 'minecraft:rotten_flesh', 16], ['ほね 12こ', 'minecraft:bone', 12], ['いと 8こ', 'minecraft:string', 8], ['火薬 6こ', 'minecraft:gunpowder', 6]];
+const BUYBACK = [['腐った肉 16個', 'minecraft:rotten_flesh', 16], ['骨 12個', 'minecraft:bone', 12], ['糸 8個', 'minecraft:string', 8], ['火薬 6個', 'minecraft:gunpowder', 6]];
 const emeralds = (p) => U.count(p, 'minecraft:emerald');
 function pay(p, n) {
-  if (!U.take(p, 'minecraft:emerald', n)) { U.msg(p, '§cエメラルドが たりない……。'); U.psound(p, 'note.bass', 1, 0.6); return false; }
+  if (!U.take(p, 'minecraft:emerald', n)) { U.msg(p, '§cエメラルドが足りない……。'); U.psound(p, 'note.bass', 1, 0.6); return false; }
   return true;
 }
 
 async function shop(p, role) {
   const list = SHOPS[role];
   const extra = role === 'item' ? BUYBACK : [];
-  const f = new ActionFormData().title(NPCS[role][0]).body(`いらっしゃい！\n§aもっている エメラルド：${emeralds(p)} こ`);
+  const f = new ActionFormData().title(NPCS[role][0]).body(`いらっしゃい！\n§a持っているエメラルド：${emeralds(p)}個`);
   for (const [nm, price] of list) f.button(`§l${nm}§r\nエメラルド ${price}`);
-  for (const [nm] of extra) f.button(`§l${nm} を 売る§r\nエメラルド 1 に なる`);
-  const r = await f.show(p);
-  if (r.canceled || r.selection === undefined) return;
+  for (const [nm] of extra) f.button(`§l${nm}を売る§r\nエメラルド 1 になる`);
+  const r = await U.showForm(p, f);
+  if (!r || r.canceled || r.selection === undefined) return;
   if (r.selection < list.length) {
     const [nm, price, make] = list[r.selection];
-    if (pay(p, price)) { U.give(p, make()); U.msg(p, `§a${nm} を 買った！`); U.psound(p, 'random.orb', 1, 1.2); }
+    if (pay(p, price)) { U.give(p, make()); U.msg(p, `§a${nm}を買った！`); U.psound(p, 'random.orb', 1, 1.2); }
   } else {
     const [nm, id, n] = extra[r.selection - list.length];
-    if (U.take(p, id, n)) { U.giveId(p, 'minecraft:emerald', 1); U.msg(p, `§a${nm} を 売って エメラルドを 1こ もらった。`); U.psound(p, 'random.orb', 1, 1.2); }
-    else U.msg(p, '§cもちものが たりない……。');
+    if (U.take(p, id, n)) { U.giveId(p, 'minecraft:emerald', 1); U.msg(p, `§a${nm}を売ってエメラルドを 1個もらった。`); U.psound(p, 'random.orb', 1, 1.2); }
+    else U.msg(p, '§c持ち物が足りない……。');
   }
   return shop(p, role);
 }
 
 async function inn(p) {
-  sayR(p, 'inn', 'いらっしゃい！ 宿屋へ ようこそ。');
-  const r = await new ActionFormData().title('§b§l宿屋')
-    .body('マーサ「旅の おかた、ようこそ！ ひと晩 エメラルド 2つ だよ。体力も 魔力も すっかり 元気に なるよ。ここで 目ざめるように なるからね。」')
-    .button('§aとまる（エメラルド 2）').button('やめる').show(p);
-  if (r.canceled || r.selection !== 0 || !pay(p, 2)) return;
+  sayR(p, 'inn', 'いらっしゃい！宿屋へようこそ。');
+  const r = await U.showForm(p, new ActionFormData().title('§b§l宿屋')
+    .body('マーサ「旅のお方、ようこそ！一晩エメラルド 2つだよ。体力も魔力もすっかり元気になるよ。ここで目覚めるようになるからね。」')
+    .button('§a泊まる（エメラルド 2）').button('やめる'));
+  if (!r || r.canceled || r.selection !== 0 || !pay(p, 2)) return;
   U.healthOf(p)?.resetToMaxValue();
   U.effect(p, 'saturation', 1, 10);
   U.effect(p, 'regeneration', 30, 1);
   U.set(p, 'mp', mpMax(p));
   try { p.setSpawnPoint({ ...p.location, dimension: p.dimension }); } catch { }
   if (world.getTimeOfDay() >= 12500) world.setTimeOfDay(0);
-  U.title(p, '§eおはようございます', 'ぐっすり 眠って 体力も 魔力も 元どおり！', 60);
+  U.title(p, '§eおはようございます', 'ぐっすり眠って体力も魔力も元通り！', 60);
   U.psound(p, 'note.bell', 1, 0.8); U.later(6, () => U.psound(p, 'note.bell', 1, 1.2)); U.later(12, () => U.psound(p, 'note.chime', 1, 1.6));
-  U.msg(p, '§7（この 宿屋が 復活地点に なった）');
+  U.msg(p, '§7（この宿屋が復活地点になった）');
 }
 
-const MAPSHOP = [['treasure', 3, '赤い しるしを 掘ってみよう'], ['dungeon', 5, '地下ダンジョン。奥に 巣の主 オーガ'], ['ancient', 10, 'ねむれる 古代王の 都'],
-  ['icecastle', 8, '雪国の 城。こおりの女王 セリシア'], ['pyramid', 8, '砂漠の 王墓。ファラオ アンク'], ['tower', 12, '9階だての 塔。かぜの王 テンペスト'], ['town', 2, 'ほかの 町を さがす']];
+const MAPSHOP = [['treasure', 3, '赤い印を掘ってみよう'], ['dungeon', 5, '地下ダンジョン。奥に巣の主オーガ'], ['ancient', 10, '眠れる古代王の都'],
+  ['icecastle', 8, '雪国の城。氷の女王セリシア'], ['pyramid', 8, '砂漠の王墓。ファラオアンク'], ['tower', 12, '9階建ての塔。風の王テンペスト'], ['town', 2, '他の町を探す']];
 async function mapShop(p) {
-  sayR(p, 'map', 'やあ、冒険者さん。地図は いらないかい？');
-  const f = new ActionFormData().title('§b§l地図屋').body(`コンパ「どこへでも 案内するよ。地図を 手に持てば、目的地の 方角が わかるのさ。」\n§aもっている エメラルド：${emeralds(p)} こ`);
-  for (const [k, price, tip] of MAPSHOP) f.button(`§l${k === 'town' ? 'べつの 交易の町への地図' : DATA.maps[k]}§r（エメラルド ${price}）\n§8${tip}`);
-  const r = await f.show(p);
-  if (r.canceled || r.selection === undefined) return;
+  sayR(p, 'map', 'やあ、冒険者さん。地図はいらないかい？');
+  const f = new ActionFormData().title('§b§l地図屋').body(`コンパ「どこへでも案内するよ。地図を手に持てば、目的地の方角が分かるのさ。」\n§a持っているエメラルド：${emeralds(p)}個`);
+  for (const [k, price, tip] of MAPSHOP) f.button(`§l${k === 'town' ? '別の交易の町への地図' : DATA.maps[k]}§r（エメラルド ${price}）\n§8${tip}`);
+  const r = await U.showForm(p, f);
+  if (!r || r.canceled || r.selection === undefined) return;
   const [k, price] = MAPSHOP[r.selection];
   if (pay(p, price)) giveMap(p, k);
 }
 
 const BAD = ['poison', 'wither', 'slowness', 'weakness', 'hunger', 'mining_fatigue', 'blindness', 'darkness', 'nausea'];
 async function priest(p) {
-  sayR(p, 'priest', 'よくぞ 来られました。神の ご加護を。');
-  const r = await new ActionFormData().title('§b§l教会').body('ロウ「迷える 子よ、なにを のぞみますか？」')
-    .button('§aどく・のろいを はらう（無料）').button('§b役職を かえる').button('§eつよさを みる').show(p);
-  if (r.canceled) return;
+  sayR(p, 'priest', 'よくぞ来られました。神のご加護を。');
+  const r = await U.showForm(p, new ActionFormData().title('§b§l教会').body('ロウ「迷える子よ、何を望みますか？」')
+    .button('§a毒・呪いを払う（無料）').button('§b役職を変える').button('§e強さを見る'));
+  if (!r || r.canceled) return;
   if (r.selection === 0) {
     for (const e of BAD) { try { p.removeEffect(e); } catch { } }
     U.fxn(p.dimension, 'minecraft:endrod', U.add(p.location, U.v3(0, 1, 0)), 0.4, 0.8, 0.4, 30);
     U.psound(p, 'beacon.activate', 1, 1.5);
-    sayR(p, 'priest', 'わるいものは はらわれました。ゆきなさい。');
+    sayR(p, 'priest', '悪いものは払われました。行きなさい。');
   } else if (r.selection === 1) return jobMenu(p);
-  else if (r.selection === 2) return new ActionFormData().title('§6§lつよさ').body(statusText(p)).button('とじる').show(p);
+  else if (r.selection === 2) return U.showForm(p, new ActionFormData().title('§6§l強さ').body(statusText(p)).button('閉じる'));
 }
 
 export async function npcTalk(p, npc) {
@@ -449,26 +449,26 @@ export async function npcTalk(p, npc) {
 
 // ================================================================= 乗り物
 const MOUNT = {
-  horse: { id: 'minecraft:horse', ev: 'minecraft:spawn_tame_adult', gear: { saddle: 'saddle', body: 'golden_horse_armor' }, speed: 1, jump: 1, desc: '風のように はしる 名馬。ジャンプも 高い', trail: 'minecraft:white_smoke_particle', c: '§6' },
-  camel: { id: 'minecraft:camel', ev: 'minecraft:spawn_adult', gear: { saddle: 'saddle' }, desc: '2人で 乗れる。ダッシュで 大きく とびだす', trail: 'minecraft:falling_dust_sand_particle', c: '§e' },
-  bonehorse: { id: 'minecraft:skeleton_horse', gear: {}, speed: 2, desc: 'いちばん 速い。水の中も へっちゃら', trail: 'minecraft:soul_particle', c: '§f' },
-  nautilus: { id: 'minecraft:nautilus', ev: 'minecraft:spawn_tame_adult', gear: { saddle: 'saddle' }, desc: '海の 中を すいすい 泳ぐ', trail: 'minecraft:basic_bubble_particle', c: '§3' },
-  whale: { id: 'minecraft:happy_ghast', ev: 'minecraft:spawn_adult', gear: { body: 'light_blue_harness' }, desc: '空を とぶ 大きな くじら。4人まで 乗れる', trail: 'minecraft:endrod', c: '§b' },
+  horse: { id: 'minecraft:horse', ev: 'minecraft:spawn_tame_adult', gear: { saddle: 'saddle', body: 'golden_horse_armor' }, speed: 1, jump: 1, desc: '風のように走る名馬。ジャンプも高い', trail: 'minecraft:white_smoke_particle', c: '§6' },
+  camel: { id: 'minecraft:camel', ev: 'minecraft:spawn_adult', gear: { saddle: 'saddle' }, desc: '2人で乗れる。ダッシュで大きく飛び出す', trail: 'minecraft:falling_dust_sand_particle', c: '§e' },
+  bonehorse: { id: 'minecraft:skeleton_horse', gear: {}, speed: 2, desc: '一番速い。水の中もへっちゃら', trail: 'minecraft:soul_particle', c: '§f' },
+  nautilus: { id: 'minecraft:nautilus', ev: 'minecraft:spawn_tame_adult', gear: { saddle: 'saddle' }, desc: '海の中をすいすい泳ぐ', trail: 'minecraft:basic_bubble_particle', c: '§3' },
+  whale: { id: 'minecraft:happy_ghast', ev: 'minecraft:spawn_adult', gear: { body: 'light_blue_harness' }, desc: '空を飛ぶ大きなくじら。4人まで乗れる', trail: 'minecraft:endrod', c: '§b' },
 };
 const mname = (k) => DATA.mounts.find((m) => m.id === k).name;
 function whistle(k) {
   const s = new ItemStack(`tsumiki:ride_${k}`, 1);
-  s.setLore([`§7${MOUNT[k].desc}`, '§8手に持って 使うと よべる']);
+  s.setLore([`§7${MOUNT[k].desc}`, '§8手に持って使うと呼べる']);
   return s;
 }
 export function giveWhistle(p, k) {
   U.give(p, whistle(k));
-  U.msg(p, `§6》 よびぶえ：${MOUNT[k].c}§l${mname(k)}§r§f を 手に入れた！ 手に持って 使うと よべる。`);
+  U.msg(p, `§6》 呼び笛：${MOUNT[k].c}§l${mname(k)}§r§fを手に入れた！手に持って使うと呼べる。`);
 }
 const rideCd = new Map(), idle = new Map();
 export function useWhistle(p, k) {
-  if ((rideCd.get(p.id) ?? 0) > system.currentTick) return U.bar(p, '§7まだ よべない……');
-  if (p.getComponent('minecraft:riding')) return U.bar(p, '§7いまは 乗っている');
+  if ((rideCd.get(p.id) ?? 0) > system.currentTick) return U.bar(p, '§7まだ呼べない……');
+  if (p.getComponent('minecraft:riding')) return U.bar(p, '§7今は乗っている');
   rideCd.set(p.id, system.currentTick + 30);
   const old = U.get(p, 'mount', '');
   if (old) { const e = world.getEntity(old); if (U.valid(e)) { U.fxn(e.dimension, 'minecraft:white_smoke_particle', e.location, 0.6, 0.6, 0.6, 15); e.remove(); } }

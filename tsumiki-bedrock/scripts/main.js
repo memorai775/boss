@@ -2,6 +2,7 @@
 import { world, system, EntityInitializationCause } from '@minecraft/server';
 import { fantasyPlayerTick, fantasySpawnTick, decorateTick, saveMarks } from './fantasy.js';
 import * as U from './util.js';
+import { onPlayerDeath, onRespawn, touchSoul, soulTick, rememberSpot, setupKeep } from './soul.js';
 import { init, apply, tick10, hudLine, guideMenu, atkBonus, armorOf, giveSpells, mpMax } from './player.js';
 import { questTick, ensureElder, questMigrate } from './quests.js';
 import { cast } from './spells.js';
@@ -24,6 +25,7 @@ world.afterEvents.playerSpawn.subscribe(U.safe((e) => {
   const p = e.player;
   if (init(p)) giveSpells(p);
   if (e.initialSpawn) ensureElder(p);
+  else onRespawn(p);
   U.later(5, () => apply(p, true));
 }));
 
@@ -48,6 +50,7 @@ function holy(p) {
 
 world.afterEvents.playerInteractWithEntity.subscribe(U.safe((e) => {
   if (e.target.typeId === 'tsumiki:npc') system.run(() => npcTalk(e.player, e.target));
+  if (e.target.typeId === 'tsumiki:soul') system.run(U.safe(() => touchSoul(e.player, e.target)));
 }));
 world.afterEvents.playerPlaceBlock.subscribe(U.safe((e) => {
   if (e.block.typeId === 'minecraft:crafting_table') U.set(e.player, 'bench', true);
@@ -69,6 +72,7 @@ world.afterEvents.entitySpawn.subscribe(U.safe((e) => {
 }));
 world.afterEvents.entityDie.subscribe(U.safe((e) => {
   const dead = e.deadEntity, killer = e.damageSource.damagingEntity;
+  if (dead.typeId === 'minecraft:player') return onPlayerDeath(/** @type {any} */ (dead));
   if (dead.typeId.startsWith('tsumiki:') && isBoss(dead.typeId.slice(8))) return bossDeath(dead, killer);
   onKill(dead, killer);
 }));
@@ -100,6 +104,7 @@ system.runInterval(U.safe(() => {
       questTick(p);
       mapHud(p);
       fantasyPlayerTick(p);
+      rememberSpot(p);
       U.hud(p, hudLine(p));
       const s = p.isSleeping;
       if (s && !sleeping.get(p.id)) U.addv(p, 'sleeps', 1);
@@ -107,6 +112,7 @@ system.runInterval(U.safe(() => {
     } catch (err) { console.warn(`[つみき] ${err}`); }
   }
   mobTick();
+  soulTick();
   mountTick();
 }), 10);
 system.runInterval(U.safe(visits), 20);
@@ -117,6 +123,7 @@ system.runInterval(U.safe(fantasySpawnTick), 400);
 system.runInterval(U.safe(saveMarks), 200);
 
 world.afterEvents.worldLoad.subscribe(() => {
+  setupKeep();
   try { const o = world.scoreboard.getObjective('tk_lv'); if (o) world.scoreboard.removeObjective(o); } catch { }  // 前の 版の 横の 表示を けす
-  world.sendMessage('§d[幻想の森] §fアドオンを 読みこみました。「ぼうけんのしょ」で あそびかたが 見られます。');
+  U.msgAll('§d[幻想の森] §fアドオンを読み込みました。「冒険の書」で遊び方が見られます。');
 });

@@ -76,50 +76,50 @@ MOBS = {
     # --- ふつうの 魔物に まざる 敵
     'goblin': dict(base='piglin', name='ゴブリン', hp=22, scale=0.78, spd=1.1, tint=('#3fbf3f', .45), spawn='spawn_adult'),
     'ghost': dict(base='vex', name='さまよう亡霊', hp=16, tint=('#c8d0e0', .5)),
-    'knight': dict(base='wither_skeleton', name='ほねの騎士', hp=32, scale=0.85, tint=('#f0f0f0', .7), no_attack_effect=True),
+    'knight': dict(base='wither_skeleton', name='骨の騎士', hp=32, scale=0.85, tint=('#f0f0f0', .7), no_attack_effect=True),
     'mimic': dict(base='zombie', name='ミミック', hp=40, scale=1.2, spd=1.3, atk=7, tint=('#b07a2a', .55), spawn='minecraft:as_adult', fire=True),
-    'mage': dict(base='evocation_illager', name='やみの魔導士', hp=50, tint=('#6a2aa0', .45)),
-    'stoneguard': dict(base='zombie', name='いわの番兵', hp=44, scale=1.5, spd=0.8, atk=7, kb=0.8, tint=('#6f7f6a', .6), spawn='minecraft:as_adult', fire=True),
-    'warden_g': dict(base='husk', name='古代のまもり手', hp=36, scale=1.2, tint=('#4fd0e0', .4), spawn='minecraft:as_adult'),
+    'mage': dict(base='evocation_illager', name='闇の魔導士', hp=50, tint=('#6a2aa0', .45)),
+    'stoneguard': dict(base='zombie', name='岩の番兵', hp=44, scale=1.5, spd=0.8, atk=7, kb=0.8, tint=('#6f7f6a', .6), spawn='minecraft:as_adult', fire=True),
+    'warden_g': dict(base='husk', name='古代の守り手', hp=36, scale=1.2, tint=('#4fd0e0', .4), spawn='minecraft:as_adult'),
     'archer': dict(base='stray', name='古代の弓兵', hp=28, tint=('#4fd0e0', .4)),
-    'thunder': dict(base='creeper', name='いかずちボム', hp=30, tint=('#f0e040', .45), spawn_add=['minecraft:charged_creeper']),
+    'thunder': dict(base='creeper', name='雷ボム', hp=30, tint=('#f0e040', .45), spawn_add=['minecraft:charged_creeper']),
     'orc': dict(base='vindicator', name='オークの戦士', hp=36, scale=1.25, tint=('#2f6f2f', .5)),
-    'scorpion': dict(base='cave_spider', name='どくサソリ', hp=26, scale=2.4, tint=('#d0a020', .5), spawn_add=['minecraft:spider_hostile', 'minecraft:spider_poison_normal']),
-    'firespirit': dict(base='blaze', name='ほのおの せいれい', hp=30, tint=('#ff4020', .35)),
-    'windspirit': dict(base='breeze', name='かぜの せいれい', hp=30, tint=('#ffffff', .45)),
-    'darkwitch': dict(base='witch', name='くらやみの まじょ', hp=40, tint=('#3a1050', .5)),
+    'scorpion': dict(base='cave_spider', name='毒サソリ', hp=26, scale=2.4, tint=('#d0a020', .5), spawn_add=['minecraft:spider_hostile', 'minecraft:spider_poison_normal']),
+    'firespirit': dict(base='blaze', name='炎の精霊', hp=30, tint=('#ff4020', .35)),
+    'windspirit': dict(base='breeze', name='風の精霊', hp=30, tint=('#ffffff', .45)),
+    'darkwitch': dict(base='witch', name='暗闇の魔女', hp=40, tint=('#3a1050', .5)),
     'bigslime': dict(base='slime', name='ジャイアントスライム', hp=36, scale=1.5, tint=('#30c030', .3), spawn='spawn_large'),
-    'icesoldier': dict(base='stray', name='こおりの兵', hp=30, tint=('#a0e8ff', .5)),
-    'snowman': dict(base='zombie', name='ゆきだるま兵', hp=30, scale=1.2, tint=('#ffffff', .75), spawn='minecraft:as_adult', fire=True),
+    'icesoldier': dict(base='stray', name='氷の兵', hp=30, tint=('#a0e8ff', .5)),
+    'snowman': dict(base='zombie', name='雪だるま兵', hp=30, scale=1.2, tint=('#ffffff', .75), spawn='minecraft:as_adult', fire=True),
     'mummy': dict(base='husk', name='ミイラ', hp=32, tint=('#f0e8c8', .6), spawn='minecraft:as_adult'),
-    'skrider': dict(base='skeleton', name='ほねの騎兵', hp=30, tint=('#e8e8e8', .3)),
-    # --- 幻想の森の 魔物（バイオームごと。さいごの 1体は 強敵）
-    'pixie': dict(base='vex', name='いたずらようせい', hp=14, tint=('#ff80d0', .5)),
-    'shroom': dict(base='zombie', name='おどりキノコ', hp=24, scale=0.75, spd=1.15, tint=('#e04040', .45), spawn='minecraft:as_adult', fire=True),
-    'treant': dict(base='zombie', name='まよいの大樹', hp=70, scale=2.1, spd=0.75, atk=8, kb=0.9, tint=('#5a7a30', .6), spawn='minecraft:as_adult'),
-    'shadowbeast': dict(base='zoglin', name='かげのけもの', hp=34, tint=('#301040', .6), spawn='minecraft:as_adult'),
-    'wisp': dict(base='phantom', name='まよいびの おにび', hp=20, scale=0.7, tint=('#a040ff', .5)),
-    'darkknight': dict(base='wither_skeleton', name='やみの森の騎士', hp=64, scale=1.3, kb=0.6, tint=('#40206a', .5), fire=True),
-    'silverbug': dict(base='silverfish', name='ぎんいろの甲虫', hp=24, scale=2.6, atk=4, tint=('#e0f0ff', .55)),
-    'icefairy': dict(base='vex', name='こおりのようせい', hp=18, tint=('#a0f0ff', .55)),
-    'silverknight': dict(base='zombie', name='しろがねの騎士', hp=60, scale=1.3, kb=0.6, tint=('#d8e8f8', .6), spawn='minecraft:as_adult', fire=True),
-    'toxslime': dict(base='slime', name='どくぬまスライム', hp=24, tint=('#a0ff30', .45), spawn='spawn_medium'),
-    'bogman': dict(base='drowned', name='ぬまの もうじゃ', hp=32, tint=('#4a6a20', .5), spawn='minecraft:as_ranged_adult'),
-    'bogwitch': dict(base='witch', name='どくぬまの 魔女', hp=60, scale=1.25, tint=('#60c020', .45), fire=True),
+    'skrider': dict(base='skeleton', name='骨の騎兵', hp=30, tint=('#e8e8e8', .3)),
+    # --- 幻想の森の 魔物（バイオームごと。最後の 1体は 強敵）
+    'pixie': dict(base='vex', name='いたずら妖精', hp=14, tint=('#ff80d0', .5)),
+    'shroom': dict(base='zombie', name='踊りキノコ', hp=24, scale=0.75, spd=1.15, tint=('#e04040', .45), spawn='minecraft:as_adult', fire=True),
+    'treant': dict(base='zombie', name='迷いの大樹', hp=70, scale=2.1, spd=0.75, atk=8, kb=0.9, tint=('#5a7a30', .6), spawn='minecraft:as_adult'),
+    'shadowbeast': dict(base='zoglin', name='影の獣', hp=34, tint=('#301040', .6), spawn='minecraft:as_adult'),
+    'wisp': dict(base='phantom', name='迷い火の鬼火', hp=20, scale=0.7, tint=('#a040ff', .5)),
+    'darkknight': dict(base='wither_skeleton', name='闇の森の騎士', hp=64, scale=1.3, kb=0.6, tint=('#40206a', .5), fire=True),
+    'silverbug': dict(base='silverfish', name='銀色の甲虫', hp=24, scale=2.6, atk=4, tint=('#e0f0ff', .55)),
+    'icefairy': dict(base='vex', name='氷の妖精', hp=18, tint=('#a0f0ff', .55)),
+    'silverknight': dict(base='zombie', name='白銀の騎士', hp=60, scale=1.3, kb=0.6, tint=('#d8e8f8', .6), spawn='minecraft:as_adult', fire=True),
+    'toxslime': dict(base='slime', name='毒沼スライム', hp=24, tint=('#a0ff30', .45), spawn='spawn_medium'),
+    'bogman': dict(base='drowned', name='沼の亡者', hp=32, tint=('#4a6a20', .5), spawn='minecraft:as_ranged_adult'),
+    'bogwitch': dict(base='witch', name='毒沼の魔女', hp=60, scale=1.25, tint=('#60c020', .45), fire=True),
     # --- 光る 強敵（エリート）・空の 敵
-    'e_fire': dict(base='zombie', name='ほのおの騎士', hp=44, scale=1.35, tint=('#ff8020', .45), spawn='minecraft:as_adult', fire=True),
-    'e_ice': dict(base='skeleton', name='こおりの射手', hp=36, scale=1.25, tint=('#60d8ff', .45), fire=True),
-    'e_poison': dict(base='spider', name='どくぐもの女王', hp=60, scale=2.2, tint=('#40e040', .45), spawn_add=['minecraft:spider_hostile'], fire=True),
-    'wyvern': dict(base='phantom', name='ひりゅう', hp=60, scale=3.5, atk=7, tint=('#ff3010', .5), fire=True),
-    'goldslime': dict(base='slime', name='きんいろぷるキューブ', hp=4, spd=1.6, tint=('#ffd700', .7), spawn='spawn_small'),
+    'e_fire': dict(base='zombie', name='炎の騎士', hp=44, scale=1.35, tint=('#ff8020', .45), spawn='minecraft:as_adult', fire=True),
+    'e_ice': dict(base='skeleton', name='氷の射手', hp=36, scale=1.25, tint=('#60d8ff', .45), fire=True),
+    'e_poison': dict(base='spider', name='毒蜘蛛の女王', hp=60, scale=2.2, tint=('#40e040', .45), spawn_add=['minecraft:spider_hostile'], fire=True),
+    'wyvern': dict(base='phantom', name='飛竜', hp=60, scale=3.5, atk=7, tint=('#ff3010', .5), fire=True),
+    'goldslime': dict(base='slime', name='金色ぷるキューブ', hp=4, spd=1.6, tint=('#ffd700', .7), spawn='spawn_small'),
     # --- ボス
     'golem': dict(base='zombie', name='しじまのゴーレム', hp=220, scale=2.5, atk=8, spd=1.04, kb=1, tint=('#5a4a7a', .55), boss=True, spawn='minecraft:as_adult', fire=True),
-    'varga': dict(base='phantom', name='空の覇者 ヴァルガ', hp=360, scale=8, atk=12, tint=('#a00000', .55), boss=True, fire=True),
-    'ogre': dict(base='piglin_brute', name='まものの巣の主 オーガ', hp=220, scale=2.0, atk=9, kb=1, tint=('#a03020', .4), boss=True),
-    'zerg': dict(base='wither_skeleton', name='古代王 ゼルグ', hp=320, scale=2.4, atk=10, spd=1.12, kb=1, tint=('#1f8fa0', .45), boss=True, fire=True),
-    'icequeen': dict(base='stray', name='こおりの女王 セリシア', hp=280, scale=2.4, kb=1, tint=('#bff4ff', .6), boss=True, fire=True),
-    'pharaoh': dict(base='husk', name='ファラオ アンク', hp=300, scale=2.3, atk=9, kb=1, tint=('#ffd040', .45), boss=True, spawn='minecraft:as_adult', fire=True),
-    'tempest': dict(base='breeze', name='かぜの王 テンペスト', hp=260, scale=3.0, kb=1, tint=('#e0ffff', .5), boss=True, fire=True),
+    'varga': dict(base='phantom', name='空の覇者ヴァルガ', hp=360, scale=8, atk=12, tint=('#a00000', .55), boss=True, fire=True),
+    'ogre': dict(base='piglin_brute', name='魔物の巣の主オーガ', hp=220, scale=2.0, atk=9, kb=1, tint=('#a03020', .4), boss=True),
+    'zerg': dict(base='wither_skeleton', name='古代王ゼルグ', hp=320, scale=2.4, atk=10, spd=1.12, kb=1, tint=('#1f8fa0', .45), boss=True, fire=True),
+    'icequeen': dict(base='stray', name='氷の女王セリシア', hp=280, scale=2.4, kb=1, tint=('#bff4ff', .6), boss=True, fire=True),
+    'pharaoh': dict(base='husk', name='ファラオアンク', hp=300, scale=2.3, atk=9, kb=1, tint=('#ffd040', .45), boss=True, spawn='minecraft:as_adult', fire=True),
+    'tempest': dict(base='breeze', name='風の王テンペスト', hp=260, scale=3.0, kb=1, tint=('#e0ffff', .5), boss=True, fire=True),
 }
 
 
@@ -239,7 +239,33 @@ put('tsumiki_BP/entities/npc.json', {
                        **{f'tsumiki:skin_{i}': {'remove': {'component_groups': [g for g in npc_groups if g != f'tsumiki:skin_{i}']},
                                                 'add': {'component_groups': [f'tsumiki:skin_{i}']}} for i in range(len(NPC_SKINS))})}})
 LANG[f'entity.{NS}:npc.name'] = '町の人'
-LANG['action.tsumiki.talk'] = 'はなす'
+LANG['action.tsumiki.talk'] = '話す'
+
+# --- 魂（死んだ 場所に うかぶ。タップすると 持ち物が もどる）
+put('tsumiki_BP/entities/soul.json', {
+    'format_version': '1.21.90',
+    'minecraft:entity': {
+        'description': {'identifier': f'{NS}:soul', 'is_spawnable': False, 'is_summonable': True},
+        'components': {
+            'minecraft:type_family': {'family': ['tsumiki_soul', 'inanimate']},
+            'minecraft:health': {'value': 20, 'max': 20},
+            'minecraft:damage_sensor': {'triggers': [{'cause': 'all', 'deals_damage': 'no'}]},
+            'minecraft:collision_box': {'width': 0.8, 'height': 1.0},
+            'minecraft:physics': {'has_gravity': False, 'has_collision': False},
+            'minecraft:pushable': {'is_pushable': False, 'is_pushable_by_piston': False},
+            'minecraft:knockback_resistance': {'value': 1},
+            'minecraft:nameable': {'always_show': True, 'allow_name_tag_renaming': False},
+            'minecraft:persistent': {},
+            'minecraft:fire_immune': {},
+            'minecraft:breathable': {'total_supply': 15, 'suffocate_time': 0, 'breathes_water': True},
+            'minecraft:scale': {'value': 1.3},
+            'minecraft:inventory': {'container_type': 'inventory', 'inventory_size': 54, 'private': True},
+            'minecraft:interact': {'interactions': [{'interact_text': 'action.tsumiki.soul', 'swing': True,
+                                                     'on_interact': {'event': 'tsumiki:touched', 'target': 'self'}}]},
+        },
+        'events': {'tsumiki:touched': {}}}})
+LANG[f'entity.{NS}:soul.name'] = '魂'
+LANG['action.tsumiki.soul'] = '回収する'
 
 # ---------------------------------------------------------------- 見た目（クライアント側）
 RC_DEFS = {}
@@ -281,6 +307,7 @@ def client_copy(k, base_id, tint=None, skins=None):
 
 for k, M in MOBS.items():
     client_copy(k, f'minecraft:{M["base"]}', M.get('tint'))
+client_copy('soul', 'minecraft:allay', ('#9ff0ff', .55))
 client_copy('npc', 'minecraft:villager', None, NPC_SKINS)
 put('tsumiki_RP/render_controllers/tsumiki.render_controllers.json', {'format_version': '1.8.0', 'render_controllers': RCS})
 
@@ -300,40 +327,40 @@ def icon(key, path):
     return key
 
 
-JOBS = ['せんし', 'まほうつかい', 'そうりょ', 'かりゅうど', 'まものつかい', 'とうぞく', 'りゅうきし']
+JOBS = ['戦士', '魔法使い', '僧侶', '狩人', '魔物使い', '盗賊', '竜騎士']
 SPELLS = [  # id, 役職(1〜7), 習得Lv, 名前, MP, 待ち(tick), 絵
-    ('fire', 2, 1, 'ほのおの矢', 5, 10, 'textures/items/blaze_rod'),
-    ('thunder', 2, 5, 'いかずちの槍', 12, 24, 'textures/blocks/lightning_rod'),
-    ('meteor', 2, 12, 'りゅうせいぐん', 28, 60, 'textures/items/fireball'),
-    ('heal', 3, 1, 'いやしの光', 6, 20, 'textures/items/glow_berries'),
-    ('guard', 3, 5, 'まもりの祈り', 12, 60, 'textures/items/totem'),
-    ('holy', 3, 12, 'ひかりの柱', 24, 40, 'textures/blocks/end_rod'),
-    ('spin', 1, 1, 'かいてん斬り', 6, 16, 'textures/items/breeze_rod'),
-    ('warcry', 1, 5, 'おたけび', 10, 60, 'textures/items/goat_horn'),
-    ('quake', 1, 12, 'だいちわり', 20, 40, 'textures/blocks/heavy_core'),
-    ('pierce', 4, 1, 'つらぬきの矢', 5, 8, 'textures/items/arrow'),
-    ('wind', 4, 5, 'かぜのステップ', 8, 40, 'textures/items/feather'),
-    ('rain', 4, 12, 'やのあめ', 22, 50, 'textures/items/arrow'),
-    ('wolves', 5, 1, 'おおかみよび', 8, 60, 'textures/items/bone'),
-    ('golem', 5, 5, 'ゴーレムよび', 16, 200, 'textures/blocks/iron_block'),
-    ('stampede', 5, 12, 'けものの大行進', 26, 160, 'textures/items/leather'),
-    ('shadow', 6, 1, 'かげぬい', 5, 20, 'textures/items/ender_pearl'),
-    ('vanish', 6, 5, 'すがたけし', 12, 200, 'textures/items/phantom_membrane'),
-    ('steal', 6, 12, 'ぬすむ', 14, 60, 'textures/items/gold_nugget'),
-    ('dbreath', 7, 1, 'りゅうのいぶき', 6, 16, 'textures/items/magma_cream'),
+    ('fire', 2, 1, '炎の矢', 5, 10, 'textures/items/blaze_rod'),
+    ('thunder', 2, 5, '雷の槍', 12, 24, 'textures/blocks/lightning_rod'),
+    ('meteor', 2, 12, '流星群', 28, 60, 'textures/items/fireball'),
+    ('heal', 3, 1, '癒しの光', 6, 20, 'textures/items/glow_berries'),
+    ('guard', 3, 5, '守りの祈り', 12, 60, 'textures/items/totem'),
+    ('holy', 3, 12, '光の柱', 24, 40, 'textures/blocks/end_rod'),
+    ('spin', 1, 1, '回転斬り', 6, 16, 'textures/items/breeze_rod'),
+    ('warcry', 1, 5, '雄叫び', 10, 60, 'textures/items/goat_horn'),
+    ('quake', 1, 12, '大地割り', 20, 40, 'textures/blocks/heavy_core'),
+    ('pierce', 4, 1, '貫きの矢', 5, 8, 'textures/items/arrow'),
+    ('wind', 4, 5, '風のステップ', 8, 40, 'textures/items/feather'),
+    ('rain', 4, 12, '矢の雨', 22, 50, 'textures/items/arrow'),
+    ('wolves', 5, 1, '狼呼び', 8, 60, 'textures/items/bone'),
+    ('golem', 5, 5, 'ゴーレム呼び', 16, 200, 'textures/blocks/iron_block'),
+    ('stampede', 5, 12, '獣の大行進', 26, 160, 'textures/items/leather'),
+    ('shadow', 6, 1, '影縫い', 5, 20, 'textures/items/ender_pearl'),
+    ('vanish', 6, 5, '姿消し', 12, 200, 'textures/items/phantom_membrane'),
+    ('steal', 6, 12, '盗む', 14, 60, 'textures/items/gold_nugget'),
+    ('dbreath', 7, 1, '竜の息吹', 6, 16, 'textures/items/magma_cream'),
     ('dive', 7, 5, 'ドラゴンダイブ', 12, 40, 'textures/items/elytra'),
-    ('tornado', 7, 12, 'ほのおのたつまき', 26, 120, 'textures/items/blaze_powder'),
+    ('tornado', 7, 12, '炎の竜巻', 26, 120, 'textures/items/blaze_powder'),
 ]
 MOUNTS = [  # id, 名前, 絵, 値段
-    ('horse', 'はやてのうま', 'textures/items/saddle', 5),
+    ('horse', '疾風の馬', 'textures/items/saddle', 5),
     ('camel', 'キャラバンらくだ', 'textures/blocks/sandstone_normal', 6),
-    ('bonehorse', 'ほねのうま', 'textures/blocks/bone_block_side', 8),
-    ('nautilus', 'うみのノーチラス', 'textures/items/nautilus', 8),
-    ('whale', 'そらくじら', 'textures/items/ghast_tear', 20),
+    ('bonehorse', '骨の馬', 'textures/blocks/bone_block_side', 8),
+    ('nautilus', '海のノーチラス', 'textures/items/nautilus', 8),
+    ('whale', '空くじら', 'textures/items/ghast_tear', 20),
 ]
 MAPS = [  # id, 名前
-    ('town', '交易の町への地図'), ('dungeon', 'まものの巣への地図'), ('ancient', '古代都市への地図'), ('treasure', '宝の地図'),
-    ('icecastle', 'こおりの城への地図'), ('pyramid', '大ピラミッドへの地図'), ('tower', 'てんくうの塔への地図')]
+    ('town', '交易の町への地図'), ('dungeon', '魔物の巣への地図'), ('ancient', '古代都市への地図'), ('treasure', '宝の地図'),
+    ('icecastle', '氷の城への地図'), ('pyramid', '大ピラミッドへの地図'), ('tower', '天空の塔への地図')]
 
 
 def item(iid, name, tex_key, glint=True, extra=None, category='equipment'):
@@ -349,14 +376,14 @@ for sid, job, lv, name, mp, cd, tex in SPELLS:
     ITEM_TEX[f'tsumiki_sp_{sid}'] = {'textures': f'textures/items/tsumiki/sp_{sid}'}
     item(f'sp_{sid}', name, f'tsumiki_sp_{sid}')
 for mid, name, tex, price in MOUNTS:
-    item(f'ride_{mid}', f'よびぶえ：{name}', icon(f'tsumiki_ride_{mid}', tex))
+    item(f'ride_{mid}', f'呼び笛：{name}', icon(f'tsumiki_ride_{mid}', tex))
 for mk, name in MAPS:
     item(f'map_{mk}', name, icon(f'tsumiki_map_{mk}', 'textures/items/map_filled' if mk != 'treasure' else 'textures/items/map_empty'))
-item('holy_water', 'まほうのせいすい', icon('tsumiki_holy_water', 'textures/items/potion_bottle_drinkable'), extra={
+item('holy_water', '魔法の聖水', icon('tsumiki_holy_water', 'textures/items/potion_bottle_drinkable'), extra={
     'minecraft:max_stack_size': 16,
     'minecraft:food': {'can_always_eat': True, 'nutrition': 0, 'saturation_modifier': 0, 'using_converts_to': 'minecraft:glass_bottle'},
     'minecraft:use_animation': 'drink', 'minecraft:use_modifiers': {'use_duration': 1.6, 'movement_modifier': 0.35}}, category='items')
-item('guide', 'ぼうけんのしょ', icon('tsumiki_guide', 'textures/items/book_writable'), glint=False, category='items')
+item('guide', '冒険の書', icon('tsumiki_guide', 'textures/items/book_writable'), glint=False, category='items')
 put('tsumiki_RP/textures/item_texture.json', {'resource_pack_name': 'tsumiki', 'texture_name': 'atlas.items', 'texture_data': ITEM_TEX})
 
 # ================================================================= しかけブロック（目に見えない。近づくと NPC・魔物の むれ・ボスが あらわれる）
@@ -376,7 +403,7 @@ for kind in SPOT_KINDS:
             'minecraft:loot': 'loot_tables/empty.json',
             'minecraft:tick': {'interval_range': [20, 20], 'looping': True},
             f'{NS}:spot': {'kind': kind}}}})
-    LANG[f'tile.{NS}:sp_{kind}.name'] = 'しかけ'
+    LANG[f'tile.{NS}:sp_{kind}.name'] = '仕掛け'
 put('tsumiki_BP/loot_tables/empty.json', {'pools': []})
 put('tsumiki_RP/textures/terrain_texture.json', {'resource_pack_name': 'tsumiki', 'texture_name': 'atlas.terrain', 'padding': 8, 'num_mip_levels': 4,
                                                  'texture_data': {'tsumiki_blank': {'textures': 'textures/blocks/tsumiki_blank'}}})
@@ -599,7 +626,7 @@ THIN = ('fence', 'pane', 'iron_bars', 'wall', 'lantern', 'door', 'ladder', 'torc
 
 
 def conv_block(jid, props, nb, get):
-    """ジャバ版の ブロック → (統合版の 名前, 状態, ブロックエンティティ)"""
+    """ジャバ版のブロック → (統合版の名前, 状態, ブロックエンティティ)"""
     n = jid.split(':', 1)[1]
     st, be = {}, None
     bn = RENAME.get(n, n)
@@ -679,13 +706,13 @@ def conv_block(jid, props, nb, get):
                        (cn['east'] and cn['west'] and not cn['north'] and not cn['south'])
             st['wall_post_bit'] = not straight
     name = 'minecraft:' + bn
-    assert name in BSTATES, ('ない ブロック', jid, name)
+    assert name in BSTATES, ('ないブロック', jid, name)
     full = {}
     for s in BSTATES[name]:
         v = st.pop(s) if s in st else BPROPS[s][0]
         assert v in BPROPS[s], (name, s, v)
         full[s] = v
-    assert not st, ('つかわれない 状態', name, st)
+    assert not st, ('使われない状態', name, st)
     return name, full, be
 
 
@@ -725,7 +752,7 @@ SITE_INFO = {}   # 構造物名 -> 大きさ
 
 
 def java_blocks(name):
-    """ジャバ版の 構造物を 読んで {位置: (パレット, nbt)} と 大きさを かえす（しかけは しかけブロックに）"""
+    """ジャバ版の構造物を読んで {位置: (パレット, nbt)}と大きさを返す（仕掛けは仕掛けブロックに）"""
     src = nbtread.read(os.path.join(JAVA_PACK, 'data', NS, 'structure', f'{name}.nbt'))
     pal = src['palette']
     at = {}
@@ -741,7 +768,7 @@ def java_blocks(name):
 
 
 def build_mcstructure(name, size, at, origin=(0, 0, 0)):
-    """{位置: (ジャバ版パレット, nbt)} の うち origin から size の はんいを .mcstructure に する"""
+    """{位置: (ジャバ版パレット, nbt)}のうち origin から size の範囲を .mcstructure にする"""
     sx, sy, sz = size
     ox, oy, oz = origin
 
@@ -961,7 +988,7 @@ def it(name, cnt=None, weight=1, nm=None, ench=False, data=None):
 
 
 def herb(cnt=1, weight=1):
-    return it('potion', cnt, weight, 'やくそう', data=POTION_HEAL)
+    return it('potion', cnt, weight, '薬草', data=POTION_HEAL)
 
 
 def pool(rolls, *entries):
@@ -992,7 +1019,7 @@ LOOT = {
                       it('gold_nugget', (8, 24), 6, '海賊の金貨'), it('book', 1, 4, ench=True), herb((1, 2), 5), it('spyglass', 1, 2)),
                  pool(1, empty(1), mapi('treasure', 1))],
     'ice': [pool((4, 6), it('diamond', (1, 3), 5), it('emerald', (3, 8), 8), it('blue_ice', (4, 12), 6), it('book', 1, 5, ench=True),
-                 it('golden_apple', 1, 2), herb((1, 2), 5), it('snowball', 16, 3, 'こおりの つぶて'))],
+                 it('golden_apple', 1, 2), herb((1, 2), 5), it('snowball', 16, 3, '氷のつぶて'))],
     'desert': [pool((5, 8), it('gold_ingot', (3, 8), 10), it('gold_nugget', (8, 24), 8, 'ファラオの金貨'), it('diamond', (1, 3), 4),
                     it('emerald', (4, 10), 8), it('book', 1, 5, ench=True), it('enchanted_golden_apple', 1, 1), it('lapis_lazuli', (6, 16), 4))],
     'tower': [pool((3, 6), it('emerald', (3, 8), 8), it('diamond', (1, 2), 4), it('wind_charge', (4, 12), 6), it('feather', (4, 10), 4),
@@ -1045,7 +1072,7 @@ for fk, F in FANTASY.items():
 
 def block_full(name, st=None):
     name = name if ':' in name else 'minecraft:' + name
-    assert name in BSTATES, ('ない ブロック', name)
+    assert name in BSTATES, ('ないブロック', name)
     st = dict(st or {})
     full = {}
     for k in BSTATES[name]:
@@ -1057,7 +1084,7 @@ def block_full(name, st=None):
 
 
 def make_small(name, size, blocks):
-    """blocks: {(x,y,z): 'ブロック名' か ('ブロック名', {状態})}。書いていない 所は そのまま（空気で 上書きしない）"""
+    """blocks: {(x,y,z): 'ブロック名' か ('ブロック名', {状態})}。書いていない所はそのまま（空気で上書きしない）"""
     sx, sy, sz = size
     bpal, bidx = [], {}
     indices = [-1] * (sx * sy * sz)
@@ -1174,11 +1201,52 @@ DATA = {
     'capital': dict(tiles=CAPITAL_TILES, spawn=CAP_SPAWN, elder=CAP_ELDER),
     'fantasy': {k: dict(name=F['name'], biomes=['minecraft:' + b for b in F['biomes']]) for k, F in FANTASY.items()},
 }
-put('tsumiki_BP/scripts/data.js', '// gen_bedrock.py が 作る 表。手で かえないでください。\nexport const DATA = ' +
+put('tsumiki_BP/scripts/data.js', '// gen_bedrock.py が作る表。手で変えないでください。\nexport const DATA = ' +
     json.dumps(DATA, ensure_ascii=False, indent=1) + ';\n')
 for f in os.listdir(os.path.join(ROOT, 'scripts')):
     if f.endswith('.js'):
         put(f'tsumiki_BP/scripts/{f}', open(os.path.join(ROOT, 'scripts', f), encoding='utf-8').read())
+
+# ================================================================= 画面の 文字の 位置（お知らせを 左がわに 小さく）
+# スクリプトの お知らせは「タイトル」の 文字を つかって 出している。その 表示を 画面の まんなかの 大きな 文字から、
+# 左の まんなかより 少し 下に 小さな 文字で 出すように かえる（サブタイトルは 使わないので 消す）
+put('tsumiki_RP/ui/hud_screen.json', {
+    'namespace': 'hud',
+    'hud_title_text': {
+        'type': 'stack_panel',
+        'orientation': 'vertical',
+        'anchor_from': 'left_middle',
+        'anchor_to': 'top_left',
+        'offset': [6, 20],
+        'size': ['45%', '100%c'],
+        'layer': 1,
+        'alpha': '@hud.anim_title_text_alpha_in',
+        'propagate_alpha': True,
+        'controls': [{
+            'title_frame': {
+                'type': 'panel',
+                'size': ['100%', '100%cm'],
+                'controls': [
+                    {'title_background': {
+                        'type': 'image',
+                        'anchor_from': 'top_left', 'anchor_to': 'top_left',
+                        'size': ['100%sm + 8px', '100%sm + 4px'],
+                        'texture': 'textures/ui/hud_tip_text_background',
+                        'alpha': '@hud.anim_title_background_alpha_in'}},
+                    {'title': {
+                        'type': 'label',
+                        'anchor_from': 'top_left', 'anchor_to': 'top_left',
+                        'offset': [4, 2],
+                        'color': '$title_command_text_color',
+                        'text': '#text',
+                        'layer': 31,
+                        'localize': False,
+                        'font_size': 'normal',
+                        'font_scale_factor': 0.8,
+                        'shadow': True,
+                        'text_alignment': 'left',
+                        'bindings': [{'binding_name': '#hud_title_text_string', 'binding_name_override': '#text', 'binding_type': 'global'}]}},
+                ]}}]}})
 
 # ================================================================= ことば
 LANG['pack.name'] = '幻想の森'
@@ -1202,4 +1270,4 @@ addon = os.path.join(ROOT, 'genso-no-mori.mcaddon')
 with zipfile.ZipFile(addon, 'w', zipfile.ZIP_DEFLATED) as z:
     for path in sorted(files):
         z.writestr(zipfile.ZipInfo(path, (2026, 1, 1, 0, 0, 0)), files[path], zipfile.ZIP_DEFLATED)
-print(f'{len(files)} ファイル -> {OUT}\n{addon}')
+print(f'{len(files)}ファイル -> {OUT}\n{addon}')

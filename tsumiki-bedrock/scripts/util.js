@@ -1,5 +1,6 @@
 // 共通の 道具（パーティクル・音・ダメージ・アイテムの 出し入れ など）
 import { world, system, MolangVariableMap, EntityDamageCause, GameMode, ItemStack, EnchantmentType } from '@minecraft/server';
+import { ActionFormData } from '@minecraft/server-ui';
 
 export const OW = () => world.getDimension('overworld');
 export const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -28,24 +29,71 @@ export function wget(k, d = undefined) { const v = world.getDynamicProperty(k); 
 export function wset(k, v) { world.setDynamicProperty(k, v); }
 
 // ---------------------------------------------------------------- 文字・音・光
-export function msg(p, t) { try { p.sendMessage(t); } catch { } }
-export function msgNear(dim, loc, r, t) { for (const p of dim.getPlayers({ location: loc, maxDistance: r })) msg(p, t); }
+// お知らせは チャットにも 画面の まんなかにも 出さず、左がわに 小さく 出す（最大 4行・4秒ほど）。
+// 画面の 位置と 大きさは リソースパックの ui/hud_screen.json で かえている
 const notes = new Map();
-/** 画面下の お知らせ（2秒ほど 出る）。魔力ゲージと いっしょに hud() が 出す */
-export function bar(p, t, ticks = 40) { notes.set(p.id, { t, until: system.currentTick + ticks }); }
-/** 画面下（ホットバーの すぐ上）に お知らせと ゲージを まとめて 出す */
-export function hud(p, gauge) {
-  const n = notes.get(p.id);
-  const lines = [];
-  if (n && n.until > system.currentTick) lines.push(n.t); else notes.delete(p.id);
-  if (gauge) lines.push(gauge);
-  if (!lines.length) return;
-  try { p.onScreenDisplay.setActionBar(lines.join('\n')); } catch { }
+const shown = new Map();
+function plain(t) { return String(t).replace(/§l/g, ''); }
+/** 小さな お知らせ */
+export function note(p, t, ticks = 80) {
+  if (!t) return;
+  const list = (notes.get(p.id) ?? []).filter((n) => n.until > system.currentTick && n.t !== plain(t));
+  list.push({ t: plain(t), until: system.currentTick + ticks });
+  while (list.length > 4) list.shift();
+  notes.set(p.id, list);
+  showNotes(p);
 }
-export function title(p, t, sub = '', stay = 60) {
-  try { p.onScreenDisplay.setTitle(t, { subtitle: sub, fadeInDuration: 10, stayDuration: stay, fadeOutDuration: 20 }); } catch { }
+function showNotes(p) {
+  const list = notes.get(p.id) ?? [];
+  const text = list.map((n) => n.t).join('\n');
+  if (shown.get(p.id) === text) return;
+  shown.set(p.id, text);
+  if (!text) return;
+  const left = Math.max(...list.map((n) => n.until)) - system.currentTick;
+  try { p.onScreenDisplay.setTitle(text, { fadeInDuration: 0, stayDuration: Math.max(10, left), fadeOutDuration: 10 }); } catch { }
 }
+export const msg = note;
+export const bar = note;
+export function msgNear(dim, loc, r, t) { for (const p of dim.getPlayers({ location: loc, maxDistance: r })) note(p, t); }
+export function msgAll(t) { for (const p of world.getPlayers()) note(p, t); }
+export function title(p, t, sub = '', _stay = 0) { note(p, sub ? `${t} §r§7${sub}` : t, 100); }
 export function titleNear(dim, loc, r, t, sub) { for (const p of dim.getPlayers({ location: loc, maxDistance: r })) title(p, t, sub); }
+/** ホットバーの 上に レベルと 魔力ゲージ。ついでに 古い お知らせを けす */
+export function hud(p, gauge) {
+  const list = (notes.get(p.id) ?? []).filter((n) => n.until > system.currentTick);
+  notes.set(p.id, list);
+  showNotes(p);
+  if (gauge) try { p.onScreenDisplay.setActionBar(gauge); } catch { }
+}
+
+// 会話（村長などの せりふ）は 小さな 画面で まとめて 見せる。つづけて 開くと ぶつかるので 順番に
+const talk = new Map();
+const chain = new Map();
+/** 画面を 順番に 出す */
+export function queueForm(p, open) {
+  const prev = chain.get(p.id) ?? Promise.resolve();
+  const next = prev.then(() => open()).catch(() => undefined);
+  chain.set(p.id, next);
+  return next;
+}
+/** @returns {Promise<any>} */
+export function showForm(p, f) { return queueForm(p, () => f.show(p)); }
+/** せりふを ためる。flushTalk で 1つの 画面に して 出す（よばなければ つぎの 処理で 自動で 出る） */
+export function say(p, who, lines) {
+  let t = talk.get(p.id);
+  if (!t) {
+    t = { who, lines: [] };
+    talk.set(p.id, t);
+    system.run(() => flushTalk(p));
+  }
+  t.lines.push(...lines);
+}
+export function flushTalk(p) {
+  const t = talk.get(p.id);
+  if (!t) return Promise.resolve();
+  talk.delete(p.id);
+  return queueForm(p, () => new ActionFormData().title(t.who).body(t.lines.join('\n\n')).button('閉じる').show(p));
+}
 export function sound(dim, id, loc, volume = 1, pitch = 1) {
   try { dim.playSound(id, loc, { volume, pitch }); } catch { }
 }

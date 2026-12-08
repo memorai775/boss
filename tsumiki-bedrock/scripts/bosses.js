@@ -49,10 +49,10 @@ function bolts(b) {
 export const BOSSES = {
   golem: {
     name: '§5§lしじまのゴーレム', armor: 4, gear: { head: 'mossy_stone_bricks' },
-    appear: '§5§l地ひびきとともに しじまのゴーレムが 目をさました！（東の方角）',
+    appear: '§5§l地響きとともにしじまのゴーレムが目を覚ました！（東の方角）',
     tick(b, s) {
       const d = b.dimension;
-      if (s.t === 10) { U.effect(b, 'slowness', 2, 4); say(b, 32, '§cゴーレムが こぶしを ふりあげた！ ジャンプで かわせ！'); U.sound(d, 'mob.irongolem.hit', b.location, 1, 0.5); }
+      if (s.t === 10) { U.effect(b, 'slowness', 2, 4); say(b, 32, '§cゴーレムが拳を振り上げた！ジャンプでかわせ！'); U.sound(d, 'mob.irongolem.hit', b.location, 1, 0.5); }
       if (s.t >= 10 && s.t <= 12) for (let i = 0; i < 20; i++) U.dust(d, U.add(b.location, U.v3(Math.random() * 5.2 - 2.6, 0.2, Math.random() * 5.2 - 2.6)), 1, 0.1, 0.1);
       if (s.t >= 13) {
         s.t = 0;
@@ -61,13 +61,13 @@ export const BOSSES = {
         U.sound(d, 'random.explode', b.location, 1, 0.6);
         for (const p of players(b, 5.5)) if (p.isOnGround) U.hurt(p, 10, b, ATK);
       }
-      angryAt(b, 80, () => { U.effect(b, 'strength', 99999, 0); say(b, 48, '§c§lゴーレムの 目が 赤く 光った！ 攻撃が はげしくなる！'); });
+      angryAt(b, 80, () => { U.effect(b, 'strength', 99999, 0); say(b, 48, '§c§lゴーレムの目が赤く光った！攻撃が激しくなる！'); });
     },
     reward(p) { const s = new ItemStack('minecraft:heart_of_the_sea', 1); s.nameTag = '§dゴーレムの核'; U.give(p, s); },
     quest: 'golem',
   },
   varga: {
-    name: '§4§l空の覇者 ヴァルガ', armor: 6, title: true,
+    name: '§4§l空の覇者　ヴァルガ', armor: 6, title: true,
     tick(b, s) {
       const d = b.dimension;
       U.fxn(d, 'minecraft:basic_flame_particle', b.location, 3, 1, 3, 12);
@@ -76,7 +76,7 @@ export const BOSSES = {
       s.t2++;
       if (s.t2 >= 20) {
         s.t2 = 0;
-        say(b, 64, '§cヴァルガが 炎の雨を ふらせる！ 赤い輪から はなれろ！');
+        say(b, 64, '§cヴァルガが炎の雨を降らせる！赤い輪から離れろ！');
         U.sound(d, 'mob.enderdragon.growl', b.location, 1.5, 1.1);
         for (const p of players(b, 64)) {
           const at = { ...p.location };
@@ -92,7 +92,7 @@ export const BOSSES = {
         spawnMon('wyvern', d, U.add(b.location, U.v3(6, 0, 0)));
         spawnMon('wyvern', d, U.add(b.location, U.v3(-6, 0, 0)));
         U.effect(b, 'speed', 99999, 1);
-        say(b, 96, '§4§lヴァルガが 怒りの さけびを あげ、ひりゅうを よびよせた！');
+        say(b, 96, '§4§lヴァルガが怒りの叫びをあげ、飛竜を呼び寄せた！');
         U.sound(d, 'mob.enderdragon.growl', b.location, 3, 0.5);
       });
       if (s.t >= 12) s.t = 0;
@@ -100,11 +100,11 @@ export const BOSSES = {
     quest: 'varga',
   },
   ogre: {
-    name: '§4§lまものの巣の主 オーガ', armor: 6, gear: { mainhand: 'golden_axe' }, title: true, flag: 'ogre', exp: 200, emer: 8,
+    name: '§4§l魔物の巣の主　オーガ', armor: 6, gear: { mainhand: 'golden_axe' }, title: true, flag: 'ogre', exp: 200, emer: 8,
     tick(b, s) {
       const d = b.dimension;
       U.fx(d, 'minecraft:villager_angry', U.add(b.location, U.v3(0, 4, 0)));
-      if (s.t === 8) { say(b, 24, '§cオーガが オノを 大きく ふりかぶった！ はなれろ！'); U.effect(b, 'slowness', 2, 5); }
+      if (s.t === 8) { say(b, 24, '§cオーガが斧を大きく振りかぶった！離れろ！'); U.effect(b, 'slowness', 2, 5); }
       if (s.t >= 8 && s.t <= 10) for (let i = 0; i < 25; i++) U.dust(d, U.add(b.location, U.v3(Math.random() * 6 - 3, 0.2, Math.random() * 6 - 3)), 1, 0.2, 0);
       if (s.t >= 11) {
         s.t = 0;
@@ -116,13 +116,13 @@ export const BOSSES = {
       angryAt(b, 100, () => {
         U.effect(b, 'strength', 99999, 0);
         summonNear(b, 'goblin', 3);
-        say(b, 32, '§4§lオーガが ほえ、ゴブリンの 手下を よびよせた！');
+        say(b, 32, '§4§lオーガが吠え、ゴブリンの手下を呼び寄せた！');
         U.sound(d, 'mob.ravager.roar', b.location, 2, 0.8);
       });
     },
   },
   zerg: {
-    name: '§3§l古代王 ゼルグ', armor: 10, gear: { mainhand: 'netherite_sword', head: 'golden_helmet' }, title: true, flag: 'zerg', exp: 400, emer: 16,
+    name: '§3§l古代王　ゼルグ', armor: 10, gear: { mainhand: 'netherite_sword', head: 'golden_helmet' }, title: true, flag: 'zerg', exp: 400, emer: 16,
     appearFx(b) { try { b.dimension.spawnEntity('minecraft:lightning_bolt', b.location); } catch { } },
     tick(b, s) {
       const d = b.dimension;
@@ -135,28 +135,28 @@ export const BOSSES = {
         s.t2 = 0;
         if (d.getEntities({ type: 'tsumiki:ghost', location: b.location, maxDistance: 32 }).length < 6) {
           summonNear(b, 'ghost', 2);
-          say(b, 32, '§3ゼルグが 亡霊を よびだした！');
+          say(b, 32, '§3ゼルグが亡霊を呼び出した！');
           U.sound(d, 'mob.evocation_illager.prepare_summon', b.location, 1, 0.6);
         }
       }
       if (U.get(b, 'angry', false) && s.t2 === 12) bolts(b);
       angryAt(b, 160, () => {
         try { d.spawnEntity('minecraft:lightning_bolt', b.location); } catch { }
-        say(b, 40, '§b§lゼルグの 王冠が 光った！ いかずちが ふりそそぐ！ 青い輪から はなれろ！');
+        say(b, 40, '§b§lゼルグの王冠が光った！雷が降り注ぐ！青い輪から離れろ！');
       });
     },
     onDeath(b) { for (const g of b.dimension.getEntities({ type: 'tsumiki:ghost', location: b.location, maxDistance: 48 })) g.remove(); },
-    msg: ' は 古代王ゼルグを しずめた！ 都に 光が もどっていく……',
+    msg: ' は古代王ゼルグを鎮めた！都に光が戻っていく……',
   },
   icequeen: {
-    name: '§b§lこおりの女王 セリシア', armor: 8, gear: { mainhand: 'bow', head: 'diamond_helmet' }, title: true, flag: 'ice', exp: 350, emer: 12,
+    name: '§b§l氷の女王　セリシア', armor: 8, gear: { mainhand: 'bow', head: 'diamond_helmet' }, title: true, flag: 'ice', exp: 350, emer: 12,
     tick(b, s) {
       const d = b.dimension;
       U.fxn(d, 'minecraft:snowflake_particle', U.add(b.location, U.v3(0, 2, 0)), 1, 1.5, 1, 8);
       if (s.t >= 5) { breath(b, 'ice', 22, 16); s.t = 0; }
       s.t2++;
       if (s.t2 === 16) {
-        say(b, 32, '§bふぶきが ふきあれる！');
+        say(b, 32, '§b吹雪が吹き荒れる！');
         U.sound(d, 'breeze_wind_charge.burst', b.location, 1, 0.5);
         for (const p of players(b, 20)) {
           U.fxn(d, 'minecraft:snowflake_particle', U.add(p.location, U.v3(0, 1.5, 0)), 2, 1.5, 2, 40);
@@ -176,26 +176,26 @@ export const BOSSES = {
       }
       if (s.t2 >= 30) {
         s.t2 = 0;
-        if (callCount(b, 32) < 5) { summonNear(b, 'icesoldier', 2); summonNear(b, 'snowman', 1); say(b, 32, '§bセリシアが こおりの兵を よびだした！'); }
+        if (callCount(b, 32) < 5) { summonNear(b, 'icesoldier', 2); summonNear(b, 'snowman', 1); say(b, 32, '§bセリシアが氷の兵を呼び出した！'); }
       }
-      angryAt(b, 140, () => say(b, 40, '§b§lセリシアが 天に 手を かざした！ つららが ふってくる！ 白い輪から はなれろ！'));
+      angryAt(b, 140, () => say(b, 40, '§b§lセリシアが天に手をかざした！氷柱が降ってくる！白い輪から離れろ！'));
     },
     reward(p) {
       const s = new ItemStack('minecraft:diamond_boots', 1);
-      s.nameTag = '§bこおりのブーツ';
+      s.nameTag = '§b氷のブーツ';
       U.enchant(s, { frost_walker: 2, feather_falling: 4 });
       U.give(p, s);
     },
   },
   pharaoh: {
-    name: '§6§lファラオ アンク', armor: 8, gear: { mainhand: 'golden_spear', head: 'golden_helmet', chest: 'golden_chestplate' }, title: true, flag: 'phar', exp: 400, emer: 14,
+    name: '§6§lファラオ　アンク', armor: 8, gear: { mainhand: 'golden_spear', head: 'golden_helmet', chest: 'golden_chestplate' }, title: true, flag: 'phar', exp: 400, emer: 14,
     tick(b, s) {
       const d = b.dimension;
       U.fxn(d, 'minecraft:falling_dust_sand_particle', U.add(b.location, U.v3(0, 3, 0)), 1.2, 1.2, 1.2, 6);
       U.fx(d, 'minecraft:wax_particle', U.add(b.location, U.v3(0, 3, 0)));
       if (s.t >= 10) {
         s.t = 0;
-        say(b, 32, '§eすなあらしが まきおこる！');
+        say(b, 32, '§e砂嵐が巻き起こる！');
         U.sound(d, 'mob.husk.convert_to_zombie', b.location, 1, 0.5);
         for (const p of players(b, 16)) {
           U.fxn(d, 'minecraft:falling_dust_sand_particle', U.add(p.location, U.v3(0, 1.5, 0)), 2, 1.5, 2, 60);
@@ -208,12 +208,12 @@ export const BOSSES = {
         s.t2 = 0;
         if (callCount(b, 32) < 5) {
           summonNear(b, 'mummy', 2); summonNear(b, 'scorpion', 1);
-          say(b, 32, '§eひつぎが ひらき、ミイラが はいだしてきた！');
+          say(b, 32, '§e棺が開き、ミイラが這い出してきた！');
           U.sound(d, 'random.chestopen', b.location, 1, 0.5);
         }
       }
       angryAt(b, 150, () => {
-        say(b, 40, '§6§lファラオの のろいが 王の間を つつむ！');
+        say(b, 40, '§6§lファラオの呪いが王の間を包む！');
         for (const p of b.dimension.getPlayers({ location: b.location, maxDistance: 24 })) { U.effect(p, 'weakness', 20, 0, true); U.effect(p, 'hunger', 20, 1, true); }
         U.effect(b, 'resistance', 99999, 0);
         summonNear(b, 'mummy', 3);
@@ -222,7 +222,7 @@ export const BOSSES = {
     reward(p) { U.giveId(p, 'minecraft:totem_of_undying', 1); U.giveId(p, 'minecraft:gold_block', 4); },
   },
   tempest: {
-    name: '§f§lかぜの王 テンペスト', armor: 8, title: true, flag: 'wind', exp: 450, emer: 16,
+    name: '§f§l風の王　テンペスト', armor: 8, title: true, flag: 'wind', exp: 450, emer: 16,
     tick(b, s) {
       const d = b.dimension;
       U.effect(b, 'slow_falling', 2, 0);
@@ -230,7 +230,7 @@ export const BOSSES = {
       U.fxn(d, 'minecraft:electric_spark_particle', U.add(b.location, U.v3(0, 2.5, 0)), 1, 1, 1, 4);
       if (s.t >= 8) {
         s.t = 0;
-        say(b, 32, '§fたつまきが まきあがる！');
+        say(b, 32, '§f竜巻が巻き上がる！');
         U.sound(d, 'breeze_wind_charge.burst', b.location, 2, 0.6);
         for (const p of players(b, 12)) {
           U.fx(d, 'minecraft:breeze_wind_explosion_emitter', U.add(p.location, U.v3(0, 1, 0)));
@@ -242,18 +242,18 @@ export const BOSSES = {
       s.t2++;
       if (s.t2 >= 24) {
         s.t2 = 0;
-        if (callCount(b, 32) < 4) { summonNear(b, 'windspirit', 2); say(b, 32, '§fテンペストが かぜの せいれいを よびだした！'); }
+        if (callCount(b, 32) < 4) { summonNear(b, 'windspirit', 2); say(b, 32, '§fテンペストが風の精霊を呼び出した！'); }
       }
       if (U.get(b, 'angry', false) && s.t2 === 12) bolts(b);
       angryAt(b, 130, () => {
-        say(b, 40, '§f§lテンペストが 雷雲を よんだ！ 青い輪から はなれろ！');
+        say(b, 40, '§f§lテンペストが雷雲を呼んだ！青い輪から離れろ！');
         try { d.spawnEntity('minecraft:lightning_bolt', b.location); } catch { }
       });
     },
     reward(p) {
       giveWhistle(p, 'whale');
       const s = new ItemStack('minecraft:trident', 1);
-      s.nameTag = '§fあらしのやり';
+      s.nameTag = '§f嵐の槍';
       U.enchant(s, { channeling: 1, loyalty: 3, impaling: 3 });
       U.give(p, s);
     },
@@ -278,7 +278,7 @@ export function summonBoss(k, dim, loc, force = false) {
   U.sound(dim, k === 'varga' ? 'mob.enderdragon.growl' : 'mob.wither.spawn', loc, 1, k === 'golem' ? 0.6 : 1.1);
   B.appearFx?.(b);
   if (B.appear) U.msgNear(dim, loc, 80, B.appear);
-  if (B.title || k === 'varga') U.titleNear(dim, loc, k === 'varga' ? 128 : 40, '§4§lボスせんとう', `${B.name}§r§f が あらわれた！`);
+  if (B.title || k === 'varga') U.titleNear(dim, loc, k === 'varga' ? 128 : 40, '§4§lボス戦闘', `${B.name}§r§fが現れた！`);
   return b;
 }
 
@@ -298,7 +298,7 @@ export function bossDeath(b, killer) {
   B.onDeath?.(b);
   const winners = d.getPlayers({ location: c, maxDistance: 48 });
   const who = killer?.typeId === 'minecraft:player' ? killer : winners[0];
-  if (who) world.sendMessage(`§e${who.name}§6§l${B.msg ?? ` は ${B.name}§r§6§l を たおした！`}`);
+  if (who) U.msgAll(`§e${who.name}§6§l${B.msg ?? ` は ${B.name}§r§6§l を たおした！`}`);
   if (who && !winners.some((p) => p.id === who.id)) winners.push(who);
   for (const p of winners) {
     if (B.flag) U.set(p, B.flag, true);

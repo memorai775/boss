@@ -12,41 +12,41 @@ import { questKill } from './quests.js';
 const LOOK = {
   goblin: ['§a§lゴブリン', { mainhand: 'stone_sword' }],
   ghost: ['§7§lさまよう亡霊', { mainhand: 'iron_sword' }],
-  knight: ['§f§lほねの騎士', { mainhand: 'iron_sword', offhand: 'shield', head: 'iron_helmet', chest: 'iron_chestplate' }],
+  knight: ['§f§l骨の騎士', { mainhand: 'iron_sword', offhand: 'shield', head: 'iron_helmet', chest: 'iron_chestplate' }],
   mimic: ['§6§lミミック', { head: 'chest' }],
-  mage: ['§5§lやみの魔導士', {}],
-  stoneguard: ['§7§lいわの番兵', { head: 'mossy_stone_bricks' }],
-  warden_g: ['§b§l古代のまもり手', { head: 'golden_helmet', chest: 'golden_chestplate', mainhand: 'golden_sword' }],
+  mage: ['§5§l闇の魔導士', {}],
+  stoneguard: ['§7§l岩の番兵', { head: 'mossy_stone_bricks' }],
+  warden_g: ['§b§l古代の守り手', { head: 'golden_helmet', chest: 'golden_chestplate', mainhand: 'golden_sword' }],
   archer: ['§b§l古代の弓兵', { head: 'golden_helmet', mainhand: 'bow' }],
-  thunder: ['§e§lいかずちボム', {}],
+  thunder: ['§e§l雷ボム', {}],
   orc: ['§2§lオークの戦士', { mainhand: 'iron_axe' }],
-  scorpion: ['§6§lどくサソリ', {}],
-  firespirit: ['§c§lほのおの せいれい', {}],
-  windspirit: ['§f§lかぜの せいれい', {}],
-  darkwitch: ['§5§lくらやみの まじょ', {}],
+  scorpion: ['§6§l毒サソリ', {}],
+  firespirit: ['§c§l炎の精霊', {}],
+  windspirit: ['§f§l風の精霊', {}],
+  darkwitch: ['§5§l暗闇の魔女', {}],
   bigslime: ['§a§lジャイアントスライム', {}],
-  icesoldier: ['§b§lこおりの兵', { head: 'diamond_helmet', mainhand: 'bow' }],
-  snowman: ['§f§lゆきだるま兵', { head: 'carved_pumpkin', mainhand: 'snowball' }],
+  icesoldier: ['§b§l氷の兵', { head: 'diamond_helmet', mainhand: 'bow' }],
+  snowman: ['§f§l雪だるま兵', { head: 'carved_pumpkin', mainhand: 'snowball' }],
   mummy: ['§e§lミイラ', { head: 'leather_helmet', chest: 'leather_chestplate' }],
-  skrider: ['§f§lほねの騎兵', { mainhand: 'bow', head: 'iron_helmet', chest: 'iron_chestplate' }],
-  e_fire: ['§6§lほのおの騎士', { head: 'golden_helmet', chest: 'golden_chestplate', mainhand: 'golden_sword' }],
-  e_ice: ['§b§lこおりの射手', { head: 'diamond_helmet', mainhand: 'bow' }],
-  e_poison: ['§2§lどくぐもの女王', {}],
-  wyvern: ['§c§lひりゅう', {}],
-  goldslime: ['§6§lきんいろぷるキューブ', {}],
+  skrider: ['§f§l骨の騎兵', { mainhand: 'bow', head: 'iron_helmet', chest: 'iron_chestplate' }],
+  e_fire: ['§6§l炎の騎士', { head: 'golden_helmet', chest: 'golden_chestplate', mainhand: 'golden_sword' }],
+  e_ice: ['§b§l氷の射手', { head: 'diamond_helmet', mainhand: 'bow' }],
+  e_poison: ['§2§l毒蜘蛛の女王', {}],
+  wyvern: ['§c§l飛竜', {}],
+  goldslime: ['§6§l金色ぷるキューブ', {}],
   // 幻想の森
-  pixie: ['§d§lいたずらようせい', { mainhand: 'golden_sword' }],
-  shroom: ['§c§lおどりキノコ', { head: 'red_mushroom_block' }],
-  treant: ['§2§lまよいの大樹', { head: 'oak_leaves' }],
-  shadowbeast: ['§5§lかげのけもの', {}],
-  wisp: ['§d§lまよいびの おにび', {}],
-  darkknight: ['§5§lやみの森の騎士', { mainhand: 'netherite_sword', head: 'netherite_helmet', chest: 'netherite_chestplate' }],
-  silverbug: ['§f§lぎんいろの甲虫', {}],
-  icefairy: ['§b§lこおりのようせい', { mainhand: 'diamond_sword' }],
-  silverknight: ['§f§lしろがねの騎士', { mainhand: 'iron_sword', offhand: 'shield', head: 'iron_helmet', chest: 'iron_chestplate' }],
-  toxslime: ['§a§lどくぬまスライム', {}],
-  bogman: ['§2§lぬまの もうじゃ', { mainhand: 'trident' }],
-  bogwitch: ['§a§lどくぬまの 魔女', {}],
+  pixie: ['§d§lいたずら妖精', { mainhand: 'golden_sword' }],
+  shroom: ['§c§l踊りキノコ', { head: 'red_mushroom_block' }],
+  treant: ['§2§l迷いの大樹', { head: 'oak_leaves' }],
+  shadowbeast: ['§5§l影の獣', {}],
+  wisp: ['§d§l迷い火の鬼火', {}],
+  darkknight: ['§5§l闇の森の騎士', { mainhand: 'netherite_sword', head: 'netherite_helmet', chest: 'netherite_chestplate' }],
+  silverbug: ['§f§l銀色の甲虫', {}],
+  icefairy: ['§b§l氷の妖精', { mainhand: 'diamond_sword' }],
+  silverknight: ['§f§l白銀の騎士', { mainhand: 'iron_sword', offhand: 'shield', head: 'iron_helmet', chest: 'iron_chestplate' }],
+  toxslime: ['§a§l毒沼スライム', {}],
+  bogman: ['§2§l沼の亡者', { mainhand: 'trident' }],
+  bogwitch: ['§a§l毒沼の魔女', {}],
 };
 /** 強敵（たおすと ごほうびが 多い） */
 const STRONG = ['treant', 'darkknight', 'silverknight', 'bogwitch'];
@@ -185,7 +185,7 @@ const SKILL = {
       U.sound(d, 'dig.grass', at, 1, 0.6);
       for (let i = 0; i < 10; i++) U.dust(d, U.add(at, U.v3(Math.random() * 1.6 - 0.8, Math.random() * 1.5, Math.random() * 1.6 - 0.8)), 0.45, 0.3, 0.1);
       for (const q of U.targets(d, at, 1.8)) { U.hurt(q, 5, e); U.effect(q, 'slowness', 3, 2, true); }
-      U.msg(tg, '§2足もとから 木の根が つき出た！');
+      U.msg(tg, '§2足元から木の根が突き出た！');
       return true;
     },
   },
@@ -211,7 +211,7 @@ const SKILL = {
       if (!tg) return false;
       U.effect(tg, 'levitation', 1, 1, true);
       U.fxn(e.dimension, 'minecraft:villager_happy', tg.location, 0.4, 0.5, 0.4, 8);
-      U.msg(tg, '§dようせいの いたずらで 体が うきあがった！');
+      U.msg(tg, '§d妖精のいたずらで体が浮き上がった！');
       return true;
     },
   },
@@ -265,7 +265,7 @@ export function wyvernCheck() {
     spawnMon('wyvern', d, at, false);
     U.fxn(d, 'minecraft:basic_flame_particle', at, 2, 1, 2, 60);
     U.sound(d, 'mob.enderdragon.growl', at, 2, 1.3);
-    U.msgNear(d, at, 96, '§c§l夜空に 炎を まとった ひりゅうが あらわれた！');
+    U.msgNear(d, at, 96, '§c§l夜空に炎をまとった飛竜が現れた！');
   }
 }
 
@@ -297,12 +297,12 @@ export function onKill(dead, killer) {
   if (k === 'goldslime') {
     gain(killer, base + 120);
     U.giveId(killer, 'minecraft:gold_ingot', 3);
-    U.bar(killer, '§6きんいろぷるキューブを たおした！ けいけんち たくさん！', 60);
+    U.bar(killer, '§6金色ぷるキューブを倒した！経験値たくさん！', 60);
     U.psound(killer, 'note.bell', 1, 1.5);
   } else if (k.startsWith('e_') || k === 'wyvern' || STRONG.includes(k)) {
     gain(killer, base + 50);
     U.giveId(killer, 'minecraft:emerald', 2);
-    U.bar(killer, '§6強敵を たおした！ けいけんち +50・エメラルド 2こ', 60);
+    U.bar(killer, '§6強敵を倒した！経験値 +50・エメラルド 2個', 60);
     U.psound(killer, 'random.toast', 0.5, 1.6);
   } else {
     gain(killer, base + 25);

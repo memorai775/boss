@@ -7,20 +7,20 @@ import { questName, questProgress, showQuest, callElder } from './quests.js';
 
 export const MAX_LV = 50;
 export const JOBS = {
-  1: { name: 'せんし', c: '§c', mp: 30, hp: 6, atk: 2, armor: 3, icon: 'textures/items/tsumiki/sp_spin',
-    text: '体力と 攻撃力と 守りが 高い。わざ：かいてん斬り・おたけび・だいちわり' },
-  2: { name: 'まほうつかい', c: '§d', mp: 50, hp: -2, icon: 'textures/items/tsumiki/sp_fire',
-    text: '体は よわいが 強力な 攻撃まほう。まほう：ほのおの矢・いかずちの槍・りゅうせいぐん' },
-  3: { name: 'そうりょ', c: '§b', mp: 45, hp: 2, armor: 1, icon: 'textures/items/tsumiki/sp_heal',
-    text: '仲間を いやし 守る。まほう：いやしの光・まもりの祈り・ひかりの柱' },
-  4: { name: 'かりゅうど', c: '§a', mp: 35, speed: true, icon: 'textures/items/tsumiki/sp_pierce',
-    text: 'すばやく 遠くを ねらう。わざ：つらぬきの矢・かぜのステップ・やのあめ' },
-  5: { name: 'まものつかい', c: '§2', mp: 40, hp: 2, icon: 'textures/items/tsumiki/sp_wolves',
-    text: 'けものを よび 仲間に して たたかう。わざ：おおかみよび・ゴーレムよび・けものの大行進' },
-  6: { name: 'とうぞく', c: '§7', mp: 35, speed: true, icon: 'textures/items/tsumiki/sp_steal',
-    text: 'かげから すばやく おそう。わざ：かげぬい・すがたけし・ぬすむ' },
-  7: { name: 'りゅうきし', c: '§4', mp: 40, hp: 4, atk: 1, armor: 2, icon: 'textures/items/tsumiki/sp_dbreath',
-    text: '竜の 力を やどした 騎士。わざ：りゅうのいぶき・ドラゴンダイブ・ほのおのたつまき' },
+  1: { name: '戦士', c: '§c', mp: 30, hp: 6, atk: 2, armor: 3, icon: 'textures/items/tsumiki/sp_spin',
+    text: '体力と攻撃力と守りが高い。技：回転斬り・雄叫び・大地割り' },
+  2: { name: '魔法使い', c: '§d', mp: 50, hp: -2, icon: 'textures/items/tsumiki/sp_fire',
+    text: '体は弱いが強力な攻撃魔法。魔法：炎の矢・雷の槍・流星群' },
+  3: { name: '僧侶', c: '§b', mp: 45, hp: 2, armor: 1, icon: 'textures/items/tsumiki/sp_heal',
+    text: '仲間を癒し守る。魔法：癒しの光・守りの祈り・光の柱' },
+  4: { name: '狩人', c: '§a', mp: 35, speed: true, icon: 'textures/items/tsumiki/sp_pierce',
+    text: '素早く遠くを狙う。技：貫きの矢・風のステップ・矢の雨' },
+  5: { name: '魔物使い', c: '§2', mp: 40, hp: 2, icon: 'textures/items/tsumiki/sp_wolves',
+    text: '獣を呼び仲間にして戦う。技：狼呼び・ゴーレム呼び・獣の大行進' },
+  6: { name: '盗賊', c: '§7', mp: 35, speed: true, icon: 'textures/items/tsumiki/sp_steal',
+    text: '影から素早く襲う。技：影縫い・姿消し・盗む' },
+  7: { name: '竜騎士', c: '§4', mp: 40, hp: 4, atk: 1, armor: 2, icon: 'textures/items/tsumiki/sp_dbreath',
+    text: '竜の力を宿した騎士。技：竜の息吹・ドラゴンダイブ・炎の竜巻' },
 };
 
 export const lv = (p) => U.get(p, 'lv', 1);
@@ -36,15 +36,15 @@ export function init(p) {
     base: 0, kills: 0, sleeps: 0, bench: false, town: false, dig: false, ogre: false, zerg: false, ice: false, phar: false, wind: false })) U.set(p, k, v);
   const book = new ItemStack('tsumiki:guide', 1);
   U.give(p, book);
-  U.msg(p, '§d[幻想の森] §f近くの 村長ポルカに 話しかけよう！（スマホは「はなす」ボタン）');
-  U.msg(p, '§7「ぼうけんのしょ」を 使うと つよさ・役職・あそびかたが 見られます。');
+  U.msg(p, '§d[幻想の森] §f近くの村長ポルカに話し掛けよう！（スマホは「話す」ボタン）');
+  U.msg(p, '§7「冒険の書」を使うと強さ・役職・遊び方が見られます。');
   return true;
 }
 
 export function gain(p, n) {
   if (n <= 0) return;
   U.addv(p, 'exp', n);
-  U.bar(p, `§a+${n} けいけんち`);
+  U.bar(p, `§a+${n}経験値`);
   U.psound(p, 'random.orb', 0.4, 1.4);
   checkLevel(p);
 }
@@ -64,13 +64,13 @@ function checkLevel(p) {
 function levelUp(p, l) {
   apply(p, true);
   U.healthOf(p)?.resetToMaxValue();
-  U.title(p, '§6§lレベルアップ！', `レベル ${l} に 上がった！`, 40);
+  U.title(p, '§6§lレベルアップ！', `レベル ${l}に上がった！`, 40);
   U.psound(p, 'random.levelup', 1, 1.2);
   U.fxn(p.dimension, 'minecraft:totem_particle', U.add(p.location, U.v3(0, 1, 0)), 0.4, 0.8, 0.4, 30);
   for (const s of DATA.spells) {
     if (s.job === job(p) && s.lv === l && s.lv > 1) {
       giveSpell(p, s);
-      U.msg(p, `§6★ あたらしい わざ「§l${s.name}§r§6」を おぼえた！`);
+      U.msg(p, `§6★ 新しい技「§l${s.name}§r§6」を覚えた！`);
     }
   }
 }
@@ -97,7 +97,7 @@ export function apply(p, force = false) {
 // ---------------------------------------------------------------- わざの アイテム
 function spellItem(s) {
   const it = new ItemStack(`tsumiki:sp_${s.id}`, 1);
-  it.setLore([`§7${JOBS[s.job].name}の わざ ・ 魔力 ${s.mp}`, '§8手に持って 使うと 発動']);
+  it.setLore([`§7${JOBS[s.job].name}の技・魔力 ${s.mp}`, '§8手に持って使うと発動']);
   return it;
 }
 function hasItem(p, id) { return U.count(p, id) > 0; }
@@ -124,7 +124,7 @@ export function chooseJob(p, n) {
   giveSpells(p);
   U.set(p, 'mp', mpMax(p));
   U.title(p, `${J.c}§l${J.name}`, J.text.split('。')[0], 50);
-  world.sendMessage(`§e${p.name}§f は ${J.c}§l${J.name}§r§f に なった！`);
+  U.msgAll(`§e${p.name}§fは ${J.c}§l${J.name}§r§fになった！`);
   U.msg(p, `§7${J.text}`);
   const c = U.add(p.location, U.v3(0, 1, 0));
   U.fxn(p.dimension, 'minecraft:totem_particle', c, 0.5, 1, 0.5, 50);
@@ -134,13 +134,13 @@ export function chooseJob(p, n) {
 }
 
 export async function jobMenu(p, first = false) {
-  const f = new ActionFormData().title('§6§l役職を えらぶ')
-    .body(`村長ポルカ「おぬしは どの道を ゆく？ 役職は あとからでも かえられるぞ。」\n\n${Object.values(JOBS).map((J) => `${J.c}§l${J.name}§r　${J.text}`).join('\n')}`);
+  const f = new ActionFormData().title('§6§l役職を選ぶ')
+    .body(`村長ポルカ「おぬしはどの道を行く？役職は後からでも変えられるぞ。」\n\n${Object.values(JOBS).map((J) => `${J.c}§l${J.name}§r　${J.text}`).join('\n')}`);
   const ids = Object.keys(JOBS).map(Number);
   for (const n of ids) f.button(`${JOBS[n].c}§l${JOBS[n].name}`, JOBS[n].icon);
-  const r = await f.show(p);
-  if (r.canceled || r.selection === undefined) {
-    if (first) U.msg(p, '§7（役職は あとで 村長か 教会、または「ぼうけんのしょ」から えらべます）');
+  const r = await U.showForm(p, f);
+  if (!r || r.canceled || r.selection === undefined) {
+    if (first) U.msg(p, '§7（役職は後で村長か教会、または「冒険の書」から選べます）');
     return;
   }
   chooseJob(p, ids[r.selection]);
@@ -151,11 +151,11 @@ export function statusText(p) {
   const l = lv(p);
   const J = JOBS[job(p)];
   return [
-    `§7なまえ　§f${p.name}`,
-    `§7レベル　§f${l}${l >= MAX_LV ? '（さいだい）' : ''}`,
-    `§7けいけんち　§f${U.get(p, 'exp', 0)} / ${need(l)}`,
+    `§7名前　§f${p.name}`,
+    `§7レベル　§f${l}${l >= MAX_LV ? '（最大）' : ''}`,
+    `§7経験値　§f${U.get(p, 'exp', 0)} / ${need(l)}`,
     `§7レベルボーナス　§f最大体力 +${l - 1}・攻撃力 +${((l - 1) * 0.2).toFixed(1)}`,
-    `§7役職　${J ? `${J.c}§l${J.name}` : '§fまだ ない（村長に 話しかけよう）'}`,
+    `§7役職　${J ? `${J.c}§l${J.name}` : '§fまだない（村長に話し掛けよう）'}`,
     `§7魔力　§b${U.get(p, 'mp', 0)}§f / ${mpMax(p)}`,
     `§7クエスト　§e${questName(p)}`,
     questProgress(p),
@@ -163,30 +163,30 @@ export function statusText(p) {
 }
 
 export const HELP = [
-  '§d━━ 幻想の森 あそびかた ━━',
-  '§b・村長ポルカに 話しかけると クエストが もらえる。達成したら 報告すると ごほうびと けいけんち',
-  '§b・レベルは 画面下の 緑の けいけんちバー、魔力は その上の 青い ゲージで 見られる',
-  '§b・魔物を たおすと けいけんち。レベルが 上がると 最大体力と 攻撃力が 上がる（さいだい レベル50）',
-  '§b・役職を えらぶと わざの アイテムが もらえる。手に持って 使うと 発動。レベル5 と 12 で あたらしい わざ',
-  '§b・魔力は 時間で 回復。道具屋の「まほうのせいすい」でも 回復',
-  '§b・夜空には 炎の ひりゅう、地上には 光る 強敵や ゴブリン・ほねの騎士・いかずちボム などが あらわれる',
-  '§d・森や 沼の 一部は 幻想の 世界に かわっている。妖精の森（ふつうの森）・魔の森（暗い森）・白銀の森（シラカバの森）・毒の沼（沼）では、色も 空も ちがい、その 土地だけの 魔物が すんでいる',
-  '§b・まれに 光る「きんいろぷるキューブ」が いる。たおすと 大量の けいけんち！',
-  '§b・世界には 交易の町・まものの巣・古代都市・宝のありか・こおりの城・大ピラミッド・てんくうの塔 が ある。地図は 村長や 町の地図屋から',
-  '§b・地図を 手に持つと 目的地の 方角と きょりが 画面に 出る',
-  '§b・町の 牧場主から「よびぶえ」を 買うと 乗り物を よべる（うま・らくだ・ほねのうま・ノーチラス・空とぶ そらくじら）',
+  '§d━━ 幻想の森の遊び方 ━━',
+  '§b・村長ポルカに話し掛けるとクエストがもらえる。達成したら報告するとご褒美と経験値',
+  '§b・レベルは画面下の緑の経験値バー、魔力はその上の青いゲージで見られる',
+  '§b・魔物を倒すと経験値。レベルが上がると最大体力と攻撃力が上がる（最大レベル50）',
+  '§b・役職を選ぶと技のアイテムがもらえる。手に持って使うと発動。レベル5 と 12 で新しい技',
+  '§b・魔力は時間で回復。道具屋の「魔法の聖水」でも回復',
+  '§b・夜空には炎の飛竜、地上には光る強敵やゴブリン・骨の騎士・雷ボムなどが現れる',
+  '§d・森や沼の一部は幻想の世界に変わっている。妖精の森（普通の森）・魔の森（暗い森）・白銀の森（シラカバの森）・毒の沼（沼）では、色も空も違い、その土地だけの魔物が住んでいる',
+  '§b・まれに光る「金色ぷるキューブ」がいる。倒すと大量の経験値！',
+  '§b・世界には交易の町・魔物の巣・古代都市・宝のありか・氷の城・大ピラミッド・天空の塔がある。地図は村長や町の地図屋から',
+  '§b・地図を手に持つと目的地の方角と距離が画面に出る',
+  '§b・町の牧場主から「呼び笛」を買うと乗り物を呼べる（馬・らくだ・骨の馬・ノーチラス・空飛ぶ空くじら）',
 ].join('\n');
 
 export async function guideMenu(p) {
-  const f = new ActionFormData().title('§6§lぼうけんのしょ').body(statusText(p))
-    .button('§l役職を えらぶ／かえる', 'textures/items/totem')
-    .button('§lあそびかた', 'textures/items/book_normal')
-    .button('§lいまの クエスト', 'textures/items/map_filled')
-    .button('§l村長を ここに よぶ', 'textures/items/emerald');
-  const r = await f.show(p);
-  if (r.canceled) return;
+  const f = new ActionFormData().title('§6§l冒険の書').body(statusText(p))
+    .button('§l役職を選ぶ／変える', 'textures/items/totem')
+    .button('§l遊び方', 'textures/items/book_normal')
+    .button('§l今のクエスト', 'textures/items/map_filled')
+    .button('§l村長をここに呼ぶ', 'textures/items/emerald');
+  const r = await U.showForm(p, f);
+  if (!r || r.canceled) return;
   if (r.selection === 0) return jobMenu(p);
-  if (r.selection === 1) return new ActionFormData().title('§6§lあそびかた').body(HELP).button('とじる').show(p);
+  if (r.selection === 1) return U.showForm(p, new ActionFormData().title('§6§l遊び方').body(HELP).button('閉じる'));
   if (r.selection === 2) return showQuest(p);
   if (r.selection === 3) return callElder(p);
 }
@@ -223,7 +223,7 @@ export function hudLine(p) {
   if (job(p)) {
     const mm = mpMax(p), mp = U.get(p, 'mp', 0);
     const n = Math.round((mp / Math.max(1, mm)) * 20);
-    t += `   §b魔力 §3[§b${'|'.repeat(n)}§8${'|'.repeat(20 - n)}§3] §f${mp}/${mm}`;
+    t += `   §b魔力§3[§b${'|'.repeat(n)}§8${'|'.repeat(20 - n)}§3] §f${mp}/${mm}`;
   }
   return t;
 }

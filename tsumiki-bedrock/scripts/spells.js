@@ -55,7 +55,7 @@ const S = {
   meteor(p) {
     const d = p.dimension, n = power(p, 16);
     U.sound(d, 'mob.wither.shoot', p.location, 1, 0.6);
-    for (const q of d.getPlayers({ location: p.location, maxDistance: 40 })) U.title(q, '', '§6空から 炎が ふりそそぐ！', 40);
+    for (const q of d.getPlayers({ location: p.location, maxDistance: 40 })) U.title(q, '', '§6空から炎が降り注ぐ！', 40);
     const at = ray(p, { steps: 36, step: 1, draw: (q) => U.fx(d, 'minecraft:basic_flame_particle', q) });
     for (let i = 0; i < 6; i++) {
       const c = { x: at.x + (Math.random() * 10 - 5), y: at.y, z: at.z + (Math.random() * 10 - 5) };
@@ -164,13 +164,13 @@ const S = {
     U.later(10, () => { dmgAll(p, at, 5, n); U.sound(d, 'random.bowhit', at, 1, 0.8); U.sound(d, 'firework.large_blast', at, 0.6, 1.2); });
   },
   // ---------------- まものつかい
-  wolves(p) { pets(p, 'minecraft:wolf', '§aなかまの おおかみ', 2, 1.5, 900); U.sound(p.dimension, 'mob.wolf.bark', p.location, 1, 1); },
+  wolves(p) { pets(p, 'minecraft:wolf', '§a仲間の狼', 2, 1.5, 900); U.sound(p.dimension, 'mob.wolf.bark', p.location, 1, 1); },
   golem(p) {
     const d = p.dimension, f = flat(p);
     const at = U.add(p.location, U.mul(f, 2));
     try {
       const g = d.spawnEntity('minecraft:iron_golem', at, { spawnEvent: 'minecraft:from_player' });
-      g.nameTag = '§fなかまの ゴーレム';
+      g.nameTag = '§f仲間のゴーレム';
       petTimer(g, 1200);
     } catch { }
     U.fx(d, 'minecraft:huge_explosion_emitter', U.add(at, U.v3(0, 1, 0)));
@@ -179,7 +179,7 @@ const S = {
   },
   stampede(p) {
     const d = p.dimension, n = power(p, 10), c = p.location;
-    pets(p, 'minecraft:wolf', '§6けものの むれ', 6, 2.5, 900);
+    pets(p, 'minecraft:wolf', '§6獣の群れ', 6, 2.5, 900);
     for (const e of U.enemies(d, c, 8)) { U.hurt(e, n, p); U.effect(e, 'levitation', 1, 2); }
     U.ringDust(d, [0.9, 0.7, 0.2], c, 4, 0.3, 28);
     U.fxn(d, 'minecraft:falling_dust_gravel_particle', U.add(c, U.v3(0, 0.3, 0)), 4, 0.2, 4, 40);
@@ -215,14 +215,14 @@ const S = {
     U.sound(d, 'game.player.attack.strong', p.location, 1, 1.2);
     const at = ray(p, { steps: 6, step: 0.8, draw: (q) => U.fx(d, 'minecraft:magic_critical_hit_emitter', q) });
     const e = U.enemies(d, at, 1.6)[0];
-    if (!e) { U.bar(p, '§7ぬすめる 相手が いない'); return; }
+    if (!e) { U.bar(p, '§7盗める相手がいない'); return; }
     U.hurt(e, n, p);
     const loot = pickLoot(STEAL);
     d.spawnItem(loot, U.add(e.location, U.v3(0, 1, 0)));
     U.fxn(d, 'minecraft:totem_particle', U.add(e.location, U.v3(0, 1, 0)), 0.3, 0.4, 0.3, 20);
     U.sound(d, 'random.pop', e.location, 1, 0.6);
     U.sound(d, 'note.bell', e.location, 1, 1.6);
-    U.msg(p, '§6なにかを ぬすんだ！');
+    U.msg(p, '§6何かを盗んだ！');
   },
   // ---------------- りゅうきし
   dbreath(p) {
@@ -335,12 +335,12 @@ function pickLoot(table) {
 export function cast(p, sid) {
   const s = SP[sid];
   if (!s) return;
-  if (job(p) !== s.job) { U.bar(p, `§7この わざは ${JOBS[s.job].name} にしか 使えない`); return; }
-  if ((cooldown.get(p.id) ?? 0) > system.currentTick) { U.bar(p, '§7まだ つかえない……'); return; }
+  if (job(p) !== s.job) { U.bar(p, `§7この技は ${JOBS[s.job].name}にしか使えない`); return; }
+  if ((cooldown.get(p.id) ?? 0) > system.currentTick) { U.bar(p, '§7まだ使えない……'); return; }
   const mp = U.get(p, 'mp', 0);
-  if (mp < s.mp) { U.bar(p, '§c魔力が たりない！'); return; }
+  if (mp < s.mp) { U.bar(p, '§c魔力が足りない！'); return; }
   U.set(p, 'mp', mp - s.mp);
   cooldown.set(p.id, system.currentTick + s.cd);
-  try { S[sid](p); } catch (e) { console.warn(`[つみき] わざ ${sid}: ${e}`); }
+  try { S[sid](p); } catch (e) { console.warn(`[つみき] 技 ${sid}: ${e}`); }
   U.bar(p, `§e§l${s.name}！`, 30);
 }

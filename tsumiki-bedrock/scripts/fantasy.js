@@ -12,7 +12,7 @@ for (const [k, F] of Object.entries(DATA.fantasy)) for (const b of F.biomes) BIO
 
 export const FANTASY = {
   fairy: {
-    title: '§d§l妖精の森', sub: 'ようせいたちが あそぶ ひかりの 森',
+    title: '§d§l妖精の森', sub: '妖精たちが遊ぶ光の森',
     mobs: ['pixie', 'pixie', 'shroom'], strong: 'treant',
     deco: [['fairy_shroom', 3], ['fairy_shroom_s', 4], ['fairy_crystal', 3]], decoChance: 0.6,
     ground: { from: ['minecraft:grass_block'], to: 'minecraft:moss_block', top: ['minecraft:pink_petals', 'minecraft:allium', 'minecraft:lily_of_the_valley', 'minecraft:red_mushroom'] },
@@ -23,7 +23,7 @@ export const FANTASY = {
     },
   },
   dark: {
-    title: '§5§l魔の森', sub: '日の光も とどかない のろわれた 森',
+    title: '§5§l魔の森', sub: '日の光も届かない呪われた森',
     mobs: ['shadowbeast', 'wisp', 'wisp'], strong: 'darkknight',
     deco: [['dark_spire', 3], ['dark_shroom', 4]], decoChance: 0.55,
     ground: { from: ['minecraft:grass_block', 'minecraft:podzol'], to: 'minecraft:mycelium', top: ['minecraft:brown_mushroom', 'minecraft:red_mushroom'] },
@@ -34,7 +34,7 @@ export const FANTASY = {
     },
   },
   silver: {
-    title: '§f§l白銀の森', sub: 'しろがねに かがやく しずかな 森',
+    title: '§f§l白銀の森', sub: '白銀に輝く静かな森',
     mobs: ['silverbug', 'icefairy', 'icefairy'], strong: 'silverknight',
     deco: [['silver_crystal', 3], ['silver_lamp', 4]], decoChance: 0.6,
     ground: { from: ['minecraft:grass_block'], to: 'minecraft:snow', top: [] },
@@ -44,7 +44,7 @@ export const FANTASY = {
     },
   },
   swamp: {
-    title: '§2§l毒の沼', sub: 'どくの きりが たちこめる 沼地',
+    title: '§2§l毒の沼', sub: '毒の霧が立ち込める沼地',
     mobs: ['toxslime', 'bogman', 'toxslime'], strong: 'bogwitch',
     deco: [['swamp_bones', 3], ['swamp_shroom', 4]], decoChance: 0.5,
     ground: { from: ['minecraft:grass_block', 'minecraft:dirt'], to: 'minecraft:mud', top: ['minecraft:brown_mushroom', 'minecraft:deadbush'] },
