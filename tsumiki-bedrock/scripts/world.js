@@ -127,6 +127,13 @@ function inside(s, l, pad = 0) {
   const [sx, sy, sz] = size(s.k), [ox, oy, oz] = s.o;
   return l.x >= ox - pad && l.x < ox + sx + pad && l.z >= oz - pad && l.z < oz + sz + pad && l.y >= oy - 8 && l.y < oy + sy + 12;
 }
+/** 町・ダンジョンなどの 予定地や 村長の 村の 近くか */
+export function nearSite(x, z, pad = 8) {
+  return nearElder(x, z) || load().some((s) => {
+    const [sx, , sz] = size(s.k);
+    return Math.abs(s.x - x) < sx / 2 + pad && Math.abs(s.z - z) < sz / 2 + pad;
+  });
+}
 export function inTown(l) { return load().some((s) => s.k === 'town' && inside(s, l, 6)); }
 
 // 入ったときの あいさつ（1人 1回）

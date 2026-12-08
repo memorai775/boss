@@ -145,7 +145,7 @@ export function equipMob(e, slots) {
 }
 
 // ---------------------------------------------------------------- ブロック
-const SOFT = /air|grass|fern|flower|bush|vine|snow_layer|torch|sapling|tulip|dandelion|poppy|orchid|allium|azure|daisy|cornflower|lily|rose|peony|lilac|sweet_berry|carpet|button|lever|pressure_plate|rail|web|light_block|structure_void|tsumiki:sp_/;
+const SOFT = /air|short_grass|tall_grass|seagrass|fern|flower|bush|vine|snow_layer|torch|sapling|tulip|dandelion|poppy|orchid|allium|azure|daisy|cornflower|lily|rose|peony|lilac|sweet_berry|carpet|button|lever|pressure_plate|rail|web|light_block|structure_void|tsumiki:sp_/;
 export function passable(dim, loc) {
   try {
     const b = dim.getBlock(loc);
@@ -161,7 +161,7 @@ export function ground(dim, x, z) {  // 木や 草を のぞいた 地面の 高
   for (let i = 0; i < 40; i++) {
     const bb = dim.getBlock({ x, y, z });
     if (!bb) return undefined;
-    if (bb.isAir || /leaves|log|wood|vine|grass|fern|flower|bush|mushroom|bamboo|sugar_cane|cactus|snow_layer|tulip|poppy|dandelion|azalea|moss_carpet|pumpkin|melon/.test(bb.typeId)) { y--; continue; }
+    if (bb.isAir || /leaves|log|wood|vine|short_grass|tall_grass|seagrass|fern|flower|bush|mushroom|bamboo|sugar_cane|cactus|snow_layer|tulip|poppy|dandelion|azalea|moss_carpet|pumpkin|melon/.test(bb.typeId)) { y--; continue; }
     return y;
   }
   return y;

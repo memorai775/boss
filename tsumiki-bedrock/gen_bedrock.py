@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""つみきの勇者（統合版アドオン）生成スクリプト。
+"""幻想の森（統合版アドオン。もとは「つみきの勇者」）生成スクリプト。
 
 python3 gen_bedrock.py で build/ に ビヘイビアーパック（BP）と リソースパック（RP）を作り、
-tsumiki-bedrock.mcaddon にまとめる。
+genso-no-mori.mcaddon にまとめる。
 
 ・敵やボスは、統合版の もともとの敵の データ（VANILLA_BP）を写して、名前・HP・大きさ・色を かえて作る
 ・建物は、ジャバ版データパック（../tsumiki-datapack/pack）の 構造物を 統合版の ブロックに 置きかえて .mcstructure にする
@@ -22,7 +22,7 @@ OUT = os.path.join(ROOT, 'build')
 BP = os.path.join(OUT, 'tsumiki_BP')
 RP = os.path.join(OUT, 'tsumiki_RP')
 NS = 'tsumiki'
-VERSION = [1, 0, 0]
+VERSION = [1, 1, 0]
 MIN_ENGINE = [1, 26, 10]
 SCRIPT_SERVER = '2.6.0'
 SCRIPT_UI = '2.0.0'
@@ -47,7 +47,7 @@ def uid(name):  # いつも 同じ UUID（作りなおしても かわらない�
 BP_UUID, RP_UUID = uid('bp'), uid('rp')
 put('tsumiki_BP/manifest.json', {
     'format_version': 2,
-    'header': {'name': 'つみきの勇者', 'description': '村長のクエスト・役職と魔法・町とダンジョン（ビヘイビアー）',
+    'header': {'name': '幻想の森', 'description': '幻想のバイオーム・役職と魔法・町とダンジョン（ビヘイビアー）',
                'uuid': BP_UUID, 'version': VERSION, 'min_engine_version': MIN_ENGINE},
     'modules': [{'type': 'data', 'uuid': uid('bp-data'), 'version': VERSION},
                 {'type': 'script', 'language': 'javascript', 'entry': 'scripts/main.js', 'uuid': uid('bp-script'), 'version': VERSION}],
@@ -56,7 +56,7 @@ put('tsumiki_BP/manifest.json', {
                      {'module_name': '@minecraft/server-ui', 'version': SCRIPT_UI}]})
 put('tsumiki_RP/manifest.json', {
     'format_version': 2,
-    'header': {'name': 'つみきの勇者', 'description': '村長のクエスト・役職と魔法・町とダンジョン（リソース）',
+    'header': {'name': '幻想の森', 'description': '幻想のバイオーム・役職と魔法・町とダンジョン（リソース）',
                'uuid': RP_UUID, 'version': VERSION, 'min_engine_version': MIN_ENGINE},
     'modules': [{'type': 'resources', 'uuid': uid('rp-res'), 'version': VERSION}],
     'dependencies': [{'uuid': BP_UUID, 'version': VERSION}]})
@@ -93,6 +93,19 @@ MOBS = {
     'snowman': dict(base='zombie', name='ゆきだるま兵', hp=30, scale=1.2, tint=('#ffffff', .75), spawn='minecraft:as_adult', fire=True),
     'mummy': dict(base='husk', name='ミイラ', hp=32, tint=('#f0e8c8', .6), spawn='minecraft:as_adult'),
     'skrider': dict(base='skeleton', name='ほねの騎兵', hp=30, tint=('#e8e8e8', .3)),
+    # --- 幻想の森の 魔物（バイオームごと。さいごの 1体は 強敵）
+    'pixie': dict(base='vex', name='いたずらようせい', hp=14, tint=('#ff80d0', .5)),
+    'shroom': dict(base='zombie', name='おどりキノコ', hp=24, scale=0.75, spd=1.15, tint=('#e04040', .45), spawn='minecraft:as_adult', fire=True),
+    'treant': dict(base='zombie', name='まよいの大樹', hp=70, scale=2.1, spd=0.75, atk=8, kb=0.9, tint=('#5a7a30', .6), spawn='minecraft:as_adult'),
+    'shadowbeast': dict(base='zoglin', name='かげのけもの', hp=34, tint=('#301040', .6), spawn='minecraft:as_adult'),
+    'wisp': dict(base='phantom', name='まよいびの おにび', hp=20, scale=0.7, tint=('#a040ff', .5)),
+    'darkknight': dict(base='wither_skeleton', name='やみの森の騎士', hp=64, scale=1.3, kb=0.6, tint=('#40206a', .5), fire=True),
+    'silverbug': dict(base='silverfish', name='ぎんいろの甲虫', hp=24, scale=2.6, atk=4, tint=('#e0f0ff', .55)),
+    'icefairy': dict(base='vex', name='こおりのようせい', hp=18, tint=('#a0f0ff', .55)),
+    'silverknight': dict(base='zombie', name='しろがねの騎士', hp=60, scale=1.3, kb=0.6, tint=('#d8e8f8', .6), spawn='minecraft:as_adult', fire=True),
+    'toxslime': dict(base='slime', name='どくぬまスライム', hp=24, tint=('#a0ff30', .45), spawn='spawn_medium'),
+    'bogman': dict(base='drowned', name='ぬまの もうじゃ', hp=32, tint=('#4a6a20', .5), spawn='minecraft:as_ranged_adult'),
+    'bogwitch': dict(base='witch', name='どくぬまの 魔女', hp=60, scale=1.25, tint=('#60c020', .45), fire=True),
     # --- 光る 強敵（エリート）・空の 敵
     'e_fire': dict(base='zombie', name='ほのおの騎士', hp=44, scale=1.35, tint=('#ff8020', .45), spawn='minecraft:as_adult', fire=True),
     'e_ice': dict(base='skeleton', name='こおりの射手', hp=36, scale=1.25, tint=('#60d8ff', .45), fire=True),
@@ -660,6 +673,157 @@ for s in STRUCTS:
     for m in _re.findall(rb'loot_tables/tsumiki/chests/[a-z_]+\.json', blob):
         assert 'tsumiki_BP/' + m.decode() in files, m
 
+# ================================================================= 幻想の バイオーム
+# 色（草・葉・空・水・きり）は リソースパックの 上書きで、すでに ある 世界にも すぐ 効く。
+# かざり（大きな キノコや 水晶など）は スクリプトが プレイヤーの 近くに 置いていく。
+FANTASY = {
+    'fairy': dict(name='妖精の森', biomes=['forest', 'forest_hills', 'flower_forest'],
+                  grass='#6fe8c0', foliage='#ff8fd8', sky='#c8a8ff', water='#6ff0ff', fog='#f0c8ff', fog_se=(0.55, 1.0)),
+    'dark': dict(name='魔の森', biomes=['roofed_forest', 'roofed_forest_mutated'],
+                 grass='#5a3a8a', foliage='#6a2a9a', sky='#3a1458', water='#7a3ab0', fog='#3a1a50', fog_se=(0.15, 0.7)),
+    'silver': dict(name='白銀の森', biomes=['birch_forest', 'birch_forest_hills', 'birch_forest_mutated', 'birch_forest_hills_mutated'],
+                   grass='#d0ecff', foliage='#e8f8ff', sky='#a8e8ff', water='#b8f8ff', fog='#e8f8ff', fog_se=(0.45, 1.0)),
+    'swamp': dict(name='毒の沼', biomes=['swampland', 'swampland_mutated', 'mangrove_swamp'],
+                  grass='#62a020', foliage='#3a7a10', sky='#8aa040', water='#80ff40', fog='#8ab040', fog_se=(0.2, 0.8)),
+}
+for fk, F in FANTASY.items():
+    for b in F['biomes']:
+        src = jsonc.load(os.path.join(VANILLA_RP, 'biomes', f'{b}.client_biome.json'))
+        c = src['minecraft:client_biome']['components']
+        c['minecraft:grass_appearance'] = {'color': F['grass']}
+        c['minecraft:foliage_appearance'] = {'color': F['foliage']}
+        c['minecraft:sky_color'] = {'sky_color': F['sky']}
+        c['minecraft:water_appearance'] = {'surface_color': F['water']}
+        c['minecraft:fog_appearance'] = {'fog_identifier': f'{NS}:fog_{fk}'}
+        put(f'tsumiki_RP/biomes/{b}.client_biome.json', src)
+    put(f'tsumiki_RP/fogs/{fk}_fog_setting.json', {
+        'format_version': '1.16.100',
+        'minecraft:fog_settings': {
+            'description': {'identifier': f'{NS}:fog_{fk}'},
+            'distance': {
+                'air': {'fog_start': F['fog_se'][0], 'fog_end': F['fog_se'][1], 'fog_color': F['fog'], 'render_distance_type': 'render'},
+                'water': {'fog_start': 0.0, 'fog_end': 60.0, 'fog_color': F['water'], 'render_distance_type': 'fixed'},
+            }}})
+
+
+def block_full(name, st=None):
+    name = name if ':' in name else 'minecraft:' + name
+    assert name in BSTATES, ('ない ブロック', name)
+    st = dict(st or {})
+    full = {}
+    for k in BSTATES[name]:
+        v = st.pop(k) if k in st else BPROPS[k][0]
+        assert v in BPROPS[k], (name, k, v)
+        full[k] = v
+    assert not st, (name, st)
+    return name, full
+
+
+def make_small(name, size, blocks):
+    """blocks: {(x,y,z): 'ブロック名' か ('ブロック名', {状態})}。書いていない 所は そのまま（空気で 上書きしない）"""
+    sx, sy, sz = size
+    bpal, bidx = [], {}
+    indices = [-1] * (sx * sy * sz)
+    for (x, y, z), b in blocks.items():
+        assert 0 <= x < sx and 0 <= y < sy and 0 <= z < sz, (name, x, y, z)
+        bn, st = (b, None) if isinstance(b, str) else b
+        bn, full = block_full(bn, st)
+        key = (bn, tuple(sorted((k, str(v)) for k, v in full.items())))
+        if key not in bidx:
+            bidx[key] = len(bpal)
+            bpal.append({'name': bn, 'states': full, 'version': BLOCK_VERSION})
+        indices[x * sy * sz + y * sz + z] = bidx[key]
+    root = {'format_version': 1, 'size': [sx, sy, sz],
+            'structure': {'block_indices': [indices, [-1] * len(indices)], 'entities': [],
+                          'palette': {'default': {'block_palette': bpal, 'block_position_data': {}}}},
+            'structure_world_origin': [0, 0, 0]}
+    put(f'tsumiki_BP/structures/{NS}/{name}.mcstructure', _le_tag('', root))
+    DECO_SIZE[name] = [sx, sy, sz]
+
+
+DECO_SIZE = {}
+
+
+def big_shroom(name, cap, spot, glow, stem_h=4, r=3):
+    n = 2 * r + 1
+    c = r
+    B = {}
+    for y in range(stem_h + 1):
+        B[(c, y, c)] = ('mushroom_stem', {'huge_mushroom_bits': 15})
+    for y, rr in ((stem_h + 1, r), (stem_h + 2, r - 1), (stem_h + 3, max(1, r - 2))):
+        for x in range(c - rr, c + rr + 1):
+            for z in range(c - rr, c + rr + 1):
+                if abs(x - c) == rr and abs(z - c) == rr:
+                    continue
+                B[(x, y, z)] = spot if (x * 7 + z * 3 + y) % 5 == 0 else cap
+    for dx, dz in ((r - 1, 0), (-(r - 1), 0), (0, r - 1), (0, -(r - 1))):
+        B[(c + dx, stem_h, c + dz)] = glow
+    make_small(name, (n, stem_h + 4, n), B)
+
+
+# 妖精の森
+big_shroom('fairy_shroom', 'pink_concrete', 'white_concrete', 'shroomlight', 4, 3)
+big_shroom('fairy_shroom_s', 'magenta_concrete', 'white_concrete', 'pearlescent_froglight', 2, 2)
+B = {}
+for (x, z) in ((2, 2), (1, 2), (3, 2), (2, 1), (2, 3)):
+    B[(x, 0, z)] = 'calcite'
+for y in range(1, 5):
+    B[(2, y, 2)] = 'amethyst_block'
+for (x, z, h) in ((1, 2, 2), (3, 2, 3), (2, 1, 1), (2, 3, 2)):
+    for y in range(1, h + 1):
+        B[(x, y, z)] = 'amethyst_block'
+B[(2, 5, 2)] = ('amethyst_cluster', {'minecraft:block_face': 'up'})
+B[(1, 3, 2)] = ('amethyst_cluster', {'minecraft:block_face': 'up'})
+B[(3, 4, 2)] = ('large_amethyst_bud', {'minecraft:block_face': 'up'})
+B[(0, 1, 2)] = ('pearlescent_froglight', {})
+make_small('fairy_crystal', (5, 6, 5), B)
+# 魔の森
+B = {}
+for x in range(1, 4):
+    for z in range(1, 4):
+        B[(x, 0, z)] = 'obsidian'
+for y in range(1, 7):
+    B[(2, y, 2)] = 'crying_obsidian'
+for (x, z, h) in ((1, 1, 3), (3, 3, 4), (1, 3, 2), (3, 1, 2), (2, 0, 1), (4, 2, 2)):
+    for y in range(0, h + 1):
+        B[(x, y, z)] = 'obsidian'
+B[(2, 7, 2)] = ('soul_lantern', {'hanging': False})
+make_small('dark_spire', (5, 8, 5), B)
+big_shroom('dark_shroom', 'purple_concrete', 'crying_obsidian', ('soul_lantern', {'hanging': True}), 4, 3)
+# 白銀の森
+B = {}
+for x in range(5):
+    for z in range(5):
+        if abs(x - 2) + abs(z - 2) <= 2:
+            B[(x, 0, z)] = 'packed_ice'
+for y in range(1, 7):
+    B[(2, y, 2)] = 'blue_ice'
+for (x, z, h) in ((1, 2, 3), (3, 2, 4), (2, 1, 2), (2, 3, 3)):
+    for y in range(1, h + 1):
+        B[(x, y, z)] = 'packed_ice'
+B[(2, 7, 2)] = ('end_rod', {'facing_direction': 1})
+B[(0, 0, 2)] = 'sea_lantern'
+B[(4, 0, 2)] = 'sea_lantern'
+make_small('silver_crystal', (5, 8, 5), B)
+B = {(1, 0, 1): 'calcite', (1, 1, 1): 'calcite', (1, 2, 1): 'calcite', (1, 3, 1): 'sea_lantern', (1, 4, 1): ('end_rod', {'facing_direction': 1}),
+     (0, 0, 1): 'calcite', (2, 0, 1): 'calcite', (1, 0, 0): 'calcite', (1, 0, 2): 'calcite'}
+make_small('silver_lamp', (3, 5, 3), B)
+# 毒の沼
+B = {}
+for z in (0, 2, 4):
+    for y in range(0, 4):
+        B[(0, y, z)] = ('bone_block', {'pillar_axis': 'y'})
+        B[(6, y, z)] = ('bone_block', {'pillar_axis': 'y'})
+    B[(1, 4, z)] = ('bone_block', {'pillar_axis': 'x'})
+    B[(5, 4, z)] = ('bone_block', {'pillar_axis': 'x'})
+    for x in range(2, 5):
+        B[(x, 5, z)] = ('bone_block', {'pillar_axis': 'x'})
+for x in range(0, 7):
+    B[(x, 5, 2)] = ('bone_block', {'pillar_axis': 'x'})
+B[(3, 4, 2)] = 'verdant_froglight'
+make_small('swamp_bones', (7, 6, 5), B)
+big_shroom('swamp_shroom', 'lime_concrete', 'green_concrete', 'ochre_froglight', 3, 2)
+
 # ================================================================= スクリプト用の 表（data.js）
 DATA = {
     'jobs': JOBS,
@@ -669,6 +833,8 @@ DATA = {
     'mobs': {k: dict(name=M['name'], hp=M['hp'], base=M['base'], boss=bool(M.get('boss'))) for k, M in MOBS.items()},
     'spots': {s: SPOTS_FOUND.get(s, []) for s in STRUCTS},
     'sizes': SITE_INFO,
+    'deco': DECO_SIZE,
+    'fantasy': {k: dict(name=F['name'], biomes=['minecraft:' + b for b in F['biomes']]) for k, F in FANTASY.items()},
 }
 put('tsumiki_BP/scripts/data.js', '// gen_bedrock.py が 作る 表。手で かえないでください。\nexport const DATA = ' +
     json.dumps(DATA, ensure_ascii=False, indent=1) + ';\n')
@@ -677,12 +843,12 @@ for f in os.listdir(os.path.join(ROOT, 'scripts')):
         put(f'tsumiki_BP/scripts/{f}', open(os.path.join(ROOT, 'scripts', f), encoding='utf-8').read())
 
 # ================================================================= ことば
-LANG['pack.name'] = 'つみきの勇者'
-LANG['pack.description'] = '村長のクエスト・役職と魔法・町とダンジョン'
+LANG['pack.name'] = '幻想の森'
+LANG['pack.description'] = '幻想のバイオーム・役職と魔法・町とダンジョン'
 lang = ''.join(f'{k}={v}\n' for k, v in LANG.items())
 for code in ('ja_JP', 'en_US'):
     put(f'tsumiki_RP/texts/{code}.lang', lang)
-    put(f'tsumiki_BP/texts/{code}.lang', f'pack.name=つみきの勇者\npack.description=村長のクエスト・役職と魔法・町とダンジョン\n')
+    put(f'tsumiki_BP/texts/{code}.lang', f'pack.name=幻想の森\npack.description=幻想のバイオーム・役職と魔法・町とダンジョン\n')
 put('tsumiki_RP/texts/languages.json', ['ja_JP', 'en_US'])
 put('tsumiki_BP/texts/languages.json', ['ja_JP', 'en_US'])
 
@@ -694,7 +860,7 @@ for path, body in files.items():
     os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p, 'wb') as f:
         f.write(body)
-addon = os.path.join(ROOT, 'tsumiki-bedrock.mcaddon')
+addon = os.path.join(ROOT, 'genso-no-mori.mcaddon')
 with zipfile.ZipFile(addon, 'w', zipfile.ZIP_DEFLATED) as z:
     for path in sorted(files):
         z.writestr(zipfile.ZipInfo(path, (2026, 1, 1, 0, 0, 0)), files[path], zipfile.ZIP_DEFLATED)

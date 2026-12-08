@@ -5,6 +5,7 @@ import * as U from './util.js';
 import { gain } from './player.js';
 import { bossTick, isBoss } from './bosses.js';
 import { inTown } from './world.js';
+import { fantasyAt, fantasyReplace } from './fantasy.js';
 
 // ---------------------------------------------------------------- 名前と 装備
 const LOOK = {
@@ -32,7 +33,22 @@ const LOOK = {
   e_poison: ['§2§lどくぐもの女王', {}],
   wyvern: ['§c§lひりゅう', {}],
   goldslime: ['§6§lきんいろぷるキューブ', {}],
+  // 幻想の森
+  pixie: ['§d§lいたずらようせい', { mainhand: 'golden_sword' }],
+  shroom: ['§c§lおどりキノコ', { head: 'red_mushroom_block' }],
+  treant: ['§2§lまよいの大樹', { head: 'oak_leaves' }],
+  shadowbeast: ['§5§lかげのけもの', {}],
+  wisp: ['§d§lまよいびの おにび', {}],
+  darkknight: ['§5§lやみの森の騎士', { mainhand: 'netherite_sword', head: 'netherite_helmet', chest: 'netherite_chestplate' }],
+  silverbug: ['§f§lぎんいろの甲虫', {}],
+  icefairy: ['§b§lこおりのようせい', { mainhand: 'diamond_sword' }],
+  silverknight: ['§f§lしろがねの騎士', { mainhand: 'iron_sword', offhand: 'shield', head: 'iron_helmet', chest: 'iron_chestplate' }],
+  toxslime: ['§a§lどくぬまスライム', {}],
+  bogman: ['§2§lぬまの もうじゃ', { mainhand: 'trident' }],
+  bogwitch: ['§a§lどくぬまの 魔女', {}],
 };
+/** 強敵（たおすと ごほうびが 多い） */
+const STRONG = ['treant', 'darkknight', 'silverknight', 'bogwitch'];
 
 export function spawnMon(k, dim, loc, fx = true) {
   let e;
@@ -48,7 +64,7 @@ export function spawnMon(k, dim, loc, fx = true) {
       h.getComponent('minecraft:rideable')?.addRider(e);
     } catch { }
   }
-  if (k.startsWith('e_')) U.fxn(dim, 'minecraft:totem_particle', U.add(loc, U.v3(0, 1, 0)), 0.4, 0.8, 0.4, 20);
+  if (k.startsWith('e_') || STRONG.includes(k)) U.fxn(dim, 'minecraft:totem_particle', U.add(loc, U.v3(0, 1, 0)), 0.4, 0.8, 0.4, 20);
   if (fx) U.fxn(dim, 'minecraft:basic_portal_particle', U.add(loc, U.v3(0, 1, 0)), 0.4, 0.8, 0.4, 30);
   return e;
 }
@@ -80,6 +96,8 @@ export function onSpawn(e) {
     if (r <= 7) k = ZOMB.includes(t) ? 'e_fire' : SKEL.includes(t) ? 'e_ice' : SPID.includes(t) ? 'e_poison' : undefined;
     else k = (CONVERT[t] ?? []).find(([a, b]) => r >= a && r <= b)?.[2];
   }
+  const fk = fantasyAt(e.dimension, e.location);  // 幻想の バイオームでは その森の 魔物に なりやすい
+  if (fk && !k?.startsWith('e_') && k !== 'goldslime') k = fantasyReplace(fk) ?? k;
   if (!k) return;
   const loc = e.location, dim = e.dimension;
   e.remove();
@@ -138,6 +156,64 @@ const AURA = {
   e_ice: (d, c) => { U.fxn(d, 'minecraft:snowflake_particle', U.add(c, U.v3(0, 1, 0)), 0.35, 0.6, 0.35, 4); U.fx(d, 'minecraft:endrod', U.add(c, U.v3(0, 1.5, 0))); },
   e_poison: (d, c) => { for (let i = 0; i < 4; i++) U.dust(d, U.add(c, U.v3(Math.random() * 1.2 - 0.6, 0.6, Math.random() * 1.2 - 0.6)), 0.3, 0.9, 0.2); },
   wyvern: (d, c) => { U.fxn(d, 'minecraft:basic_flame_particle', c, 1.2, 0.4, 1.2, 6); U.fx(d, 'minecraft:basic_smoke_particle', c); },
+  // 幻想の森
+  pixie: (d, c) => { U.dust(d, U.add(c, U.v3(0, 0.5, 0)), 1, 0.5, 0.9); U.dust(d, U.add(c, U.v3(0.3, 0.8, -0.3)), 1, 0.9, 1); },
+  shroom: (d, c) => U.dust(d, U.add(c, U.v3(Math.random() - 0.5, 1, Math.random() - 0.5)), 1, 0.3, 0.3),
+  treant: (d, c) => U.dust(d, U.add(c, U.v3(Math.random() * 2 - 1, 3.5, Math.random() * 2 - 1)), 0.3, 0.8, 0.2),
+  shadowbeast: (d, c) => U.fxn(d, 'minecraft:basic_smoke_particle', U.add(c, U.v3(0, 0.6, 0)), 0.4, 0.3, 0.4, 3),
+  wisp: (d, c) => { U.dust(d, U.add(c, U.v3(0, 0.6, 0)), 0.65, 0.2, 1); U.fx(d, 'minecraft:soul_particle', U.add(c, U.v3(0, 0.4, 0))); },
+  darkknight: (d, c) => { U.fxn(d, 'minecraft:soul_particle', U.add(c, U.v3(0, 1.2, 0)), 0.4, 0.8, 0.4, 2); U.dust(d, U.add(c, U.v3(0, 2.2, 0)), 0.5, 0.1, 0.8); },
+  silverbug: (d, c) => U.fx(d, 'minecraft:endrod', U.add(c, U.v3(0, 0.5, 0))),
+  icefairy: (d, c) => { U.fx(d, 'minecraft:snowflake_particle', U.add(c, U.v3(0, 0.5, 0))); U.dust(d, U.add(c, U.v3(0, 0.7, 0)), 0.6, 0.95, 1); },
+  silverknight: (d, c) => { U.fxn(d, 'minecraft:snowflake_particle', U.add(c, U.v3(0, 1, 0)), 0.4, 0.8, 0.4, 3); U.fx(d, 'minecraft:endrod', U.add(c, U.v3(0, 2.4, 0))); },
+  toxslime: (d, c) => U.dust(d, U.add(c, U.v3(Math.random() - 0.5, 0.6, Math.random() - 0.5)), 0.6, 1, 0.2),
+  bogman: (d, c) => U.dust(d, U.add(c, U.v3(0, 0.3, 0)), 0.35, 0.6, 0.15),
+  bogwitch: (d, c) => { U.fxn(d, 'minecraft:evoker_spell', U.add(c, U.v3(0, 1.5, 0)), 0.4, 0.6, 0.4, 2); U.dust(d, U.add(c, U.v3(0, 2.4, 0)), 0.4, 1, 0.2); },
+};
+// 幻想の森の 魔物の わざ（10tickごとに 数を ふやし、t に なったら つかう）
+const SKILL = {
+  darkknight: { t: 8, f: (e) => breath(e, 'soul', 12, 9) },
+  silverknight: { t: 8, f: (e) => breath(e, 'ice', 12, 9) },
+  bogwitch: { t: 8, f: (e) => breath(e, 'poison', 14, 10) },
+  icefairy: { t: 10, f: (e) => breath(e, 'ice', 7, 6) },
+  treant: {  // 根っこ：足もとから 根が つき出る
+    t: 8, f: (e) => {
+      const tg = U.targets(e.dimension, e.location, 8)[0];
+      if (!tg) return false;
+      const d = e.dimension, at = tg.location;
+      U.sound(d, 'dig.grass', at, 1, 0.6);
+      for (let i = 0; i < 10; i++) U.dust(d, U.add(at, U.v3(Math.random() * 1.6 - 0.8, Math.random() * 1.5, Math.random() * 1.6 - 0.8)), 0.45, 0.3, 0.1);
+      for (const q of U.targets(d, at, 1.8)) { U.hurt(q, 5, e); U.effect(q, 'slowness', 3, 2, true); }
+      U.msg(tg, '§2足もとから 木の根が つき出た！');
+      return true;
+    },
+  },
+  shroom: {  // ほうし：近くに いると どく と めまい
+    t: 6, f: (e) => {
+      const d = e.dimension, list = U.targets(d, e.location, 3.5);
+      if (!list.length) return false;
+      for (let i = 0; i < 14; i++) U.dust(d, U.add(e.location, U.v3(Math.random() * 3 - 1.5, Math.random() * 1.6, Math.random() * 3 - 1.5)), 1, 0.85, 0.3);
+      for (const q of list) { U.effect(q, 'poison', 3, 0, true); U.effect(q, 'nausea', 5, 0, true); }
+      return true;
+    },
+  },
+  toxslime: {  // どくの からだ：ふれると どく
+    t: 2, f: (e) => {
+      const list = U.targets(e.dimension, e.location, 1.8);
+      for (const q of list) U.effect(q, 'poison', 2, 0, true);
+      return list.length > 0;
+    },
+  },
+  pixie: {  // いたずら：ふわっと うかされる
+    t: 12, f: (e) => {
+      const tg = U.targets(e.dimension, e.location, 6)[0];
+      if (!tg) return false;
+      U.effect(tg, 'levitation', 1, 1, true);
+      U.fxn(e.dimension, 'minecraft:villager_happy', tg.location, 0.4, 0.5, 0.4, 8);
+      U.msg(tg, '§dようせいの いたずらで 体が うきあがった！');
+      return true;
+    },
+  },
 };
 const ELITE_BREATH = { e_fire: 'fire', e_ice: 'ice', e_poison: 'poison' };
 const timer = new Map();
@@ -169,6 +245,8 @@ function tickOne(e) {
   timer.set(e.id, t);
   if (ELITE_BREATH[k] && t >= 8 && breath(e, ELITE_BREATH[k], 12, 9)) timer.set(e.id, 0);
   if (k === 'wyvern' && t >= 8 && breath(e, 'fire', 28, 22)) timer.set(e.id, 0);
+  const S = SKILL[k];
+  if (S && near && t >= S.t && S.f(e)) timer.set(e.id, 0);
 }
 
 // ---------------------------------------------------------------- 夜空の ひりゅう（1分ごと）
@@ -212,7 +290,7 @@ export function onKill(dead, killer) {
     U.giveId(killer, 'minecraft:gold_ingot', 3);
     U.msg(killer, '§6きんいろぷるキューブを たおした！ けいけんちが たくさん 入った！');
     U.psound(killer, 'note.bell', 1, 1.5);
-  } else if (k.startsWith('e_') || k === 'wyvern') {
+  } else if (k.startsWith('e_') || k === 'wyvern' || STRONG.includes(k)) {
     gain(killer, base + 50);
     U.giveId(killer, 'minecraft:emerald', 2);
     U.msg(killer, '§6強敵を たおした！ けいけんち +50 と エメラルドを 手に入れた！');

@@ -1,5 +1,6 @@
-// つみきの勇者（統合版）: 入口。できごとと くりかえし処理を つなぐ
+// 幻想の森（統合版。もとは つみきの勇者）: 入口。できごとと くりかえし処理を つなぐ
 import { world, system, EntityInitializationCause } from '@minecraft/server';
+import { fantasyPlayerTick, fantasySpawnTick, decorateTick, saveMarks } from './fantasy.js';
 import * as U from './util.js';
 import { init, apply, tick10, guideMenu, atkBonus, armorOf, giveSpells, mpMax } from './player.js';
 import { questTick, ensureElder } from './quests.js';
@@ -97,6 +98,7 @@ system.runInterval(U.safe(() => {
       tick10(p);
       questTick(p);
       mapHud(p);
+      fantasyPlayerTick(p);
       const s = p.isSleeping;
       if (s && !sleeping.get(p.id)) U.addv(p, 'sleeps', 1);
       sleeping.set(p.id, s);
@@ -108,7 +110,10 @@ system.runInterval(U.safe(() => {
 system.runInterval(U.safe(visits), 20);
 system.runInterval(U.safe(discover), 40);
 system.runInterval(U.safe(wyvernCheck), 1200);
+system.runInterval(U.safe(decorateTick), 20);
+system.runInterval(U.safe(fantasySpawnTick), 400);
+system.runInterval(U.safe(saveMarks), 200);
 
 world.afterEvents.worldLoad.subscribe(() => {
-  world.sendMessage('§6[つみきの勇者] §fアドオンを 読みこみました。「ぼうけんのしょ」で あそびかたが 見られます。');
+  world.sendMessage('§d[幻想の森] §fアドオンを 読みこみました。「ぼうけんのしょ」で あそびかたが 見られます。');
 });
