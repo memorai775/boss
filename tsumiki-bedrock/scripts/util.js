@@ -145,7 +145,8 @@ export function enemies(dim, loc, r) {
 }
 export function hurt(e, amount, by, cause = EntityDamageCause.magic) {
   try {
-    if (by && valid(by)) e.applyDamage(amount, { cause, damagingEntity: by });
+    // プレイヤー同士は 世界の「仲間を攻撃」の 設定に 左右されないよう、攻撃した 人を つけずに 当てる
+    if (by && valid(by) && !(e.typeId === 'minecraft:player' && by.typeId === 'minecraft:player')) e.applyDamage(amount, { cause, damagingEntity: by });
     else e.applyDamage(amount, { cause });
   } catch { }
 }

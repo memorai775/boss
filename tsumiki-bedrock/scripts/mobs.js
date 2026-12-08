@@ -55,7 +55,7 @@ export function spawnMon(k, dim, loc, fx = true) {
   let e;
   try { e = dim.spawnEntity(`tsumiki:${k}`, loc); } catch { return undefined; }
   const [name, gear] = LOOK[k] ?? [DATA.mobs[k]?.name ?? k, {}];
-  e.nameTag = name;
+  // 頭の 上に 名前は 出さない（名前は 倒したときの お知らせに だけ 使う）
   U.equipMob(e, gear);
   if (k === 'goldslime') U.effect(e, 'speed', 99999, 2);
   if (k === 'skrider') {

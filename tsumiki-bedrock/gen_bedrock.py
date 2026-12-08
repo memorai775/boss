@@ -177,7 +177,7 @@ def make_mob(k, M):
         comps['minecraft:knockback_resistance'] = {'value': M['kb']}
     if M.get('fire'):
         comps['minecraft:fire_immune'] = {}
-    comps['minecraft:nameable'] = {'always_show': True, 'allow_name_tag_renaming': False}
+    comps['minecraft:nameable'] = {'always_show': False, 'allow_name_tag_renaming': False}
     fam = comps.setdefault('minecraft:type_family', {'family': []})['family']
     for f in ('tsumiki', 'tk_boss' if M.get('boss') else 'tk_mon'):
         if f not in fam:
@@ -432,6 +432,8 @@ for k, M in MOBS.items():
         sc = CLIENT['minecraft:slime']['minecraft:client_entity']['description'].get('scripts', {})
         KEEP_SCRIPTS[k] = {x: sc[x] for x in ('pre_animation', 'scaleX', 'scaleY', 'scaleZ') if x in sc}
 models.make_all(put, png, MOBS, KEEP_SCRIPTS)
+import gear  # noqa: E402
+gear.make_all(put, png)  # 剣・斧・防具の 絵を 描きなおす
 
 
 def icon_png():  # パックの アイコン（つみき と 剣）

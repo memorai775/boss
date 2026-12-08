@@ -17,13 +17,13 @@ const flat = (p) => { const v = p.getViewDirection(); const n = Math.hypot(v.x, 
 
 // 視線の 先へ 1歩ずつ 進む。敵か 壁に 当たった 場所を かえす（pierce なら 通りぬけて 全員に onEnemy）
 /** @param {any} p @param {{steps?: number, step?: number, hitR?: number, draw?: (q: any) => void, pierce?: boolean, onEnemy?: (e: any) => void}} [o] */
-function ray(p, { steps = 40, step = 0.7, hitR = 1.3, draw, pierce = false, onEnemy } = {}) {
+function ray(p, { steps = 40, step = 0.7, hitR = 2.2, draw, pierce = false, onEnemy } = {}) {
   const d = p.dimension, v = p.getViewDirection();
   let pos = U.add(eye(p), v);
   const hit = new Set();
   for (let i = 0; i < steps; i++) {
     draw?.(pos);
-    const es = U.enemies(d, pos, pierce ? 1.4 : hitR);
+    const es = hitList(p, d, pos, pierce ? 2.2 : hitR);
     if (pierce) { for (const e of es) if (!hit.has(e.id)) { hit.add(e.id); onEnemy?.(e); } }
     else if (es.length) return pos;
     if (!U.passable(d, pos)) return pos;
@@ -31,7 +31,13 @@ function ray(p, { steps = 40, step = 0.7, hitR = 1.3, draw, pierce = false, onEn
   }
   return pos;
 }
-const dmgAll = (p, c, r, n, more) => { for (const e of U.enemies(p.dimension, c, r)) { U.hurt(e, n, p); more?.(e); } };
+// 当たる 相手：魔物と、使った 本人 以外の プレイヤー（友だちにも 当たる）
+function hitList(p, d, c, r) {
+  const list = U.enemies(d, c, r);
+  try { for (const q of U.targets(d, c, r)) if (!U.valid(p) || q.id !== p.id) list.push(q); } catch { }
+  return list;
+}
+const dmgAll = (p, c, r, n, more) => { for (const e of hitList(p, p.dimension, c, r * 1.3)) { U.hurt(e, n, p); more?.(e); } };
 
 const S = {
   // ---------------- まほうつかい
@@ -49,7 +55,7 @@ const S = {
     U.sound(d, 'mob.evocation_illager.cast_spell', p.location, 1, 1.2);
     const at = ray(p, { steps: 40, step: 1, draw: (q) => U.fx(d, 'minecraft:electric_spark_particle', q) });
     bolt(d, at);
-    const es = U.enemies(d, at, 8).sort((a, b) => U.dist(a.location, at) - U.dist(b.location, at)).slice(0, 4);
+    const es = hitList(p, d, at, 10.8).sort((a, b) => U.dist(a.location, at) - U.dist(b.location, at)).slice(0, 4);
     for (const e of es) { bolt(d, e.location); U.hurt(e, n, p); U.effect(e, 'slowness', 2, 3); }
   },
   meteor(p) {
@@ -68,7 +74,7 @@ const S = {
   // ---------------- そうりょ
   heal(p) {
     const d = p.dimension, c = p.location;
-    for (const q of d.getPlayers({ location: c, maxDistance: 8 })) {
+    for (const q of d.getPlayers({ location: c, maxDistance: 12 })) {
       U.effect(q, 'instant_health', 0.05, lv(p) >= 10 ? 1 : 0);
       U.effect(q, 'regeneration', 5, 0);
       U.fxn(d, 'minecraft:heart_particle', U.add(q.location, U.v3(0, 2, 0)), 0.4, 0.3, 0.4, 5);
@@ -80,7 +86,7 @@ const S = {
   },
   guard(p) {
     const d = p.dimension, c = p.location;
-    for (const q of d.getPlayers({ location: c, maxDistance: 8 })) {
+    for (const q of d.getPlayers({ location: c, maxDistance: 12 })) {
       U.effect(q, 'resistance', 20, 1);
       U.effect(q, 'absorption', 20, 1);
       U.fxn(d, 'minecraft:enchanting_table_particle', U.add(q.location, U.v3(0, 1, 0)), 0.5, 1, 0.5, 40);
@@ -92,7 +98,7 @@ const S = {
   },
   holy(p) {
     const d = p.dimension, n = power(p, 14);
-    for (const e of U.enemies(d, p.location, 10)) {
+    for (const e of hitList(p, d, p.location, 13.5)) {
       U.column(d, ['minecraft:endrod', 'minecraft:glow_particle'], e.location, 10, false);
       U.hurt(e, U.isUndead(e) ? n * 2 : n, p);
     }
@@ -112,7 +118,7 @@ const S = {
     const d = p.dimension, c = p.location;
     U.effect(p, 'strength', 15, 0);
     U.effect(p, 'resistance', 15, 0);
-    for (const e of U.enemies(d, c, 12)) {
+    for (const e of U.enemies(d, c, 12)) {  // 雄叫びは 魔物だけ
       U.effect(e, 'weakness', 10, 1); U.effect(e, 'slowness', 3, 2);
       U.fxn(d, 'minecraft:villager_angry', U.add(e.location, U.v3(0, 1.5, 0)), 0.3, 0.3, 0.3, 3);
     }
@@ -130,7 +136,7 @@ const S = {
         U.fxn(d, 'minecraft:falling_dust_gravel_particle', U.add(c, U.v3(0, 0.3, 0)), 0.6, 0.2, 0.6, 10);
         U.fx(d, 'minecraft:explosion_particle', c);
         U.fx(d, 'minecraft:lava_particle', c);
-        for (const e of U.enemies(d, c, 2.2)) {
+        for (const e of hitList(p, d, c, 3.0)) {
           if (hit.has(e.id)) continue;
           hit.add(e.id); U.hurt(e, n, p); U.effect(e, 'levitation', 1, 4);
         }
@@ -180,7 +186,7 @@ const S = {
   stampede(p) {
     const d = p.dimension, n = power(p, 10), c = p.location;
     pets(p, 'minecraft:wolf', '§6獣の群れ', 6, 2.5, 900);
-    for (const e of U.enemies(d, c, 8)) { U.hurt(e, n, p); U.effect(e, 'levitation', 1, 2); }
+    for (const e of hitList(p, d, c, 10.8)) { U.hurt(e, n, p); U.effect(e, 'levitation', 1, 2); }
     U.ringDust(d, [0.9, 0.7, 0.2], c, 4, 0.3, 28);
     U.fxn(d, 'minecraft:falling_dust_gravel_particle', U.add(c, U.v3(0, 0.3, 0)), 4, 0.2, 4, 40);
     U.sound(d, 'mob.wolf.growl', c, 1, 0.8);
@@ -195,7 +201,7 @@ const S = {
     for (let i = 0; i < 8; i++) {
       if (!U.passable(d, pos) || !U.passable(d, U.add(pos, U.v3(0, 1, 0)))) break;
       U.fxn(d, 'minecraft:basic_portal_particle', U.add(pos, U.v3(0, 1, 0)), 0.2, 0.5, 0.2, 4);
-      for (const e of U.enemies(d, pos, 1.8)) if (!hit.has(e.id)) { hit.add(e.id); U.hurt(e, n, p); }
+      for (const e of hitList(p, d, pos, 2.4)) if (!hit.has(e.id)) { hit.add(e.id); U.hurt(e, n, p); }
       last = pos;
       pos = U.add(pos, f);
     }
@@ -214,7 +220,7 @@ const S = {
     const d = p.dimension, n = power(p, 15);
     U.sound(d, 'game.player.attack.strong', p.location, 1, 1.2);
     const at = ray(p, { steps: 6, step: 0.8, draw: (q) => U.fx(d, 'minecraft:magic_critical_hit_emitter', q) });
-    const e = U.enemies(d, at, 1.6)[0];
+    const e = U.enemies(d, at, 2.5)[0];
     if (!e) { U.bar(p, '§7盗める相手がいない'); return; }
     U.hurt(e, n, p);
     const loot = pickLoot(STEAL);
@@ -234,7 +240,7 @@ const S = {
       const r = 0.6 + k * 0.28;
       U.fxn(d, 'minecraft:basic_flame_particle', pos, r * 0.35, r * 0.35, r * 0.35, 4 + k);
       U.fx(d, 'minecraft:lava_particle', pos);
-      for (const e of U.enemies(d, pos, r)) if (!hit.has(e.id)) { hit.add(e.id); U.hurt(e, n, p); U.fire(e, 4); }
+      for (const e of hitList(p, d, pos, r * 1.35)) if (!hit.has(e.id)) { hit.add(e.id); U.hurt(e, n, p); U.fire(e, 4); }
       if (!U.passable(d, pos)) break;
       pos = U.add(pos, U.mul(v, 0.9));
     }
@@ -249,7 +255,7 @@ const S = {
     U.fxn(d, 'minecraft:basic_flame_particle', at, 1.5, 0.3, 1.5, 50);
     U.ringFx(d, 'minecraft:blue_flame_particle', at, 3, 0.2, 24);
     U.sound(d, 'random.explode', at, 1, 0.7);
-    for (const e of U.enemies(d, at, 4)) { U.hurt(e, n, p); U.effect(e, 'levitation', 1, 2); }
+    for (const e of hitList(p, d, at, 5.4)) { U.hurt(e, n, p); U.effect(e, 'levitation', 1, 2); }
   },
   tornado(p) {
     const d = p.dimension, c = U.add(p.location, U.mul(flat(p), 3));
@@ -267,7 +273,7 @@ const S = {
           if (l % 3 === 0) U.fx(d, 'minecraft:lava_particle', { x: c.x + r * Math.cos(a), y: c.y + l * 0.6, z: c.z + r * Math.sin(a) });
         }
         if (ph === 0) {
-          for (const e of U.enemies(d, c, 4.5)) { U.hurt(e, 5, U.valid(p) ? p : undefined); U.fire(e, 3); U.effect(e, 'levitation', 1, 1); }
+          for (const e of hitList(p, d, c, 6.1)) { U.hurt(e, 5, U.valid(p) ? p : undefined); U.fire(e, 3); U.effect(e, 'levitation', 1, 1); }
           U.sound(d, 'mob.blaze.shoot', c, 0.6, 0.6);
         }
       } catch { t = 999; }

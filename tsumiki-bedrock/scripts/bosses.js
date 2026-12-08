@@ -270,7 +270,7 @@ export function summonBoss(k, dim, loc, force = false) {
   if (!force && bossAlive(k)) return undefined;
   let b;
   try { b = dim.spawnEntity(`tsumiki:${k}`, loc); } catch (e) { console.warn(`[つみき] ボス ${k}: ${e}`); return undefined; }
-  b.nameTag = B.name;
+  // ボスも 頭の 上の 名前は 出さない（ボスの 体力バーには 名前が 出る）
   if (B.gear) U.equipMob(b, B.gear);
   U.fx(dim, 'minecraft:huge_explosion_emitter', U.add(loc, U.v3(0, 1, 0)));
   U.fxn(dim, 'minecraft:endrod', U.add(loc, U.v3(0, 2, 0)), 2, 2, 2, 40);
