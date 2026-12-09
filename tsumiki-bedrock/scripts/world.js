@@ -268,14 +268,14 @@ export function mapHud(p) {
   }
   const dx = tx - p.location.x, dz = tz - p.location.z, dd = Math.hypot(dx, dz);
   if (dd < (k === 'treasure' ? 3 : 20)) {
-    U.bar(p, k === 'treasure' ? '§6§lこの真下を掘ろう！（印の場所）' : `§a§l${DATA.maps[k]}§r§aの目的地に着いた！`);
+    U.actionbar(p, k === 'treasure' ? '§6§lこの真下を掘ろう！（印の場所）' : `§a§l${DATA.maps[k]}§r§aの目的地に着いた！`);
     return;
   }
   const ang = Math.atan2(-dx, dz) * 180 / Math.PI;  // 0=南 90=西
   const dir = DIRS[((Math.round(ang / 45) % 8) + 8) % 8];
   const rel = ang - p.getRotation().y;
   const arrow = ARROWS[((Math.round(rel / 45) % 8) + 8) % 8];
-  U.bar(p, `§6${DATA.maps[k]}§f：${dir}へ ${Math.round(dd)}ブロック（§e§l${arrow}§r§f）`);
+  U.actionbar(p, `§6${DATA.maps[k]}§f：${dir}へ ${Math.round(dd)}ブロック（§e§l${arrow}§r§f）`);
 }
 
 // ================================================================= しかけブロック

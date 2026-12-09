@@ -364,13 +364,17 @@ function castCircle(p, sid) {
 export function cast(p, sid) {
   const s = SP[sid];
   if (!s) return;
-  if (job(p) !== s.job) { U.bar(p, `§7この技は ${JOBS[s.job].name}にしか使えない`); return; }
-  if ((cooldown.get(p.id) ?? 0) > system.currentTick) { U.bar(p, '§7まだ使えない……'); return; }
+  if (job(p) !== s.job) return;
+  const cat = `tsumiki_sp_${sid}`;
+  let left = 0;
+  try { left = p.getItemCooldown(cat); } catch { }
+  if (left > 0 || (cooldown.get(p.id + sid) ?? 0) > system.currentTick) return;
   const mp = U.get(p, 'mp', 0);
-  if (mp < s.mp) { U.bar(p, '§c魔力が足りない！'); return; }
+  if (mp < s.mp) { try { p.playSound('note.bass', { volume: 0.6 }); } catch { } return; }
   U.set(p, 'mp', mp - s.mp);
-  cooldown.set(p.id, system.currentTick + s.cd);
+  cooldown.set(p.id + sid, system.currentTick + s.cd);
+  // 手に 持っている 技の 道具に 待ち時間の くもりを かける（クロスボウや エンダーパールと 同じ 表示）
+  try { p.startItemCooldown(cat, s.cd); } catch { }
   castCircle(p, sid);
   try { S[sid](p); } catch (e) { console.warn(`[つみき] 技 ${sid}: ${e}`); }
-  U.bar(p, `§e§l${s.name}！`, 30);
 }

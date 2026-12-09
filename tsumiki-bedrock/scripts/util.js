@@ -29,39 +29,29 @@ export function wget(k, d = undefined) { const v = world.getDynamicProperty(k); 
 export function wset(k, v) { world.setDynamicProperty(k, v); }
 
 // ---------------------------------------------------------------- 文字・音・光
-// お知らせは チャットにも 画面の まんなかにも 出さず、左がわに 小さく 出す（最大 4行・4秒ほど）。
-// 魔力ゲージも 同じ タイトルの 文字で 送る：先頭 12文字が ゲージの 値、のこりが お知らせ。
+// 左がわの お知らせは 出さない（じゃまなので 消した）。
+// 魔力ゲージの 値だけを タイトルの 文字で 送る：先頭 12文字が ゲージの 値。
 // 画面の 位置・大きさ・ゲージの 絵は リソースパックの ui/hud_screen.json で 決めている
-const notes = new Map();
 const shown = new Map();
 const heads = new Map();
-function plain(t) { return String(t).replace(/§l/g, ''); }
-/** 小さな お知らせ */
-export function note(p, t, ticks = 80) {
-  if (!t) return;
-  const list = (notes.get(p.id) ?? []).filter((n) => n.until > system.currentTick && n.t !== plain(t));
-  list.push({ t: plain(t), until: system.currentTick + ticks });
-  while (list.length > 4) list.shift();
-  notes.set(p.id, list);
-  showNotes(p);
-}
+/** お知らせ（今は 何も 出さない） */
+export function note(_p, _t, _ticks = 80) { }
 function showNotes(p, force = false) {
-  const list = notes.get(p.id) ?? [];
-  const text = (heads.get(p.id) ?? 'tk--' + ' '.repeat(8)) + list.map((n) => n.t).join('\n');
+  const text = heads.get(p.id) ?? 'tk--' + ' '.repeat(8);
   if (!force && shown.get(p.id) === text) return;
   shown.set(p.id, text);
   try { p.onScreenDisplay.setTitle(text, { fadeInDuration: 0, stayDuration: 100, fadeOutDuration: 0 }); } catch { }
 }
 export const msg = note;
 export const bar = note;
+/** 画面 下の まんなかに 一行だけ 出す（地図の 方角など、自分で 見たい ときだけ） */
+export function actionbar(p, t) { try { p.onScreenDisplay.setActionBar(t); } catch { } }
 export function msgNear(dim, loc, r, t) { for (const p of dim.getPlayers({ location: loc, maxDistance: r })) note(p, t); }
 export function msgAll(t) { for (const p of world.getPlayers()) note(p, t); }
 export function title(p, t, sub = '', _stay = 0) { note(p, sub ? `${t} §r§7${sub}` : t, 100); }
 export function titleNear(dim, loc, r, t, sub) { for (const p of dim.getPlayers({ location: loc, maxDistance: r })) title(p, t, sub); }
-/** 10tickごと：魔力ゲージの 値（12文字）を 送る。ついでに 古い お知らせを けす */
+/** 10tickごと：魔力ゲージの 値（12文字）を 送る */
 export function hud(p, head) {
-  const list = (notes.get(p.id) ?? []).filter((n) => n.until > system.currentTick);
-  notes.set(p.id, list);
   heads.set(p.id, head);
   showNotes(p, system.currentTick % 40 < 10);
 }

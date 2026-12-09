@@ -354,6 +354,8 @@ SPELLS = [  # id, 役職(1〜7), 習得Lv, 名前, MP, 待ち(tick), 絵
     ('dive', 7, 5, 'ドラゴンダイブ', 12, 40, 'textures/items/elytra'),
     ('tornado', 7, 12, '炎の竜巻', 26, 120, 'textures/items/blaze_powder'),
 ]
+# 消費魔力は 1.6倍、待ち時間は 2.5倍（最低 1.5秒）。待ち時間は クロスボウなどと 同じ 道具の 白い くもりで 見せる
+SPELLS = [(a, b, c, d, round(mp * 1.6), max(30, round(cd * 2.5)), t) for (a, b, c, d, mp, cd, t) in SPELLS]
 MOUNTS = [  # id, 名前, 絵, 値段
     ('horse', '疾風の馬', 'textures/items/saddle', 5),
     ('camel', 'キャラバンらくだ', 'textures/blocks/sandstone_normal', 6),
@@ -377,7 +379,7 @@ def item(iid, name, tex_key, glint=True, extra=None, category='equipment'):
 
 for sid, job, lv, name, mp, cd, tex in SPELLS:
     ITEM_TEX[f'tsumiki_sp_{sid}'] = {'textures': f'textures/items/tsumiki/sp_{sid}'}
-    item(f'sp_{sid}', name, f'tsumiki_sp_{sid}')
+    item(f'sp_{sid}', name, f'tsumiki_sp_{sid}', extra={'minecraft:cooldown': {'category': f'tsumiki_sp_{sid}', 'duration': cd / 20}})
 for mid, name, tex, price in MOUNTS:
     item(f'ride_{mid}', f'呼び笛：{name}', icon(f'tsumiki_ride_{mid}', tex))
 for mk, name in MAPS:
@@ -742,14 +744,17 @@ BLOCKS_META = json.load(open(os.path.join(REF, 'metadata', 'vanilladata_modules'
 BPROPS = {p['name']: [v['value'] for v in p['values']] for p in BLOCKS_META['block_properties']}
 BSTATES = {b['name']: [p['name'] for p in b.get('properties', [])] for b in BLOCKS_META['data_items']}
 RENAME = {'cobweb': 'web', 'dirt_path': 'grass_path', 'oak_door': 'wooden_door', 'oak_fence_gate': 'fence_gate',
-          'melon': 'melon_block', 'snow_block': 'snow', 'snow': 'snow_layer', 'red_bed': 'bed', 'potted_red_tulip': 'flower_pot'}
+          'melon': 'melon_block', 'snow_block': 'snow', 'snow': 'snow_layer', 'red_bed': 'bed', 'potted_red_tulip': 'flower_pot',
+          'oak_pressure_plate': 'wooden_pressure_plate', 'stonecutter': 'stonecutter_block', 'chain': 'iron_chain', 'bricks': 'brick_block'}
+COLORS = ['white', 'orange', 'magenta', 'light_blue', 'yellow', 'lime', 'pink', 'gray', 'light_gray', 'cyan', 'purple', 'blue',
+          'brown', 'green', 'red', 'black']
 CARD = {'south': 'south', 'west': 'west', 'north': 'north', 'east': 'east'}
 WEIRDO = {'east': 0, 'west': 1, 'south': 2, 'north': 3}
 FACE6 = {'down': 0, 'up': 1, 'north': 2, 'south': 3, 'west': 4, 'east': 5}
 BEDDIR = {'south': 0, 'west': 1, 'north': 2, 'east': 3}
 THIN = ('fence', 'pane', 'iron_bars', 'wall', 'lantern', 'door', 'ladder', 'torch', 'candle', 'skull', 'rod', 'slab', 'stairs', 'bed',
         'pot', 'campfire', 'carpet', 'snow', 'web', 'air', 'water', 'wheat', 'carrots', 'cluster', 'chest', 'lectern', 'anvil',
-        'grindstone', 'brewing', 'composter')
+        'grindstone', 'brewing', 'composter', 'plate', 'cake', 'cauldron', 'stonecutter', 'chain')
 
 
 def conv_block(jid, props, nb, get):
@@ -757,9 +762,25 @@ def conv_block(jid, props, nb, get):
     n = jid.split(':', 1)[1]
     st, be = {}, None
     bn = RENAME.get(n, n)
+    if n.endswith('_bed'):
+        bn = 'bed'
+    elif n.startswith('potted_'):
+        bn = 'flower_pot'
     if n.endswith('_stairs'):
         st['weirdo_direction'] = WEIRDO[props.get('facing', 'north')]
         st['upside_down_bit'] = props.get('half') == 'top'
+    elif n == 'barrel':
+        st['facing_direction'] = FACE6[props.get('facing', 'up')]
+    elif n == 'loom':
+        st['direction'] = BEDDIR[props.get('facing', 'south')]
+    elif n == 'grindstone':
+        st['attachment'] = 'standing'
+        st['direction'] = BEDDIR[props.get('facing', 'south')]
+    elif n == 'campfire':
+        st['minecraft:cardinal_direction'] = CARD[props.get('facing', 'south')]
+        st['extinguished'] = props.get('lit') == 'false'
+    elif n in ('smoker', 'stonecutter', 'pumpkin', 'carved_pumpkin'):
+        st['minecraft:cardinal_direction'] = CARD[props.get('facing', 'south')]
     elif n == 'chest' or n in ('furnace', 'blast_furnace', 'lectern', 'anvil') or n.endswith('fence_gate') or n.endswith('_door'):
         if 'facing' in props:
             st['minecraft:cardinal_direction'] = CARD[props['facing']]
@@ -777,7 +798,7 @@ def conv_block(jid, props, nb, get):
         st['growth'] = int(props.get('age', 7))
     elif n == 'farmland':
         st['moisturized_amount'] = int(props.get('moisture', 7))
-    elif n == 'candle':
+    elif n.endswith('candle'):
         st['candles'] = int(props.get('candles', 1)) - 1
         st['lit'] = props.get('lit') == 'true'
     elif n in ('lantern', 'soul_lantern'):
@@ -789,13 +810,15 @@ def conv_block(jid, props, nb, get):
         st['liquid_depth'] = 0
     elif n == 'snow':
         st['height'] = int(props.get('layers', 1)) - 1
-    elif n == 'red_bed':
+    elif n.endswith('_bed'):
         st['direction'] = BEDDIR[props.get('facing', 'north')]
         st['head_piece_bit'] = props.get('part') == 'head'
-        be = {'id': 'Bed', 'color': ('b', 14)}
-    elif n == 'potted_red_tulip':
-        be = {'id': 'FlowerPot', 'PlantBlock': {'name': 'minecraft:red_tulip', 'states': {}, 'version': BLOCK_VERSION}}
-    elif n.endswith('_log') or n.endswith('_pillar') or n == 'hay_block':
+        be = {'id': 'Bed', 'color': ('b', COLORS.index(n[:-4]))}
+    elif n.startswith('potted_'):
+        plant = 'minecraft:' + n[7:]
+        assert plant in BSTATES, ('ない植物', plant)
+        be = {'id': 'FlowerPot', 'PlantBlock': {'name': plant, 'states': {}, 'version': BLOCK_VERSION}}
+    elif n.endswith('_log') or n.endswith('_pillar') or n in ('hay_block', 'chain'):
         st['pillar_axis'] = props.get('axis', 'y')
     if n == 'chest':
         be = {'id': 'Chest', 'Items': [], 'isMovable': ('b', 1)}
@@ -969,7 +992,7 @@ def make_capital():
             for z in range(z0, z1 + 1):
                 road.add((x, z))
     # 道：門から まんなかへの 大通り・町を かこむ 環状道路・家なみの あいだの 道
-    rect_road(50, 1, 54, N - 2)
+    rect_road(50, 14, 54, N - 2)
     rect_road(1, 50, N - 2, 54)
     rect_road(27, 27, 77, 31); rect_road(27, 73, 77, 77); rect_road(27, 27, 31, 77); rect_road(73, 27, 77, 77)
     rect_road(5, 14, 99, 17); rect_road(5, 87, 99, 90); rect_road(14, 18, 17, 86); rect_road(87, 18, 90, 86)
@@ -996,7 +1019,7 @@ def make_capital():
     # 城壁と 門と 角の 塔
     for i in range(N):
         for (x, z) in ((i, 0), (i, N - 1), (0, i), (N - 1, i)):
-            gate = 50 <= i <= 54
+            gate = 50 <= i <= 54 and z != 0  # 北は お城なので 門なし
             for y in range(1, 6):
                 if gate and y <= 4:
                     continue
@@ -1016,6 +1039,7 @@ def make_capital():
         B(cx + 2, 9, cz + 2, 'lantern')
     for (x, z) in ((49, 1), (55, 1), (49, N - 2), (55, N - 2), (1, 49), (1, 55), (N - 2, 49), (N - 2, 55)):
         B(x, 1, z, 'stone_bricks'); B(x, 2, z, 'stone_bricks'); B(x, 3, z, 'lantern')
+    XS_ = [5, 16, 27, 38, 60, 71, 82, 93]
     # 街灯
     for t in range(6, N - 6, 8):
         for (x, z) in ((49, t), (55, t), (t, 49), (t, 55)):
@@ -1023,50 +1047,26 @@ def make_capital():
                 if 32 <= x <= 72 and 32 <= z <= 72:
                     continue
                 B(x, 1, z, 'oak_fence'); B(x, 2, z, 'oak_fence'); B(x, 3, z, 'lantern')
-    # 家なみ
-    WALLS = ['oak_planks', 'spruce_planks', 'birch_planks', 'cobblestone', 'white_terracotta', 'stone_bricks']
-    ROOFS = ['dark_oak_planks', 'spruce_planks', 'red_terracotta', 'blue_terracotta', 'brick_block', 'green_terracotta']
-    BEDS = 0
-
-    def house(x0, z0, door):  # door: 'north' 'south' 'west' 'east'（とびらの ある 面）
-        nonlocal BEDS
-        wall, roof = rnd.choice(WALLS), rnd.choice(ROOFS)
-        for x in range(x0, x0 + 9):
-            for z in range(z0, z0 + 9):
-                B(x, 0, z, 'oak_planks')
-                edge = x in (x0, x0 + 8) or z in (z0, z0 + 8)
-                corner = x in (x0, x0 + 8) and z in (z0, z0 + 8)
-                for y in range(1, 5):
-                    if corner:
-                        B(x, y, z, 'oak_log', {'axis': 'y'})
-                    elif edge:
-                        mid = (x - x0 in (3, 4, 5) and z in (z0, z0 + 8)) or (z - z0 in (3, 4, 5) and x in (x0, x0 + 8))
-                        B(x, y, z, 'glass_pane' if mid and y in (2, 3) else wall)
-        for k, y in enumerate(range(5, 10)):
-            for x in range(x0 + k, x0 + 9 - k):
-                for z in range(z0 + k, z0 + 9 - k):
-                    B(x, y, z, roof)
-        c = 4
-        dx, dz, face = {'north': (c, 0, 'north'), 'south': (c, 8, 'south'), 'west': (0, c, 'west'), 'east': (8, c, 'east')}[door]
-        B(x0 + dx, 1, z0 + dz, 'oak_door', {'facing': face, 'half': 'lower', 'hinge': 'left', 'open': 'false'})
-        B(x0 + dx, 2, z0 + dz, 'oak_door', {'facing': face, 'half': 'upper', 'hinge': 'left', 'open': 'false'})
-        B(x0 + dx, 3, z0 + dz, wall)
-        B(x0 + 4, 4, z0 + 4, 'lantern', {'hanging': 'true'})
-        B(x0 + 1, 1, z0 + 1, 'crafting_table')
-        B(x0 + 7, 1, z0 + 1, 'bookshelf')
-        B(x0 + 7, 2, z0 + 1, 'potted_red_tulip')
-        B(x0 + 1, 1, z0 + 7, 'red_bed', {'facing': 'east', 'part': 'foot'})
-        B(x0 + 2, 1, z0 + 7, 'red_bed', {'facing': 'east', 'part': 'head'})
-        B(x0 + 7, 1, z0 + 7, 'oak_planks')
-    XS = [5, 16, 27, 38, 60, 71, 82, 93]
-    for x in XS:
-        house(x, 5, 'south'); house(x, N - 14, 'north')
+    # 家なみ（材料・屋根・階数・中身を 家ごとに かえる）と 北の お城
+    import houses
+    lots = []
+    for x in XS_:
+        if x not in (27, 38, 60, 71):
+            lots.append((x, 5, 'south'))
+        lots.append((x, N - 14, 'north'))
         if x not in (38, 60):
-            house(x, 18, 'north')
-        house(x, N - 27, 'south')
+            lots.append((x, 18, 'north'))
+        lots.append((x, N - 27, 'south'))
     for z in (32, 41, 56, 64):
-        house(5, z, 'east'); house(N - 14, z, 'west')
-        house(18, z, 'west'); house(N - 27, z, 'east')
+        lots += [(5, z, 'east'), (N - 14, z, 'west'), (18, z, 'west'), (N - 27, z, 'east')]
+    kinds = (houses.KINDS * (len(lots) // len(houses.KINDS) + 1))[:len(lots)]
+    rnd.shuffle(kinds)
+    styles = list(houses.STYLES)
+    for i, (x, z, d) in enumerate(lots):
+        if i % len(styles) == 0:
+            rnd.shuffle(styles)
+        houses.house(B, rnd, x, z, d, kinds[i], styles[i % len(styles)])
+    houses.castle(B, 26, 79, 1, 13)
     # 花
     for x in range(1, N - 1):
         for z in range(1, N - 1):
@@ -1413,6 +1413,75 @@ def gauge_fill(back=False):
 put('tsumiki_RP/textures/ui/tsumiki_gauge_frame.png', gauge_frame())
 put('tsumiki_RP/textures/ui/tsumiki_gauge_fill.png', gauge_fill())
 put('tsumiki_RP/textures/ui/tsumiki_gauge_back.png', gauge_fill(True))
+
+# ---- ハートと 満腹度の 絵（魔力ゲージと 同じ 黒と 水色の ふちで、色は おさえめ）
+HEART = ['.XX...XX.',
+         'XooX.XooX',
+         'XoooXoooX',
+         'XoooooooX',
+         '.XoooooX.',
+         '..XoooX..',
+         '...XoX...',
+         '....X....',
+         '.........']
+MEAT = ['....XXX..',
+        '...XoooX.',
+        '..XoooooX',
+        '..XoooooX',
+        '.XoooooX.',
+        'XbXXXXX..',
+        'XbbX.....',
+        '.XX......',
+        '.........']
+
+
+def ui_icon(mask, fill, half=None, line='#05080c', back='#18212a', glint='#9fe9f5', edge='#1e4650', light=None):
+    """mask の X=ふち o=中身 b=骨。fill=None なら からっぽ。half='left'/'right' で 半分だけ"""
+    rows = []
+    for y, r in enumerate(mask):
+        row = []
+        for x, ch in enumerate(r):
+            if ch == '.':
+                row.append((0, 0, 0, 0)); continue
+            if ch == 'X':
+                row.append(rgbt(line) + (255,)); continue
+            show = fill is not None and (half is None or (half == 'left' and x <= 4) or (half == 'right' and x >= 4))
+            if ch == 'b':
+                row.append(rgbt('#cfd6dc' if show else back) + (255,)); continue
+            if not show:
+                row.append(rgbt(edge if y <= 2 else back) + (255,)); continue
+            c = fill[min(y // 3, len(fill) - 1)]
+            row.append(rgbt(c) + (255,))
+        rows.append(row)
+    if fill is not None:  # 左上に 小さな 水色の 光
+        for y, r in enumerate(mask):
+            x = r.find('o')
+            if x >= 0 and (half != 'right' or x >= 4):
+                rows[y][x] = rgbt(glint) + (255,)
+                break
+    if light:
+        rows = [[(rgbt(light) + (255,)) if px[3] and mask[y][x] == 'X' else px for x, px in enumerate(row)] for y, row in enumerate(rows)]
+    return px_png(rows)
+
+
+RED = ['#d0444e', '#b0303a', '#86222c']
+FOOD = ['#d9a25a', '#b57a38', '#8a5826']
+SICK = ['#9cb04c', '#788c34', '#566622']
+for nm, args in {
+    'heart': (HEART, RED), 'heart_half': (HEART, RED, 'left'), 'heart_background': (HEART, None),
+    'heart_flash': (HEART, RED, None, '#05080c', '#18212a', '#ffffff', '#1e4650', '#dff8ff'),
+    'heart_flash_half': (HEART, RED, 'left', '#05080c', '#18212a', '#ffffff', '#1e4650', '#dff8ff'),
+    'heart_blink': (HEART, None, None, '#05080c', '#18212a', '#9fe9f5', '#1e4650', '#dff8ff'),
+    'hunger_full': (MEAT, FOOD), 'hunger_half': (MEAT, FOOD, 'right'), 'hunger_background': (MEAT, None),
+    'hunger_flash_full': (MEAT, FOOD, None, '#05080c', '#18212a', '#ffffff', '#1e4650', '#dff8ff'),
+    'hunger_flash_half': (MEAT, FOOD, 'right', '#05080c', '#18212a', '#ffffff', '#1e4650', '#dff8ff'),
+    'hunger_blink': (MEAT, None, None, '#05080c', '#18212a', '#9fe9f5', '#1e4650', '#dff8ff'),
+    'hunger_effect_full': (MEAT, SICK), 'hunger_effect_half': (MEAT, SICK, 'right'),
+    'hunger_effect_background': (MEAT, None, None, '#05080c', '#1c2418'),
+    'hunger_effect_flash_full': (MEAT, SICK, None, '#05080c', '#18212a', '#ffffff', '#1e4650', '#dff8ff'),
+    'hunger_effect_flash_half': (MEAT, SICK, 'right', '#05080c', '#18212a', '#ffffff', '#1e4650', '#dff8ff'),
+}.items():
+    put(f'tsumiki_RP/textures/ui/{nm}.png', ui_icon(*args))
 
 TITLE = '#hud_title_text_string'
 HEAD = f"('%.12s' * {TITLE})"
