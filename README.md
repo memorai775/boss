@@ -51,3 +51,13 @@ npm start
 - `public/` — クライアント（Canvas 描画）
 
 テスト用環境変数: `RAID_HP_MULT=0.05`（ボスと眷属のHP倍率）、`RAID_START_PHASE=3`（開始フェーズ）
+
+---
+
+# 狂夜の校舎 — 逃げるホラーゲーム
+
+`escape/index.html` をブラウザで開くだけで遊べる一人用ゲーム（サーバー不要、スマホ対応）。
+お札を集めて玄関へ戻れば脱出。SAN値が100まで溜まると死亡。
+
+- 移動: WASD / 矢印、走る: Shift、ロッカーに隠れる: E / Space、休む: P / Esc、消音: M
+- 難しさの数値は `escape/index.html` のスクリプト先頭にまとまっている
