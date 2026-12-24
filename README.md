@@ -54,3 +54,4 @@ npm start
 
 ## 同梱の別ゲーム
 - `kitaku-rta/` — 三人称視点の3Dタイムアタック「帰宅RTA」。`kitaku-rta/index.html` をブラウザで開くだけで遊べる（サーバー不要、three.js はCDNから読み込む）
+  - 人物は `kitaku-rta/models/build_people.py` が Blender 5.3 で組み立てる。実行すると `people.js`（ゲーム用）と `people.blend`（編集用）が書き出される
