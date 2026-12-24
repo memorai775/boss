@@ -51,3 +51,6 @@ npm start
 - `public/` — クライアント（Canvas 描画）
 
 テスト用環境変数: `RAID_HP_MULT=0.05`（ボスと眷属のHP倍率）、`RAID_START_PHASE=3`（開始フェーズ）
+
+## 同梱の別ゲーム
+- `kitaku-rta/` — 三人称視点の3Dタイムアタック「帰宅RTA」。`kitaku-rta/index.html` をブラウザで開くだけで遊べる（サーバー不要、three.js はCDNから読み込む）

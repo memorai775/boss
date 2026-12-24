@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>帰宅RTA</title>
+<meta name="claude:search" content="三人称視点の3Dアクションゲーム。放課後の学校から自宅まで、夕焼けの町を最速で走り抜ける帰宅タイムアタック。ジャンプ、スライディング、近道、踏切、飛び石、区間タイム、自己ベストの幽霊つき。スマホとパソコンで遊べる。third-person speedrun parkour game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@500;800&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff6e8;--night:#2a1c46;--sun:#ffd23f;--red:#e8343f;--good:#8df0b0;--bad:#ffb0a0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#e98a5b;color:var(--ink);font:500 16px/1.5 "M PLUS 1p","Hiragino Sans",sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:none}
+[hidden]{display:none!important}
+button{font:800 17px/1.2 "M PLUS 1p","Hiragino Sans",sans-serif;color:var(--night);background:var(--sun);border:0;border-radius:6px;min-height:48px;padding:12px 22px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button.sub{background:rgba(255,246,232,.16);color:var(--ink)}
+/* 走行中の表示 */
+#hud{position:fixed;inset:0;pointer-events:none}
+#run{position:absolute;left:14px;top:12px;width:216px;background:rgba(42,28,70,.82);border-radius:8px;padding:8px 12px 10px}
+#time{font:400 38px/1.1 "Dela Gothic One",sans-serif;font-variant-numeric:tabular-nums;text-align:right;color:var(--sun)}
+#splits{margin:0;padding:0;list-style:none;font-size:14px}
+#splits li{display:grid;grid-template-columns:1fr 54px 50px;gap:4px;line-height:1.75;opacity:.65;font-variant-numeric:tabular-nums}
+#splits li.now{opacity:1;color:var(--sun)}#splits li.done{opacity:1}
+#splits b,#splits i{text-align:right;font-style:normal;font-weight:500}
+.up{color:var(--good)}.down{color:var(--bad)}
+#map{position:absolute;right:14px;top:12px;width:132px;height:132px;border-radius:50%;border:3px solid var(--night)}
+#tools{position:absolute;right:14px;top:152px;display:flex;gap:8px;pointer-events:auto}
+#tools button{min-height:44px;padding:0 12px;font-size:14px;background:rgba(42,28,70,.82);color:var(--ink)}
+#toast{position:absolute;left:50%;top:24%;transform:translateX(-50%);text-align:center;font:400 clamp(24px,5vw,44px)/1.2 "Dela Gothic One",sans-serif;text-shadow:0 3px 0 var(--night),0 0 14px rgba(42,28,70,.8);opacity:0;transition:opacity .2s;width:92vw}
+#toast.on{opacity:1}
+#speed{position:absolute;left:50%;bottom:20px;width:min(300px,40vw);transform:translateX(-50%);font-size:14px;text-align:center;text-shadow:0 1px 4px var(--night)}
+#bar{height:8px;border-radius:4px;background:rgba(42,28,70,.6);overflow:hidden}#bar div{height:100%;width:0;background:var(--sun)}
+#touch{display:none}
+@media(pointer:coarse){#touch{display:block}}
+#touch button{position:absolute;pointer-events:auto;width:88px;height:88px;border-radius:50%;padding:0;font-size:16px;touch-action:none;border:3px solid var(--night)}
+#bJump{right:18px;bottom:96px}#bSlide{right:112px;bottom:30px;background:var(--red);color:#fff}
+#stick{position:absolute;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;background:rgba(42,28,70,.35);border:2px solid rgba(255,246,232,.6);left:86px;bottom:0;top:calc(100% - 100px)}
+#stick div{position:absolute;left:31px;top:31px;width:50px;height:50px;border-radius:50%;background:var(--ink)}
+/* 画面 */
+.screen{position:fixed;inset:0;overflow:auto;display:flex}
+#title{align-items:flex-end;background:linear-gradient(0deg,rgba(42,28,70,.88),rgba(42,28,70,.35) 45%,transparent 70%)}
+#title>div{width:100%;max-width:1240px;margin:auto auto 0;padding:24px clamp(16px,4vw,48px) 28px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+h1{font:400 clamp(52px,10vw,120px)/1 "Dela Gothic One",sans-serif;margin:0 0 10px;text-shadow:0 5px 0 var(--red)}
+h2{font:400 clamp(30px,6vw,52px)/1.1 "Dela Gothic One",sans-serif;margin:0 0 8px}
+p{margin:0 0 14px;max-width:34em}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0;font-size:15px}dt{font-weight:800;color:var(--sun)}dd{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+#end,#pause{background:rgba(42,28,70,.72)}
+.panel{margin:auto;width:min(560px,100%);padding:24px 20px}
+#total{font:400 clamp(48px,12vw,84px)/1.1 "Dela Gothic One",sans-serif;color:var(--sun);font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;margin:10px 0 14px;font-variant-numeric:tabular-nums}td{padding:5px 0;border-bottom:1px solid rgba(255,246,232,.22)}td+td{text-align:right}
+.touchonly{display:none}@media(pointer:coarse){.touchonly{display:contents}.keyonly{display:none}#speed{bottom:auto;top:auto;display:none}}
+.keyonly{display:contents}@media(pointer:coarse){.keyonly{display:none}}
+@media(max-width:700px){#title>div{grid-template-columns:minmax(0,1fr);gap:14px}#run{width:176px;padding:6px 10px}#time{font-size:28px}#splits{font-size:13px}#splits li{grid-template-columns:1fr 46px 44px;line-height:1.5}#map{width:100px;height:100px}#tools{top:120px}#tools button{padding:0 9px}}
+@media(max-height:480px){#splits li:not(.now){display:none}#map{width:92px;height:92px}#tools{top:12px;right:116px}#title>div{grid-template-columns:1fr 1fr;padding-bottom:14px}h1{font-size:52px}#title p{margin-bottom:8px;font-size:14px}}
+</style></head><body>
+<canvas id="view" tabindex="0" aria-label="ゲーム画面"></canvas>
+<div id="hud" hidden>
+ <div id="run"><ul id="splits"></ul><div id="time">0.00</div></div>
+ <canvas id="map" width="264" height="264"></canvas>
+ <div id="tools"><button id="bRetry">やり直す</button><button id="bPause">止める</button></div>
+ <div id="toast" role="status"></div>
+ <div id="speed"><span id="kmh">時速0キロ</span><div id="bar"><div></div></div></div>
+ <div id="touch"><div id="stick"><div></div></div><button id="bJump">ジャンプ</button><button id="bSlide">すべる</button></div>
+</div>
+<div id="title" class="screen"><div>
+ <div><h1>帰宅RTA</h1><p>終礼が終わった瞬間から計測開始。寄り道は禁止、近道は自由。夕焼けの町を抜けて、誰よりも早く「ただいま」を言え。</p>
+ <div class="row"><button id="bStart">帰宅する</button><button id="bSound" class="sub">音：あり</button></div><p id="best" style="margin:12px 0 0"></p></div>
+ <dl><span class="keyonly"><dt>走る</dt><dd>W・A・S・Dか矢印キー</dd><dt>ジャンプ</dt><dd>スペース</dd><dt>すべる</dt><dd>シフトかC</dd><dt>見回す</dt><dd>マウスでドラッグ</dd><dt>やり直す</dt><dd>R（止めるのはP）</dd></span>
+ <span class="touchonly"><dt>走る</dt><dd>画面の左側を指で倒す</dd><dt>見回す</dt><dd>画面の右側をなぞる</dd></span>
+ <dt>速く走るコツ</dt><dd>すべって加速し、すぐジャンプすると勢いが残る。缶を取ると少しの間だけ加速。</dd></dl>
+</div></div>
+<div id="pause" class="screen" hidden><div class="panel"><h2>ひと休み</h2><p>計測は止まっています。</p><div class="row"><button id="bResume">続ける</button><button id="bRetry2" class="sub">最初からやり直す</button></div></div></div>
+<div id="end" class="screen" hidden><div class="panel"><h2 id="rank"></h2><div id="total"></div><p id="note"></p><table><tbody id="table"></tbody></table><p id="route"></p><div class="row"><button id="bAgain">もう一回帰る</button><button id="bHome" class="sub">最初の画面へ</button></div></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="game.js"></script>
+</body></html>
